@@ -1436,7 +1436,7 @@
                 Automatyczne Rozliczanie Zakładów Sportowych (ESPN API / Sieć / Screen)
               </h4>
               <p class="text-[11px] text-zinc-400 mt-0.5">
-                1) <strong>ESPN API</strong> sprawdza za darmo (0 zapytań AI) topowe ligi z ostatnich 3 dni. 2) <strong>Gemini Search</strong> rozlicza 1 zbiorczym zapytaniem pozostałe mecze (Ekstraklasa, KSW, F1, tenis, over/under) używając lokalnego klucza z przeglądarki. 3) Nadal możesz wkleić screen (<code class="text-amber-300 font-mono">Ctrl+V</code>).
+                1) <strong>ESPN API</strong> sprawdza za darmo (0 zapytań AI) Ekstraklasę, wszystkie duże ligi i puchary Europy, turnieje międzynarodowe (MŚ, Euro, Liga Narodów, Copa América) oraz NBA/NHL/UFC z ostatnich 5 dni. 2) <strong>Gemini Search</strong> rozlicza 1 zbiorczym zapytaniem pozostałe mecze (Ekstraklasa, KSW, F1, tenis, over/under) używając lokalnego klucza z przeglądarki. 3) Nadal możesz wkleić screen (<code class="text-amber-300 font-mono">Ctrl+V</code>).
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -7114,14 +7114,46 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
     let pendingSofaSettlements = [];
 
     const ESPN_LEAGUE_ENDPOINTS = [
+      // Puchary europejskie
       { code: 'UCL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard' },
       { code: 'UEL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard' },
+      { code: 'UECL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard' },
+      // Polska & TOP 5 Europy
+      { code: 'EKSTRAKLASA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/pol.1/scoreboard' },
       { code: 'EPL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard' },
+      { code: 'CHAMPIONSHIP', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard' },
       { code: 'LALIGA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard' },
       { code: 'SERIEA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard' },
       { code: 'BUNDES', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard' },
       { code: 'LIGUE1', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard' },
+      // Pozostałe duże ligi europejskie
+      { code: 'EREDIVISIE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard' },
+      { code: 'LIGA_PORTUGAL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard' },
+      { code: 'SUPER_LIG', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard' },
+      { code: 'PRO_LEAGUE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/scoreboard' },
+      { code: 'SCOTLAND', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/sco.1/scoreboard' },
+      { code: 'AUSTRIA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/aut.1/scoreboard' },
+      { code: 'SWISS', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/sui.1/scoreboard' },
+      { code: 'GREECE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/scoreboard' },
+      { code: 'CZECH', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/cze.1/scoreboard' },
+      // Puchary krajowe TOP 5
+      { code: 'FA_CUP', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard' },
+      { code: 'EFL_CUP', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.league_cup/scoreboard' },
+      { code: 'COPA_REY', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/scoreboard' },
+      { code: 'DFB_POKAL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ger.dfb_pokal/scoreboard' },
+      { code: 'COPPA_ITA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ita.coppa_italia/scoreboard' },
+      { code: 'COUPE_FRA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard' },
+      // Duże turnieje międzynarodowe i reprezentacje
+      { code: 'WORLD_CUP', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard' },
+      { code: 'EURO', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euro/scoreboard' },
+      { code: 'NATIONS_LEAGUE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard' },
+      { code: 'WC_QUAL_UEFA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard' },
+      { code: 'EURO_QUAL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard' },
+      { code: 'COPA_AMERICA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard' },
+      { code: 'FRIENDLY', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard' },
+      // Inne dyscypliny
       { code: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' },
+      { code: 'NHL', url: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard' },
       { code: 'UFC', url: 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard' }
     ];
 
@@ -7145,20 +7177,108 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       ].filter(Boolean).map(normalizeSportText);
 
       const aliases = {
+        // Kluby europejskie
         'barcelona': ['barca', 'fcb'],
         'real madrid': ['real', 'real madryt', 'madrid'],
         'atletico madrid': ['atletico', 'atleti'],
+        'athletic club': ['athletic', 'bilbao', 'athletic bilbao'],
+        'real sociedad': ['sociedad'],
         'bayern munich': ['bayern', 'bayern monachium'],
         'borussia dortmund': ['borussia', 'dortmund', 'bvb'],
+        'rb leipzig': ['leipzig', 'lipsk'],
+        'eintracht frankfurt': ['eintracht', 'frankfurt'],
+        'bayer leverkusen': ['leverkusen', 'bayer'],
         'paris saint germain': ['psg', 'paris', 'paryz'],
+        'olympique marseille': ['marseille', 'marsylia', 'om'],
+        'olympique lyonnais': ['lyon', 'ol'],
+        'as monaco': ['monaco', 'monako'],
         'manchester city': ['man city', 'city'],
         'manchester united': ['man utd', 'man united', 'united'],
-        'inter milan': ['inter', 'inter mediolan'],
-        'ac milan': ['milan', 'ac milan'],
-        'juventus': ['juve', 'juventus'],
         'tottenham hotspur': ['tottenham', 'spurs'],
         'newcastle united': ['newcastle'],
-        'bayer leverkusen': ['leverkusen', 'bayer']
+        'nottingham forest': ['nottingham', 'forest'],
+        'west ham': ['west ham', 'whu'],
+        'aston villa': ['aston villa', 'villa'],
+        'inter milan': ['inter', 'inter mediolan', 'internazionale'],
+        'ac milan': ['milan', 'ac milan'],
+        'juventus': ['juve', 'juventus'],
+        'napoli': ['napoli', 'neapol'],
+        'as roma': ['roma'],
+        'sporting cp': ['sporting', 'sporting lizbona'],
+        'sl benfica': ['benfica', 'benfika'],
+        'fc porto': ['porto'],
+        'ajax': ['ajax', 'ajaks'],
+        'psv eindhoven': ['psv', 'eindhoven'],
+        'galatasaray': ['galatasaray', 'galata'],
+        'fenerbahce': ['fenerbahce', 'fener'],
+        'besiktas': ['besiktas'],
+        'club brugge': ['brugge', 'brugia'],
+        'slavia prague': ['slavia', 'slavia praga'],
+        'sparta prague': ['sparta', 'sparta praga'],
+        'olympiacos': ['olympiacos', 'olympiakos'],
+        // Polska Ekstraklasa
+        'legia warsaw': ['legia', 'legia warszawa'],
+        'lech poznan': ['lech', 'lech poznan'],
+        'rakow czestochowa': ['rakow', 'rakow czestochowa'],
+        'jagiellonia bialystok': ['jagiellonia', 'jaga'],
+        'pogon szczecin': ['pogon', 'pogon szczecin'],
+        'gornik zabrze': ['gornik', 'gornik zabrze'],
+        'wisla plock': ['wisla plock', 'plock'],
+        'wisla krakow': ['wisla krakow'],
+        'widzew lodz': ['widzew', 'widzew lodz'],
+        'cracovia': ['cracovia', 'cracovia krakow'],
+        'zaglebie lubin': ['zaglebie', 'zaglebie lubin'],
+        'piast gliwice': ['piast', 'piast gliwice'],
+        'slask wroclaw': ['slask', 'slask wroclaw'],
+        'motor lublin': ['motor', 'motor lublin'],
+        'gks katowice': ['katowice', 'gks katowice'],
+        'radomiak radom': ['radomiak', 'radom'],
+        'korona kielce': ['korona', 'korona kielce'],
+        'lechia gdansk': ['lechia', 'lechia gdansk'],
+        'stal mielec': ['stal', 'stal mielec'],
+        'puszcza niepolomice': ['puszcza'],
+        'arka gdynia': ['arka', 'arka gdynia'],
+        'bruk-bet termalica': ['termalica', 'nieciecza'],
+        // Reprezentacje (polskie nazwy -> angielskie ESPN)
+        'poland': ['polska', 'polacy'],
+        'germany': ['niemcy'],
+        'spain': ['hiszpania'],
+        'france': ['francja'],
+        'england': ['anglia'],
+        'italy': ['wlochy'],
+        'portugal': ['portugalia'],
+        'netherlands': ['holandia'],
+        'belgium': ['belgia'],
+        'croatia': ['chorwacja'],
+        'switzerland': ['szwajcaria'],
+        'austria': ['austria'],
+        'czechia': ['czechy', 'czech republic'],
+        'czech republic': ['czechy', 'czechia'],
+        'denmark': ['dania'],
+        'sweden': ['szwecja'],
+        'norway': ['norwegia'],
+        'scotland': ['szkocja'],
+        'wales': ['walia'],
+        'ireland': ['irlandia'],
+        'ukraine': ['ukraina'],
+        'turkey': ['turcja', 'turkiye'],
+        'turkiye': ['turcja', 'turkey'],
+        'greece': ['grecja'],
+        'serbia': ['serbia'],
+        'hungary': ['wegry'],
+        'romania': ['rumunia'],
+        'slovakia': ['slowacja'],
+        'slovenia': ['slowenia'],
+        'finland': ['finlandia'],
+        'brazil': ['brazylia'],
+        'argentina': ['argentyna'],
+        'uruguay': ['urugwaj'],
+        'colombia': ['kolumbia'],
+        'united states': ['usa', 'stany zjednoczone'],
+        'mexico': ['meksyk'],
+        'japan': ['japonia'],
+        'morocco': ['maroko'],
+        'south korea': ['korea poludniowa']
       };
 
       const tokens = new Set();
@@ -7267,7 +7387,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       if (btn) btn.disabled = true;
 
       try {
-        const dateRange = formatEspnDateRange(3);
+        const dateRange = formatEspnDateRange(5);
         const responses = await Promise.allSettled(
           ESPN_LEAGUE_ENDPOINTS.map(ep =>
             fetch(`${ep.url}?dates=${dateRange}`).then(r => r.ok ? r.json() : null)
@@ -7332,7 +7452,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
           showToast(`ESPN API dopasowało ${matchedResults.length} wyników!`, 'success');
         } else {
           if (statusBox) {
-            statusBox.textContent = `ESPN API sprawdziło ${finishedMatches.length} zakończonych meczów z ostatnich 3 dni, ale żaden nie pasował do otwartych zakładów (np. Ekstraklasa/KSW lub mecz jeszcze trwa). Użyj "Szukaj w sieci (1x AI)" lub screena.`;
+            statusBox.textContent = `ESPN API sprawdziło ${finishedMatches.length} zakończonych meczów z ostatnich 5 dni, ale żaden nie pasował do otwartych zakładów (np. Ekstraklasa/KSW lub mecz jeszcze trwa). Użyj "Szukaj w sieci (1x AI)" lub screena.`;
           }
           showToast('ESPN API nie znalazło dopasowań – użyj "Szukaj w sieci (1x AI)".', 'info');
         }
