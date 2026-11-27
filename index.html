@@ -417,8 +417,8 @@
           <button type="button" onclick="openCreateBetModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold text-xs transition">
             + Pula Wieloosobowa
           </button>
-          <button type="button" onclick="openAdminPinModal(() => { openAdminEditorModal('bets'); })" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs transition flex items-center gap-1" title="Wklej screena z SofaScore/Flashscore, aby automatycznie rozliczyć wszystkie zakończone mecze">
-            Auto-Rozlicz (Sofa/Flash)
+          <button type="button" onclick="openAdminPinModal(() => { openAdminEditorModal('bets'); })" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs transition flex items-center gap-1" title="Rozlicz zakończone zakłady sportowe przez darmowe ESPN API, wyszukiwarkę Gemini Search lub screena z SofaScore/Flashscore">
+            Auto-Rozlicz Sport
           </button>
         </div>
       </div>
@@ -1428,32 +1428,40 @@
 
       <!-- ================= ZAKŁADKA ADMINA 1: ZAKŁADY & AUTO-ROZLICZANIE ZE SCREENÓW SOFASCORE / FLASHSCORE ================= -->
       <div id="admTab-bets" class="space-y-4">
-        <!-- Moduł AI Auto-Rozliczania ze screena SofaScore / Flashscore -->
+        <!-- Moduł Hybrydowego Auto-Rozliczania (ESPN API + Gemini Search + Screen SofaScore/Flashscore) -->
         <div class="bg-zinc-900/80 border border-emerald-500/40 rounded-xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-2.5">
-            <div>
-              <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300 uppercase tracking-wider flex items-center gap-2">
-                <span>Automatyczne Rozliczanie Zakładów ze Screenów (SofaScore / Flashscore)</span>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
+            <div class="max-w-xl">
+              <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300 uppercase tracking-wider">
+                Automatyczne Rozliczanie Zakładów Sportowych (ESPN API / Sieć / Screen)
               </h4>
-              <p class="text-[11px] text-zinc-300 mt-0.5">
-                Wrzuć lub wklej (<code class="text-amber-300 font-mono">Ctrl+V</code>) screena z wynikami meczów z SofaScore lub Flashscore. AI odczyta wszystkie wyniki naraz i dopasuje zwycięskie opcje do aktywnych zakładów!
+              <p class="text-[11px] text-zinc-400 mt-0.5">
+                1) <strong>ESPN API</strong> sprawdza za darmo (0 zapytań AI) topowe ligi z ostatnich 3 dni. 2) <strong>Gemini Search</strong> rozlicza 1 zbiorczym zapytaniem pozostałe mecze (Ekstraklasa, KSW, F1, tenis, over/under) używając lokalnego klucza z przeglądarki. 3) Nadal możesz wkleić screen (<code class="text-amber-300 font-mono">Ctrl+V</code>).
               </p>
             </div>
-            <input type="file" id="sofaSettleFileInput" accept="image/*" class="hidden" onchange="handleSofaSettleImageSelect(event)" />
-            <button type="button" id="sofaSettleUploadBtn" onclick="document.getElementById('sofaSettleFileInput').click()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg transition flex items-center gap-1.5">
-              <span>Wybierz / Wklej screen z wynikami (Sofa/Flash)</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="espnSettleBtn" onclick="settleSportsWithEspnAPI()" class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-bold text-xs transition">
+                ESPN API (0 AI)
+              </button>
+              <button type="button" id="webSearchSettleBtn" onclick="settleSportsWithGeminiSearch()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                Szukaj w sieci (1x AI)
+              </button>
+              <input type="file" id="sofaSettleFileInput" accept="image/*" class="hidden" onchange="handleSofaSettleImageSelect(event)" />
+              <button type="button" id="sofaSettleUploadBtn" onclick="document.getElementById('sofaSettleFileInput').click()" class="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-semibold text-xs transition">
+                Screen (Sofa/Flash)
+              </button>
+            </div>
           </div>
 
-          <div id="sofaSettleStatusBox" class="hidden bg-zinc-950/90 border border-indigo-500/40 rounded-xl p-3 text-xs text-indigo-300 font-semibold"></div>
+          <div id="sofaSettleStatusBox" class="hidden bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-200 font-medium"></div>
 
-          <!-- Lista dopasowanych przez AI zakładów do hurtowego zatwierdzenia -->
+          <!-- Lista dopasowanych zakładów do hurtowego zatwierdzenia -->
           <div id="sofaSettlePreviewWrap" class="hidden space-y-2.5 pt-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-amber-300">Wykryte rozstrzygnięcia na zrzucie ekranu (zaznacz, które chcesz rozliczyć):</span>
+              <span class="text-xs font-bold text-amber-300">Wykryte rozstrzygnięcia (zaznacz, które chcesz rozliczyć):</span>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="confirmBatchSofaSettlement()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs shadow transition">
-                  Zatwierdź i rozlicz zaznaczone zakłady
+                <button type="button" onclick="confirmBatchSofaSettlement()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs transition">
+                  Zatwierdź i rozlicz zaznaczone
                 </button>
                 <button type="button" onclick="clearSofaSettlePreview()" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-xs">
                   Ukryj
@@ -7102,8 +7110,336 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       showToast('Przywrócono domyślne progi dla wszystkich 30 odznak (kliknij Zapisz na dole, aby utrwalić w bazie).', 'info');
     }
 
-    // ================= AUTOMATYCZNE ROZLICZANIE ZAKŁADÓW ZE SCREENA SOFASCORE / FLASHSCORE =================
+    // ================= HYBRYDOWE AUTO-ROZLICZANIE ZAKŁADÓW (ESPN API + GEMINI SEARCH + SCREEN) =================
     let pendingSofaSettlements = [];
+
+    const ESPN_LEAGUE_ENDPOINTS = [
+      { code: 'UCL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard' },
+      { code: 'UEL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard' },
+      { code: 'EPL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard' },
+      { code: 'LALIGA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard' },
+      { code: 'SERIEA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard' },
+      { code: 'BUNDES', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard' },
+      { code: 'LIGUE1', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard' },
+      { code: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' },
+      { code: 'UFC', url: 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard' }
+    ];
+
+    function normalizeSportText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ł/g, 'l')
+        .replace(/[^a-z0-9\s.+-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function buildTeamTokens(teamObj) {
+      const raw = [
+        teamObj?.displayName,
+        teamObj?.shortDisplayName,
+        teamObj?.name,
+        teamObj?.abbreviation
+      ].filter(Boolean).map(normalizeSportText);
+
+      const aliases = {
+        'barcelona': ['barca', 'fcb'],
+        'real madrid': ['real', 'real madryt', 'madrid'],
+        'atletico madrid': ['atletico', 'atleti'],
+        'bayern munich': ['bayern', 'bayern monachium'],
+        'borussia dortmund': ['borussia', 'dortmund', 'bvb'],
+        'paris saint germain': ['psg', 'paris', 'paryz'],
+        'manchester city': ['man city', 'city'],
+        'manchester united': ['man utd', 'man united', 'united'],
+        'inter milan': ['inter', 'inter mediolan'],
+        'ac milan': ['milan', 'ac milan'],
+        'juventus': ['juve', 'juventus'],
+        'tottenham hotspur': ['tottenham', 'spurs'],
+        'newcastle united': ['newcastle'],
+        'bayer leverkusen': ['leverkusen', 'bayer']
+      };
+
+      const tokens = new Set();
+      raw.forEach(r => {
+        if (r.length >= 3) tokens.add(r);
+        r.split(' ').forEach(w => {
+          if (w.length >= 4 && !['fc', 'cf', 'sc', 'ac', 'city', 'united', 'real', 'club', 'sport', 'inter'].includes(w)) {
+            tokens.add(w);
+          }
+        });
+        Object.entries(aliases).forEach(([canon, alList]) => {
+          if (r.includes(canon)) alList.forEach(a => tokens.add(a));
+        });
+      });
+      return Array.from(tokens);
+    }
+
+    function textMatchesAnyToken(normText, tokens) {
+      return tokens.some(tok => {
+        if (tok.length <= 3) {
+          return new RegExp(`(?:^|\s)${tok}(?:$|\s)`).test(normText);
+        }
+        return normText.includes(tok);
+      });
+    }
+
+    function formatEspnDateRange(daysBack = 3) {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - daysBack);
+      const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      return `${fmt(start)}-${fmt(end)}`;
+    }
+
+    function resolveMarketFromEspnMatch(mkt, match) {
+      const opts = mkt.options || [];
+      if (opts.length < 2) return null;
+
+      const totalGoals = match.homeScore + match.awayScore;
+      const bothScored = match.homeScore > 0 && match.awayScore > 0;
+      const winnerSide = match.homeScore > match.awayScore ? 'HOME' : (match.awayScore > match.homeScore ? 'AWAY' : 'DRAW');
+
+      // 1. Sprawdź zakłady Over / Under (np. "Powyżej 2.5", "Over 2.5", "Poniżej 2.5", "Under 2.5")
+      const overUnderMatch = normalizeSportText(mkt.title + ' ' + opts.map(o => o.label).join(' ')).match(/(?:over|under|powyzej|ponizej)\s*(\d+(?:\.\d+)?)/);
+      if (overUnderMatch) {
+        const line = parseFloat(overUnderMatch[1]);
+        if (!isNaN(line)) {
+          const isOver = totalGoals > line;
+          const matchedOpt = opts.find(o => {
+            const lbl = normalizeSportText(o.label);
+            if (isOver) return /(over|powyzej|wiecej|tak)/.test(lbl);
+            return /(under|ponizej|mniej|nie)/.test(lbl);
+          });
+          if (matchedOpt) return matchedOpt;
+        }
+      }
+
+      // 2. Sprawdź zakłady BTTS ("Obie strzelą")
+      const normTitle = normalizeSportText(mkt.title);
+      if (/(btts|obie strzel|obie druzyny strzel)/.test(normTitle)) {
+        const matchedOpt = opts.find(o => {
+          const lbl = normalizeSportText(o.label);
+          return bothScored ? /(^|\s)(tak|yes)(\s|$)/.test(lbl) : /(^|\s)(nie|no)(\s|$)/.test(lbl);
+        });
+        if (matchedOpt) return matchedOpt;
+      }
+
+      // 3. Klasyczne zakłady 1X2 / Zwycięzca
+      if (winnerSide === 'DRAW') {
+        const drawOpt = opts.find(o => {
+          const lbl = normalizeSportText(o.label);
+          return lbl === 'x' || lbl === 'remis' || lbl === 'draw' || /(^|\s)(remis|draw|x)(\s|$)/.test(lbl);
+        });
+        if (drawOpt) return drawOpt;
+      }
+
+      const winningTokens = winnerSide === 'HOME' ? match.homeTokens : (winnerSide === 'AWAY' ? match.awayTokens : []);
+      if (winningTokens.length > 0) {
+        const byTeamName = opts.find(o => textMatchesAnyToken(normalizeSportText(o.label), winningTokens));
+        if (byTeamName) return byTeamName;
+
+        // Fallback dla opcji opisanych jako "1" / "2"
+        const byCode = opts.find(o => {
+          const lbl = normalizeSportText(o.label);
+          return winnerSide === 'HOME' ? (lbl === '1' || lbl === 'gospodarz') : (lbl === '2' || lbl === 'gosc');
+        });
+        if (byCode) return byCode;
+      }
+
+      return null;
+    }
+
+    async function settleSportsWithEspnAPI() {
+      const activeSports = (appState.markets || []).filter(m => m.status === 'ACTIVE' && getEffectiveBetType(m) === 'SPORTS');
+      if (activeSports.length === 0) {
+        showToast('Brak otwartych zakładów w dziale SPORTOWE!', 'warn');
+        return;
+      }
+
+      const statusBox = document.getElementById('sofaSettleStatusBox');
+      const btn = document.getElementById('espnSettleBtn');
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = 'Pobieranie zakończonych meczów z darmowego ESPN API (0 zapytań AI)...';
+      }
+      if (btn) btn.disabled = true;
+
+      try {
+        const dateRange = formatEspnDateRange(3);
+        const responses = await Promise.allSettled(
+          ESPN_LEAGUE_ENDPOINTS.map(ep =>
+            fetch(`${ep.url}?dates=${dateRange}`).then(r => r.ok ? r.json() : null)
+          )
+        );
+
+        const finishedMatches = [];
+        responses.forEach((res, idx) => {
+          if (res.status !== 'fulfilled' || !res.value || !Array.isArray(res.value.events)) return;
+          const leagueCode = ESPN_LEAGUE_ENDPOINTS[idx].code;
+          res.value.events.forEach(ev => {
+            const comp = ev.competitions?.[0];
+            const isCompleted = Boolean(comp?.status?.type?.completed || ev.status?.type?.completed);
+            if (!isCompleted || !Array.isArray(comp?.competitors) || comp.competitors.length < 2) return;
+
+            const home = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
+            const away = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
+            const homeScore = Number(home.score);
+            const awayScore = Number(away.score);
+            if (isNaN(homeScore) || isNaN(awayScore)) return;
+
+            finishedMatches.push({
+              league: leagueCode,
+              homeName: home.team?.displayName || home.athlete?.displayName || 'Gospodarz',
+              awayName: away.team?.displayName || away.athlete?.displayName || 'Gość',
+              homeTokens: buildTeamTokens(home.team || { displayName: home.athlete?.displayName }),
+              awayTokens: buildTeamTokens(away.team || { displayName: away.athlete?.displayName }),
+              homeScore,
+              awayScore
+            });
+          });
+        });
+
+        const matchedResults = [];
+        activeSports.forEach(mkt => {
+          const normContext = normalizeSportText(`${mkt.title || ''} ${(mkt.options || []).map(o => o.label).join(' ')}`);
+          const foundMatch = finishedMatches.find(fm =>
+            textMatchesAnyToken(normContext, fm.homeTokens) && textMatchesAnyToken(normContext, fm.awayTokens)
+          );
+          if (!foundMatch) return;
+
+          const winOpt = resolveMarketFromEspnMatch(mkt, foundMatch);
+          if (winOpt) {
+            matchedResults.push({
+              marketId: mkt.id,
+              winningOptionId: winOpt.id,
+              matchScore: `${foundMatch.homeScore}:${foundMatch.awayScore}`,
+              source: `ESPN ${foundMatch.league}`,
+              reason: `${foundMatch.homeName} ${foundMatch.homeScore}:${foundMatch.awayScore} ${foundMatch.awayName}`
+            });
+          }
+        });
+
+        pendingSofaSettlements = matchedResults;
+        renderSofaSettlementPreview();
+
+        const unresolvedCount = activeSports.length - matchedResults.length;
+        if (matchedResults.length > 0) {
+          if (statusBox) {
+            statusBox.textContent = `ESPN API dopasowało ${matchedResults.length} z ${activeSports.length} zakładów sportowych (zużyto 0 zapytań AI).${unresolvedCount > 0 ? ` Pozostałe (${unresolvedCount}) możesz sprawdzić przyciskiem "Szukaj w sieci (1x AI)".` : ''}`;
+          }
+          showToast(`ESPN API dopasowało ${matchedResults.length} wyników!`, 'success');
+        } else {
+          if (statusBox) {
+            statusBox.textContent = `ESPN API sprawdziło ${finishedMatches.length} zakończonych meczów z ostatnich 3 dni, ale żaden nie pasował do otwartych zakładów (np. Ekstraklasa/KSW lub mecz jeszcze trwa). Użyj "Szukaj w sieci (1x AI)" lub screena.`;
+          }
+          showToast('ESPN API nie znalazło dopasowań – użyj "Szukaj w sieci (1x AI)".', 'info');
+        }
+      } catch (err) {
+        if (statusBox) statusBox.textContent = 'Błąd pobierania z ESPN API: ' + err.message;
+        showToast('Błąd ESPN API: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function settleSportsWithGeminiSearch() {
+      const activeSports = (appState.markets || []).filter(m => m.status === 'ACTIVE' && getEffectiveBetType(m) === 'SPORTS');
+      if (activeSports.length === 0) {
+        showToast('Brak otwartych zakładów w dziale SPORTOWE!', 'warn');
+        return;
+      }
+
+      // Klucz Gemini API jest czytany WYŁĄCZNIE lokalnie z przeglądarki (localStorage) – nigdy z Firebase!
+      const localApiKey = (appConfig.geminiKey || '').trim();
+      if (localApiKey.length < 10) {
+        showToast('Wpisz swój prywatny klucz Gemini API w zakładce Opcje (zapisywany wyłącznie w tej przeglądarce).', 'error');
+        return;
+      }
+
+      // Pomiń zakłady już dopasowane przed chwilą np. przez ESPN API, aby nie marnować wyszukiwania
+      const alreadyMatchedIds = new Set(pendingSofaSettlements.map(x => x.marketId));
+      const toCheck = activeSports.filter(m => !alreadyMatchedIds.has(m.id));
+      const targetList = toCheck.length > 0 ? toCheck : activeSports;
+
+      const statusBox = document.getElementById('sofaSettleStatusBox');
+      const btn = document.getElementById('webSearchSettleBtn');
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = `Wyszukiwanie wyników w Google dla ${targetList.length} zakładów (1 zbiorcze zapytanie AI)...`;
+      }
+      if (btn) btn.disabled = true;
+
+      try {
+        const marketsPayload = targetList.map(m => ({
+          marketId: m.id,
+          title: m.title,
+          createdAt: m.createdAt || '',
+          options: (m.options || []).map(o => ({ optionId: o.id, label: o.label }))
+        }));
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const prompt = `Jesteś Sędzią Bukmacherskim AI. Dzisiejsza data: ${todayStr}.
+Użyj wyszukiwarki Google, aby sprawdzić oficjalne, ZAKOŃCZONE wyniki poniższych wydarzeń sportowych:
+${JSON.stringify(marketsPayload, null, 2)}
+
+ZASADY:
+1. Wyszukaj oficjalne wyniki końcowe dla każdego meczu/wydarzenia z listy.
+2. Jeśli wydarzenie jeszcze się nie odbyło lub trwa (brak oficjalnego wyniku końcowego), POMIŃ je całkowicie.
+3. Dla każdego ZAKOŃCZONEGO wydarzenia dopasuj dokładne "marketId", zwycięskie "winningOptionId", wynik "matchScore" (np. "2:1") oraz krótkie uzasadnienie "reason".
+4. Zwróć WYŁĄCZNIE czystą tablicę JSON (bez żadnego dodatkowego tekstu przed ani po JSON-ie):
+[
+  {
+    "marketId": "mkt_...",
+    "winningOptionId": "opt_...",
+    "matchScore": "2:1",
+    "reason": "Krótkie potwierdzenie oficjalnego wyniku"
+  }
+]`;
+
+        // Uwaga: Gemini REST API przy włączonym tools:[{google_search:{}}] nie wspiera responseMimeType:'application/json',
+        // więc pobieramy czysty tekst i parsujemy JSON przez parseJsonFromGeminiText().
+        const data = await callGeminiWithFallback(localApiKey, {
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.1 }
+        });
+
+        const parsed = parseJsonFromGeminiText(extractTextFromGeminiData(data));
+        const arr = Array.isArray(parsed) ? parsed : (parsed.matches || parsed.settlements || [parsed]);
+
+        const webMatched = arr.filter(item => {
+          if (!item || !item.marketId || !item.winningOptionId) return false;
+          const mkt = targetList.find(m => m.id === item.marketId);
+          const opt = mkt?.options?.find(o => o.id === item.winningOptionId);
+          return Boolean(mkt && opt);
+        }).map(item => ({
+          ...item,
+          source: 'Gemini Search'
+        }));
+
+        // Połącz z ewentualnymi wcześniejszymi dopasowaniami z ESPN API
+        const mergedMap = new Map();
+        pendingSofaSettlements.forEach(x => mergedMap.set(x.marketId, x));
+        webMatched.forEach(x => mergedMap.set(x.marketId, x));
+        pendingSofaSettlements = Array.from(mergedMap.values());
+
+        renderSofaSettlementPreview();
+        if (webMatched.length > 0) {
+          if (statusBox) statusBox.textContent = `Gemini Search dopasowało ${webMatched.length} zakończonych zakładów w 1 zapytaniu! Sprawdź poniżej i zatwierdź.`;
+          showToast(`Znaleziono ${webMatched.length} wyników w sieci!`, 'success');
+        } else {
+          if (statusBox) statusBox.textContent = 'Nie znaleziono w sieci zakończonych wyników dla pozostałych otwartych zakładów (mecze mogą jeszcze trwać lub dopiero się odbędą).';
+          showToast('Brak zakończonych meczów do rozliczenia w sieci.', 'info');
+        }
+      } catch (err) {
+        if (statusBox) statusBox.textContent = 'Błąd wyszukiwania wyników (Gemini Search): ' + err.message;
+        showToast('Błąd Gemini Search: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
 
     async function handleSofaSettleImageSelect(e) {
       const file = e.target.files?.[0];
@@ -7117,11 +7453,9 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         showToast('Brak otwartych rynków do rozliczenia!', 'warn');
         return;
       }
-      if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
-        await pullFromCloudIfNewer(true);
-      }
-      if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
-        showToast('Najpierw wpisz klucz Gemini API w zakładce Opcje!', 'error');
+      const localApiKey = (appConfig.geminiKey || '').trim();
+      if (localApiKey.length < 10) {
+        showToast('Wpisz swój prywatny klucz Gemini API w zakładce Opcje (zapisywany wyłącznie w tej przeglądarce).', 'error');
         return;
       }
 
@@ -7157,7 +7491,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
   }
 ]`;
 
-        const data = await callGeminiWithFallback(appConfig.geminiKey.trim(), {
+        const data = await callGeminiWithFallback(localApiKey, {
           contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
           generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
         });
@@ -7170,7 +7504,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
           const mkt = activeMarkets.find(m => m.id === item.marketId);
           const opt = mkt?.options?.find(o => o.id === item.winningOptionId);
           return Boolean(mkt && opt);
-        });
+        }).map(item => ({ ...item, source: 'Screen' }));
 
         renderSofaSettlementPreview();
         if (pendingSofaSettlements.length > 0) {
@@ -7204,12 +7538,20 @@ Zwróć WYŁĄCZNIE czysty JSON:
           `<option value="${o.id}" ${o.id === item.winningOptionId ? 'selected': ''}>Wygrało: ${escapeHtml(o.label)} (${Number(o.odds).toFixed(2)}x)</option>`
        ).join('');
 
+        const srcTag = item.source
+          ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">${escapeHtml(item.source)}</span>`
+          : '';
+
         return `
           <div class="bg-zinc-950/90 border border-emerald-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
               <input type="checkbox" class="sofa-settle-checkbox w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-emerald-500" data-idx="${idx}" checked />
               <div>
-                <div class="font-bold text-white">${escapeHtml(mkt.title)} <span class="text-emerald-400 font-mono">[Wynik: ${escapeHtml(item.matchScore || '?')}]</span></div>
+                <div class="font-bold text-white flex flex-wrap items-center gap-1.5">
+                  <span>${escapeHtml(mkt.title)}</span>
+                  <span class="text-emerald-400 font-mono">[${escapeHtml(item.matchScore || '?')}]</span>
+                  ${srcTag}
+                </div>
                 <div class="text-[11px] text-zinc-400">${escapeHtml(item.reason || '')} • Głosów w puli: ${(mkt.wagers || []).length}</div>
               </div>
             </label>
@@ -7253,7 +7595,6 @@ Zwróć WYŁĄCZNIE czysty JSON:
         const losingWagers = wagers.filter(w => w.optionId !== winOpt.id);
 
         if (targetMkt.mode === 'PARIMUTUEL' && (winningWagers.length === 0 || losingWagers.length === 0)) {
-          // Jeśli we wspólnej puli nikt nie trafił lub wszyscy dali to samo, oznaczamy rynek jako zamknięty bez transferu
           targetMkt.status = 'RESOLVED';
           targetMkt.winningOptionId = winOpt.id;
           settledCount++;
@@ -7293,6 +7634,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
         }
 
         if (wagers.length > 0) {
+          const srcLabel = item.source || 'Sofa/Flashscore';
           appState.events.unshift({
             id: 'ev_mkt_' + Date.now() + '_' + idx,
             title: `Zakład: ${targetMkt.title} → ${winOpt.label} (${item.matchScore || ''})`,
@@ -7304,7 +7646,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
             winners,
             losers,
             customDeltas,
-            comment: `Auto-rozliczenie ze screena wyników (${item.matchScore || 'Sofa/Flashscore'}). Zwycięska opcja: "${winOpt.label}".`
+            comment: `Auto-rozliczenie (${srcLabel}, wynik ${item.matchScore || '?'}). Zwycięska opcja: "${winOpt.label}".`
           });
         }
 
@@ -7320,7 +7662,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
       renderAll();
 
       if (settledCount > 0) {
-        showToast(`Rozliczono automatycznie ${settledCount} zakładów ze zrzutu ekranu!`, 'success');
+        showToast(`Rozliczono automatycznie ${settledCount} zakładów!`, 'success');
         sendDiscordWebhookNotification(`Auto-Rozliczenie (${settledCount} zakładów)`, settledTitles.join('\n'), 0x10b981);
       }
     }
