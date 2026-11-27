@@ -7371,6 +7371,68 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       return null;
     }
 
+    function pickRelevantEspnEndpoints(activeSports) {
+      const combinedText = normalizeSportText(
+        activeSports.map(m => `${m.title || ''} ${(m.options || []).map(o => o.label).join(' ')}`).join(' ')
+      );
+
+      const hints = [
+        { code: 'EKSTRAKLASA', re: /(ekstraklas|gornik|wisla|legia|lech|rakow|jagielloni|pogon|widzew|cracovi|zaglebi|piast|slask|motor|katowice|radomiak|korona|lechia|stal|puszcza|arka|termalica)/ },
+        { code: 'UCL', re: /(liga mistrzow|champions|ucl)/ },
+        { code: 'UEL', re: /(liga europy|europa league|uel)/ },
+        { code: 'UECL', re: /(konferencji|conference|uecl)/ },
+        { code: 'EPL', re: /(premier league|arsenal|chelsea|liverpool|manchester|tottenham|newcastle|aston villa|everton|west ham|brighton|fulham|brentford|wolves|crystal palace|bournemouth|nottingham|leicester|ipswich|southampton)/ },
+        { code: 'LALIGA', re: /(la liga|laliga|real madryt|real madrid|barcelon|barca|atletico|sevilla|valencia|villarreal|betis|sociedad|bilbao|athletic|girona|celta|getafe|osasuna|mallorca)/ },
+        { code: 'SERIEA', re: /(serie a|inter|milan|juventus|juve|napoli|roma|lazio|atalanta|fiorentina|bologna|torino|udinese|genoa|parma|cagliari|empoli|verona|lecce|como|venezia)/ },
+        { code: 'BUNDES', re: /(bundeslig|bayern|borussia|dortmund|bvb|leverkusen|leipzig|lipsk|frankfurt|stuttgart|freiburg|wolfsburg|hoffenheim|werder|mainz|augsburg|bochum|heidenheim|st pauli|kiel)/ },
+        { code: 'LIGUE1', re: /(ligue 1|psg|paris|marseille|marsylia|lyon|monaco|lille|nice|lens|rennes|strasbourg|brest|toulouse|nantes|reims|auxerre|angers|le havre|montpellier)/ },
+        { code: 'NBA', re: /(nba|lakers|celtics|warriors|bucks|nuggets|knicks|heat|suns|mavericks|clippers|nets|bulls|sixers|76ers|spurs|thunder|cavaliers|timberwolves)/ },
+        { code: 'NHL', re: /(nhl|oilers|panthers|rangers|bruins|maple leafs|avalanche|stars|hurricanes|canucks|devils|penguins|capitals)/ },
+        { code: 'UFC', re: /(ufc|mma)/ },
+        { code: 'WORLD_CUP', re: /(mundial|world cup|mistrzostwa swiata)/ },
+        { code: 'EURO', re: /(euro 20|mistrzostwa europy)/ },
+        { code: 'NATIONS_LEAGUE', re: /(liga narodow|nations league)/ }
+      ];
+
+      const matchedCodes = new Set();
+      hints.forEach(h => {
+        if (h.re.test(combinedText)) matchedCodes.add(h.code);
+      });
+
+      if (matchedCodes.size > 0) {
+        return ESPN_LEAGUE_ENDPOINTS.filter(ep => matchedCodes.has(ep.code));
+      }
+      // Jeśli nie wykryto konkretnej ligi z tekstu, sprawdź 10 najpopularniejszych zamiast 35 naraz
+      const defaultTop = new Set(['EKSTRAKLASA', 'UCL', 'UEL', 'EPL', 'LALIGA', 'SERIEA', 'BUNDES', 'LIGUE1', 'NATIONS_LEAGUE', 'NBA']);
+      return ESPN_LEAGUE_ENDPOINTS.filter(ep => defaultTop.has(ep.code));
+    }
+
+    async function fetchEspnLeagueEvents(ep, dateRange) {
+      // Najpierw próba z zakresem dat (ostatnie 5 dni), a jeśli pusty/błąd -> fallback bez parametru dates
+      try {
+        const res = await fetch(`${ep.url}?dates=${dateRange}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json?.events) && json.events.length > 0) {
+            return { ok: true, events: json.events };
+          }
+        }
+      } catch (err) {
+        return { ok: false, error: err.message || 'Błąd sieci/CORS' };
+      }
+
+      try {
+        const res2 = await fetch(ep.url);
+        if (res2.ok) {
+          const json2 = await res2.json();
+          return { ok: true, events: Array.isArray(json2?.events) ? json2.events : [] };
+        }
+        return { ok: false, error: `HTTP ${res2.status}` };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Błąd sieci/CORS' };
+      }
+    }
+
     async function settleSportsWithEspnAPI() {
       const activeSports = (appState.markets || []).filter(m => m.status === 'ACTIVE' && getEffectiveBetType(m) === 'SPORTS');
       if (activeSports.length === 0) {
@@ -7378,29 +7440,37 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         return;
       }
 
+      const endpointsToQuery = pickRelevantEspnEndpoints(activeSports);
       const statusBox = document.getElementById('sofaSettleStatusBox');
       const btn = document.getElementById('espnSettleBtn');
       if (statusBox) {
         statusBox.classList.remove('hidden');
-        statusBox.textContent = 'Pobieranie zakończonych meczów z darmowego ESPN API (0 zapytań AI)...';
+        statusBox.textContent = `Pobieranie wyników z ESPN API (${endpointsToQuery.map(e => e.code).join(', ')})...`;
       }
       if (btn) btn.disabled = true;
 
       try {
         const dateRange = formatEspnDateRange(5);
-        const responses = await Promise.allSettled(
-          ESPN_LEAGUE_ENDPOINTS.map(ep =>
-            fetch(`${ep.url}?dates=${dateRange}`).then(r => r.ok ? r.json() : null)
-          )
+        const results = await Promise.all(
+          endpointsToQuery.map(ep => fetchEspnLeagueEvents(ep, dateRange).then(r => ({ code: ep.code, ...r })))
         );
 
+        let okResponses = 0;
+        let failedResponses = 0;
+        let firstErrorMsg = '';
         const finishedMatches = [];
-        responses.forEach((res, idx) => {
-          if (res.status !== 'fulfilled' || !res.value || !Array.isArray(res.value.events)) return;
-          const leagueCode = ESPN_LEAGUE_ENDPOINTS[idx].code;
-          res.value.events.forEach(ev => {
+
+        results.forEach(res => {
+          if (!res.ok) {
+            failedResponses++;
+            if (!firstErrorMsg && res.error) firstErrorMsg = res.error;
+            return;
+          }
+          okResponses++;
+          res.events.forEach(ev => {
             const comp = ev.competitions?.[0];
-            const isCompleted = Boolean(comp?.status?.type?.completed || ev.status?.type?.completed);
+            const stateStr = String(comp?.status?.type?.state || ev.status?.type?.state || '').toLowerCase();
+            const isCompleted = Boolean(comp?.status?.type?.completed || ev.status?.type?.completed || stateStr === 'post');
             if (!isCompleted || !Array.isArray(comp?.competitors) || comp.competitors.length < 2) return;
 
             const home = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
@@ -7410,7 +7480,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
             if (isNaN(homeScore) || isNaN(awayScore)) return;
 
             finishedMatches.push({
-              league: leagueCode,
+              league: res.code,
               homeName: home.team?.displayName || home.athlete?.displayName || 'Gospodarz',
               awayName: away.team?.displayName || away.athlete?.displayName || 'Gość',
               homeTokens: buildTeamTokens(home.team || { displayName: home.athlete?.displayName }),
@@ -7420,6 +7490,14 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
             });
           });
         });
+
+        if (okResponses === 0 && failedResponses > 0) {
+          if (statusBox) {
+            statusBox.textContent = `Nie udało się połączyć z ESPN API (${failedResponses}/${endpointsToQuery.length} błędów: ${firstErrorMsg}). Jeśli masz włączony AdBlock / prywatny DNS / tarczę w przeglądarce, może blokować domenę site.api.espn.com.`;
+          }
+          showToast('ESPN API zablokowane (AdBlock / DNS / brak sieci).', 'error');
+          return;
+        }
 
         const matchedResults = [];
         activeSports.forEach(mkt => {
@@ -7447,14 +7525,14 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         const unresolvedCount = activeSports.length - matchedResults.length;
         if (matchedResults.length > 0) {
           if (statusBox) {
-            statusBox.textContent = `ESPN API dopasowało ${matchedResults.length} z ${activeSports.length} zakładów sportowych (zużyto 0 zapytań AI).${unresolvedCount > 0 ? ` Pozostałe (${unresolvedCount}) możesz sprawdzić przyciskiem "Szukaj w sieci (1x AI)".` : ''}`;
+            statusBox.textContent = `ESPN API dopasowało ${matchedResults.length} z ${activeSports.length} zakładów sportowych (0 zapytań AI).${unresolvedCount > 0 ? ` Pozostałe (${unresolvedCount}) możesz rozliczyć przez "Screen (Sofa/Flash)".` : ''}`;
           }
           showToast(`ESPN API dopasowało ${matchedResults.length} wyników!`, 'success');
         } else {
           if (statusBox) {
-            statusBox.textContent = `ESPN API sprawdziło ${finishedMatches.length} zakończonych meczów z ostatnich 5 dni, ale żaden nie pasował do otwartych zakładów (np. Ekstraklasa/KSW lub mecz jeszcze trwa). Użyj "Szukaj w sieci (1x AI)" lub screena.`;
+            statusBox.textContent = `ESPN API (${endpointsToQuery.map(e => e.code).join(', ')}) odpowiedziało poprawnie (${okResponses}/${endpointsToQuery.length}), znaleziono ${finishedMatches.length} zakończonych meczów z ostatnich 5 dni, ale żaden nie pasował do otwartych zakładów. Użyj "Screen (Sofa/Flash)" lub rozlicz ręcznie.`;
           }
-          showToast('ESPN API nie znalazło dopasowań – użyj "Szukaj w sieci (1x AI)".', 'info');
+          showToast('ESPN API nie znalazło dopasowań.', 'info');
         }
       } catch (err) {
         if (statusBox) statusBox.textContent = 'Błąd pobierania z ESPN API: ' + err.message;
