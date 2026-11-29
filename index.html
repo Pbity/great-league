@@ -730,7 +730,7 @@
                     <th class="py-3 px-2 text-right">Punkty Chwały (PC)</th>
                     <th class="py-3 px-2 text-center">Bilans (W-L-C)</th>
                     <th class="py-3 px-2 text-center">Win%</th>
-                    <th class="py-3 px-2 text-right" title="Punkty z wydarzeń i zakładów / Tarcza Aktywności IRL / Punkty z Końca Sezonu 2v2">Wydarzenia / Tarcza / Koniec Sez. 2v2</th>
+                    <th class="py-3 px-2 text-right" title="Mięśnie (Wydarzenia + Liga 2v2) / Mózg (Zakłady) / Tarcza Aktywności IRL">Mięśnie / Mózg / Tarcza</th>
                     <th class="py-3 px-2 text-center">Forma</th>
                   </tr>
                 </thead>
@@ -1382,7 +1382,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div class="bg-zinc-900/90 border border-emerald-500/30 rounded-xl p-4">
-            <div class="text-xs font-semibold uppercase text-emerald-400">Dominator Skilla (Pojedynki & Zakłady)</div>
+            <div class="text-xs font-semibold uppercase text-emerald-400">Mięśnie (Wydarzenia & Liga 2v2)</div>
             <div id="statSkillKing" class="text-lg font-extrabold text-white mt-1">-</div>
             <div id="statSkillKingSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej punktów z czystej rywalizacji</div>
           </div>
@@ -1751,7 +1751,7 @@
       </div>
 
       <!-- Kafelki podsumowania gracza -->
-      <div id="profStatsSummaryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
+      <div id="profStatsSummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs"></div>
 
       <!-- Przypięte odznaki gracza (Do 3 w tabeli) -->
       <div class="bg-zinc-900/90 border border-amber-500/35 rounded-xl p-4 space-y-2.5">
@@ -2807,6 +2807,7 @@
           losses: 0,
           coops: 0,
           skillEloNet: 0,
+          betsEloNet: 0,
           shieldEloNet: 0,
           season2v2Net: 0,
           irlCount: 0,
@@ -2837,7 +2838,7 @@
               ratingsMap[pid] = Math.round((ratingsMap[pid] + delta) * 10) / 10;
               st.elo = ratingsMap[pid];
               if (calc.isBetTransfer) {
-                st.skillEloNet = Math.round((st.skillEloNet + delta) * 10) / 10;
+                st.betsEloNet = Math.round((st.betsEloNet + delta) * 10) / 10;
                 if (delta > 0) { st.wins += 1; st.form.push('W'); }
                 else if (delta < 0) { st.losses += 1; st.form.push('L'); }
               } else {
@@ -4277,6 +4278,10 @@ Zwróć WYŁĄCZNIE czysty JSON:
         const winRate = totalCompetitive > 0 ? Math.round((row.wins / totalCompetitive) * 100) + '%': '—';
         const diffFromStart = Math.round((row.elo - START_ELO) * 10) / 10;
         const diffStr = diffFromStart >= 0 ? `+${diffFromStart.toFixed(1)}`: `${diffFromStart.toFixed(1)}`;
+        const muscleNet = Math.round((row.skillEloNet + row.season2v2Net) * 10) / 10;
+        const muscleSign = muscleNet >= 0 ? '+': '';
+        const betsNet = Math.round((row.betsEloNet || 0) * 10) / 10;
+        const betsSign = betsNet >= 0 ? '+': '';
         const skillSign = row.skillEloNet >= 0 ? '+': '';
         const s2v2Sign = row.season2v2Net >= 0 ? '+': '';
 
@@ -4314,11 +4319,11 @@ Zwróć WYŁĄCZNIE czysty JSON:
             </td>
             <td class="py-3 px-2 text-center text-xs font-bold text-zinc-200">${winRate}</td>
             <td class="py-3 px-2 text-right text-xs font-mono">
-              <span class="${row.skillEloNet >= 0 ? 'text-emerald-400': 'text-rose-400'} font-semibold" title="Wydarzenia i Zakłady">${skillSign}${row.skillEloNet.toFixed(0)}</span>
+              <span class="${muscleNet >= 0 ? 'text-emerald-400': 'text-rose-400'} font-semibold" title="Mięśnie: Wydarzenia (${skillSign}${row.skillEloNet.toFixed(1)}) + Liga 2v2 (${s2v2Sign}${row.season2v2Net.toFixed(1)})">${muscleSign}${muscleNet.toFixed(0)}</span>
+              <span class="text-zinc-600">/</span>
+              <span class="${betsNet >= 0 ? 'text-amber-300': 'text-rose-400'} font-bold" title="Mózg: Zakłady (${betsSign}${betsNet.toFixed(1)} PC)">${betsSign}${betsNet.toFixed(0)}</span>
               <span class="text-zinc-600">/</span>
               <span class="text-indigo-300 font-semibold" title="Tarcza Aktywności IRL">+${row.shieldEloNet.toFixed(0)}</span>
-              <span class="text-zinc-600">/</span>
-              <span class="text-amber-300 font-bold" title="Punkty z Końca Sezonu 2v2">${s2v2Sign}${row.season2v2Net.toFixed(1)}</span>
             </td>
             <td class="py-3 px-2 text-center">${last5 || '<span class="text-xs text-zinc-500">—</span>'}</td>
           </tr>
@@ -4472,12 +4477,12 @@ Zwróć WYŁĄCZNIE czysty JSON:
     // ================= STATYSTYKI / WRAPPED =================
     function renderWrappedStats(stats) {
       if (stats.length > 0) {
-        const skillSorted = [...stats].sort((a, b) => b.skillEloNet - a.skillEloNet);
+        const skillSorted = [...stats].sort((a, b) => (b.skillEloNet + b.season2v2Net) - (a.skillEloNet + a.season2v2Net));
         const grindSorted = [...stats].sort((a, b) => b.shieldEloNet - a.shieldEloNet);
 
-        const topSkillVal = skillSorted[0].skillEloNet;
+        const topSkillVal = skillSorted[0].skillEloNet + skillSorted[0].season2v2Net;
         document.getElementById('statSkillKing').textContent = skillSorted[0].member.name;
-        document.getElementById('statSkillKingSub').textContent = `${topSkillVal >= 0 ? '+': ''}${topSkillVal.toFixed(1)} PC z czystej rywalizacji i zakładów`;
+        document.getElementById('statSkillKingSub').textContent = `${topSkillVal >= 0 ? '+': ''}${topSkillVal.toFixed(1)} PC z wydarzeń i Ligi 2v2`;
 
         document.getElementById('statGrindKing').textContent = grindSorted[0].member.name;
         document.getElementById('statGrindKingSub').textContent = `+${grindSorted[0].shieldEloNet.toFixed(1)} PC z Tarczy Aktywności`;
@@ -4529,16 +4534,17 @@ Zwróć WYŁĄCZNIE czysty JSON:
       }
 
       document.getElementById('eloBreakdownChart').innerHTML = stats.map(st => {
-        const skillSign = st.skillEloNet >= 0 ? '+': '';
-        const s2v2Sign = st.season2v2Net >= 0 ? '+': '';
+        const muscleNet = Math.round((st.skillEloNet + st.season2v2Net) * 10) / 10;
+        const muscleSign = muscleNet >= 0 ? '+': '';
+        const betsNet = Math.round((st.betsEloNet || 0) * 10) / 10;
+        const betsSign = betsNet >= 0 ? '+': '';
         return `
           <div class="bg-zinc-950/70 border border-zinc-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="font-bold text-white">${escapeHtml(st.member.name)}</div>
             <div class="flex flex-wrap items-center gap-3 font-mono">
-              <span class="${st.skillEloNet >= 0 ? 'text-emerald-400': 'text-rose-400'}">Wydarzenia/Zakłady: <strong>${skillSign}${st.skillEloNet.toFixed(1)}</strong></span>
+              <span class="${muscleNet >= 0 ? 'text-emerald-400': 'text-rose-400'}">Mięśnie (Wyd.+2v2): <strong>${muscleSign}${muscleNet.toFixed(1)}</strong></span>
+              <span class="${betsNet >= 0 ? 'text-amber-300': 'text-rose-400'}">Mózg (Zakłady): <strong>${betsSign}${betsNet.toFixed(1)}</strong></span>
               <span class="text-indigo-300">Tarcza: <strong>+${st.shieldEloNet.toFixed(1)}</strong></span>
-              <span class="text-amber-300">Koniec Sez. 2v2: <strong>${s2v2Sign}${st.season2v2Net.toFixed(1)}</strong></span>
-              
               ${st.adminOffset ? `<span class="text-rose-300">Korekta: <strong>${st.adminOffset > 0 ? '+': ''}${st.adminOffset.toFixed(1)}</strong></span>`: ''}
               <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">Razem: ${st.elo.toFixed(1)} PC</span>
             </div>
@@ -5197,7 +5203,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
         const totalComp = r.wins + r.losses;
         const wr = totalComp > 0 ? Math.round((r.wins / totalComp) * 100) + '%': '0%';
         const aliasInfo = r.member.alias2v2 ? ` [Nick 2v2: ${r.member.alias2v2}]`: '';
-        return `${idx + 1}. ${r.member.name}${aliasInfo} — ${r.elo.toFixed(1)} PC (Bilans: ${r.wins}W-${r.losses}L-${r.coops}C, WR: ${wr}, Z wydarzeń/zakładów: ${r.skillEloNet >= 0 ? '+': ''}${r.skillEloNet.toFixed(1)} PC, Tarcza IRL: +${r.shieldEloNet.toFixed(1)} PC, Koniec Sez. 2v2: ${r.season2v2Net >= 0 ? '+': ''}${r.season2v2Net.toFixed(1)} PC, Forma: ${(r.form || []).slice(-5).join('') || '-'})`;
+        return `${idx + 1}. ${r.member.name}${aliasInfo} — ${r.elo.toFixed(1)} PC (Bilans: ${r.wins}W-${r.losses}L-${r.coops}C, WR: ${wr}, Mięśnie (Wydarzenia+2v2): ${(r.skillEloNet + r.season2v2Net) >= 0 ? '+': ''}${(r.skillEloNet + r.season2v2Net).toFixed(1)} PC, Mózg (Zakłady): ${(r.betsEloNet || 0) >= 0 ? '+': ''}${(r.betsEloNet || 0).toFixed(1)} PC, Tarcza IRL: +${r.shieldEloNet.toFixed(1)} PC, Forma: ${(r.form || []).slice(-5).join('') || '-'})`;
       }).join('\n');
 
       const l2v2 = appState.league2v2 || {};
@@ -7051,7 +7057,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
       // III. RYWALIZACJA & SKILL W GŁÓWNYM RANKINGU (5)
       { id: 'b_vs_wins', cat: 'VERSUS', icon: 'VS', name: 'Gladiator', desc: 'Wygrane pojedynki i zakłady w Głównym Rankingu', unit: 'W', tiers: [5, 15, 35] },
-      { id: 'b_vs_skillnet', cat: 'VERSUS', icon: 'VS', name: 'Dominator Skilla', desc: 'Czysty zysk PC z pojedynków i zakładów (bez Tarczy)', unit: 'PC', tiers: [40, 100, 200] },
+      { id: 'b_vs_skillnet', cat: 'VERSUS', icon: 'VS', name: 'Dominator Skilla', desc: 'Czysty zysk PC z pojedynków i Ligi 2v2 (Mięśnie, bez zakładów)', unit: 'PC', tiers: [40, 100, 200] },
       { id: 'b_vs_streak', cat: 'VERSUS', icon: 'VS', name: 'Niszczyciel', desc: 'Najdłuższa seria zwycięstw w Głównym Rankingu', unit: 'W', tiers: [3, 5, 8] },
       { id: 'b_vs_saved', cat: 'VERSUS', icon: 'VS', name: 'Niezłomny', desc: 'Przegrane mecze IRL uratowane przez Tarczę Obecności', unit: 'razy', tiers: [2, 5, 12] },
       { id: 'b_vs_peakpc', cat: 'VERSUS', icon: 'VS', name: 'Wspinacz', desc: 'Aktualny pułap Punktów Chwały (PC)', unit: 'PC', tiers: [1100, 1250, 1450] },
@@ -7217,7 +7223,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         b_irl_hours: row ? row.totalMinutes: 0,
         b_irl_coop: coopCount,
         b_vs_wins: row ? row.wins: 0,
-        b_vs_skillnet: row ? Math.max(0, Math.round(row.skillEloNet)): 0,
+        b_vs_skillnet: row ? Math.max(0, Math.round(row.skillEloNet + row.season2v2Net)): 0,
         b_vs_streak: maxMainWinStreak,
         b_vs_saved: savedByShieldCount,
         b_vs_peakpc: row ? Math.round(row.elo): 1000,
@@ -7457,11 +7463,15 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
           <div class="text-[10px] uppercase font-bold text-sky-300">Z Tarczy IRL</div>
           <div class="text-base font-extrabold text-white font-mono mt-0.5">+${row ? row.shieldEloNet.toFixed(0): 0} PC</div>
         </div>
-        <div class="bg-zinc-900/90 border border-amber-500/30 rounded-xl p-3">
-          <div class="text-[10px] uppercase font-bold text-amber-300">Wydarzenia & Zakłady</div>
-          <div class="text-base font-extrabold text-white font-mono mt-0.5">${row && row.skillEloNet >= 0 ? '+': ''}${row ? row.skillEloNet.toFixed(0): 0} PC</div>
+        <div class="bg-zinc-900/90 border border-emerald-500/30 rounded-xl p-3">
+          <div class="text-[10px] uppercase font-bold text-emerald-300">Mięśnie (Wyd.+2v2)</div>
+          <div class="text-base font-extrabold text-white font-mono mt-0.5">${row && (row.skillEloNet + row.season2v2Net) >= 0 ? '+': ''}${row ? (row.skillEloNet + row.season2v2Net).toFixed(0): 0} PC</div>
         </div>
-        <div class="bg-zinc-900/90 border border-purple-500/30 rounded-xl p-3 col-span-2 sm:col-span-1">
+        <div class="bg-zinc-900/90 border border-amber-500/30 rounded-xl p-3">
+          <div class="text-[10px] uppercase font-bold text-amber-300">Mózg (Zakłady)</div>
+          <div class="text-base font-extrabold text-white font-mono mt-0.5">${row && (row.betsEloNet || 0) >= 0 ? '+': ''}${row ? (row.betsEloNet || 0).toFixed(0): 0} PC</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-purple-500/30 rounded-xl p-3">
           <div class="text-[10px] uppercase font-bold text-purple-300">Liga 2v2 ELO</div>
           <div class="text-base font-extrabold text-white font-mono mt-0.5">${p2v2 ? Math.round(p2v2.elo) + ' ELO (' + p2v2.w + 'W-' + p2v2.l + 'L)': 'Brak gier'}</div>
         </div>
