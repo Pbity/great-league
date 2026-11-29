@@ -14,53 +14,390 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
+    /* ================= BAZA I DOMYŚLNY MOTYW: CIEMNY (Żywszy grafit) ================= */
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #09090b;
+      background-color: #111318;
       color: #f4f4f5;
       letter-spacing: -0.011em;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .font-mono {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-variant-numeric: tabular-nums;
     }
     .glass {
-      background: #111114;
-      border: 1px solid #222228;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      background: #181b22;
+      border: 1px solid #2a2f3d;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
     .glass-dark {
-      background: #0e0e11;
-      border: 1px solid #27272a;
-      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
+      background: #14171f;
+      border: 1px solid #2e3445;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
     }
     .role-win {
-      background: rgba(16, 185, 129, 0.16);
+      background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.5);
+      border-color: rgba(16, 185, 129, 0.55);
     }
     .role-lose {
-      background: rgba(244, 63, 94, 0.16);
+      background: rgba(244, 63, 94, 0.18);
       color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.5);
+      border-color: rgba(244, 63, 94, 0.55);
     }
     .role-coop {
-      background: rgba(244, 244, 245, 0.12);
-      color: #f4f4f5;
-      border-color: rgba(244, 244, 245, 0.35);
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.5);
     }
     input, select, textarea {
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: #52525b !important;
+      border-color: #6366f1 !important;
     }
-   ::-webkit-scrollbar { width: 6px; height: 6px; }
-   ::-webkit-scrollbar-track { background: #09090b; }
-   ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
-   ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111318; }
+    ::-webkit-scrollbar-thumb { background: #2e3445; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* ================= MOTYW: JASNY (Dzienny / Flashscore) ================= */
+    html[data-theme="light"] body {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .glass {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    }
+    html[data-theme="light"] .glass-dark {
+      background: #ffffff !important;
+      border-color: #94a3b8 !important;
+      box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.25) !important;
+    }
+    html[data-theme="light"] header.glass {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] [class*="bg-zinc-950"],
+    html[data-theme="light"] [class*="bg-zinc-900"] {
+      background-color: #f8fafc !important;
+    }
+    html[data-theme="light"] [class*="bg-zinc-800"] {
+      background-color: #e2e8f0 !important;
+    }
+    html[data-theme="light"] [class*="bg-zinc-100"] {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] [class*="bg-zinc-100"]:hover {
+      background-color: #1e293b !important;
+    }
+    html[data-theme="light"] [class*="border-zinc-800"],
+    html[data-theme="light"] [class*="border-zinc-700"] {
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] .text-white,
+    html[data-theme="light"] .text-zinc-100,
+    html[data-theme="light"] .text-zinc-200 {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .text-zinc-300 { color: #334155 !important; }
+    html[data-theme="light"] .text-zinc-400 { color: #475569 !important; }
+    html[data-theme="light"] .text-zinc-500 { color: #64748b !important; }
+    html[data-theme="light"] .text-indigo-400,
+    html[data-theme="light"] .text-indigo-300 { color: #4338ca !important; }
+    html[data-theme="light"] .text-emerald-400,
+    html[data-theme="light"] .text-emerald-300 { color: #047857 !important; }
+    html[data-theme="light"] .text-rose-400,
+    html[data-theme="light"] .text-rose-300 { color: #be123c !important; }
+    html[data-theme="light"] .text-amber-400,
+    html[data-theme="light"] .text-amber-300 { color: #b45309 !important; }
+    html[data-theme="light"] .text-purple-300,
+    html[data-theme="light"] .text-purple-400 { color: #7e22ce !important; }
+    html[data-theme="light"] .text-sky-300 { color: #0369a1 !important; }
+    html[data-theme="light"] .bg-emerald-600,
+    html[data-theme="light"] .bg-indigo-600,
+    html[data-theme="light"] .bg-rose-600,
+    html[data-theme="light"] .theme-keep-white {
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] .role-win { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
+    html[data-theme="light"] .role-lose { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #fb7185 !important; }
+    html[data-theme="light"] .role-coop { background: #e0e7ff !important; color: #3730a3 !important; border-color: #818cf8 !important; }
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #androidWidgetOverlay { background-color: #f1f5f9 !important; color: #0f172a !important; }
+    html[data-theme="light"] ::-webkit-scrollbar-track { background: #f1f5f9; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #94a3b8; }
+
+    /* ================= MOTYW: PH (Ciemny grafit + Pomarańcz #ff9000) ================= */
+    html[data-theme="ph"] body {
+      background-color: #0b0b0b !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="ph"] .glass {
+      background: #171717 !important;
+      border-color: #2b2b2b !important;
+    }
+    html[data-theme="ph"] .glass-dark {
+      background: #121212 !important;
+      border-color: #ff9000 !important;
+    }
+    html[data-theme="ph"] header.glass {
+      background: #000000 !important;
+      border-bottom: 2px solid #ff9000 !important;
+    }
+    html[data-theme="ph"] #brandAccentSpan {
+      background-color: #ff9000 !important;
+      color: #000000 !important;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 2px;
+      font-weight: 900;
+    }
+    html[data-theme="ph"] #brandLogoBox {
+      background-color: #ff9000 !important;
+      color: #000000 !important;
+    }
+    html[data-theme="ph"] [class*="bg-zinc-100"] {
+      background-color: #ff9000 !important;
+      color: #000000 !important;
+    }
+    html[data-theme="ph"] [class*="bg-zinc-100"]:hover {
+      background-color: #ffa31a !important;
+    }
+    html[data-theme="ph"] .text-indigo-400,
+    html[data-theme="ph"] .text-indigo-300,
+    html[data-theme="ph"] .text-amber-300,
+    html[data-theme="ph"] .text-amber-400 {
+      color: #ff9000 !important;
+    }
+    html[data-theme="ph"] .bg-amber-500 {
+      background-color: #ff9000 !important;
+      color: #000000 !important;
+    }
+    html[data-theme="ph"] input:focus,
+    html[data-theme="ph"] select:focus,
+    html[data-theme="ph"] textarea:focus {
+      border-color: #ff9000 !important;
+    }
+
+    /* ================= MOTYW: WINDOWS XP LUNA ================= */
+    html[data-theme="luna"] body {
+      font-family: 'Tahoma', 'Trebuchet MS', 'Verdana', sans-serif !important;
+      background: linear-gradient(180deg, #245edb 0%, #3a6ea5 38%, #4d88c8 72%, #59a646 100%) fixed !important;
+      color: #000000 !important;
+      letter-spacing: 0 !important;
+    }
+    html[data-theme="luna"] header.glass {
+      background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #005bff 95%, #003dd7 96%, #003dd7 100%) !important;
+      border-bottom: 2px solid #002387 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="luna"] header .text-white,
+    html[data-theme="luna"] header h1,
+    html[data-theme="luna"] header #syncStatusText {
+      color: #ffffff !important;
+      text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="luna"] header #brandAccentSpan {
+      color: #ffe875 !important;
+    }
+    html[data-theme="luna"] header nav {
+      background: rgba(0, 42, 130, 0.45) !important;
+      border: 1px solid #5aa1ff !important;
+      border-radius: 6px !important;
+    }
+    html[data-theme="luna"] header nav button {
+      color: #e6f2ff !important;
+      border-radius: 4px !important;
+    }
+    html[data-theme="luna"] header nav button[class*="bg-zinc-100"] {
+      background: linear-gradient(180deg, #5ec44f 0%, #3d9e31 45%, #2f8524 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #1d6315 !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4) !important;
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.45);
+    }
+    html[data-theme="luna"] #brandLogoBox {
+      background: linear-gradient(180deg, #5ec44f 0%, #349328 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #ffffff !important;
+      border-radius: 6px !important;
+      font-style: italic;
+    }
+    html[data-theme="luna"] .glass,
+    html[data-theme="luna"] .glass-dark {
+      background: #ece9d8 !important;
+      border: 2px solid #0054e3 !important;
+      border-top: 6px solid #0054e3 !important;
+      border-radius: 8px 8px 4px 4px !important;
+      box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff !important;
+    }
+    html[data-theme="luna"] [class*="bg-zinc-950"],
+    html[data-theme="luna"] [class*="bg-zinc-900"] {
+      background-color: #f6f4ec !important;
+    }
+    html[data-theme="luna"] [class*="bg-zinc-800"] {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e1d1 100%) !important;
+      border: 1px solid #8a867a !important;
+    }
+    html[data-theme="luna"] [class*="border-zinc-800"],
+    html[data-theme="luna"] [class*="border-zinc-700"] {
+      border-color: #aca899 !important;
+    }
+    html[data-theme="luna"] main [class*="bg-zinc-100"],
+    html[data-theme="luna"] .glass-dark [class*="bg-zinc-100"] {
+      background: linear-gradient(180deg, #5ec44f 0%, #3d9e31 48%, #2e8423 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #206417 !important;
+      border-radius: 4px !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45) !important;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+    }
+    html[data-theme="luna"] main [class*="bg-zinc-100"]:hover,
+    html[data-theme="luna"] .glass-dark [class*="bg-zinc-100"]:hover {
+      filter: brightness(1.07);
+    }
+    html[data-theme="luna"] main .text-white,
+    html[data-theme="luna"] main .text-zinc-100,
+    html[data-theme="luna"] main .text-zinc-200,
+    html[data-theme="luna"] .glass-dark .text-white,
+    html[data-theme="luna"] .glass-dark .text-zinc-100,
+    html[data-theme="luna"] .glass-dark .text-zinc-200 {
+      color: #000000 !important;
+    }
+    html[data-theme="luna"] main .text-zinc-300,
+    html[data-theme="luna"] .glass-dark .text-zinc-300 { color: #222222 !important; }
+    html[data-theme="luna"] main .text-zinc-400,
+    html[data-theme="luna"] .glass-dark .text-zinc-400 { color: #4a4a4a !important; }
+    html[data-theme="luna"] main .text-zinc-500,
+    html[data-theme="luna"] .glass-dark .text-zinc-500 { color: #5f5f5f !important; }
+    html[data-theme="luna"] main .text-indigo-400,
+    html[data-theme="luna"] main .text-indigo-300,
+    html[data-theme="luna"] .glass-dark .text-indigo-300 { color: #003c74 !important; }
+    html[data-theme="luna"] main .text-emerald-400,
+    html[data-theme="luna"] main .text-emerald-300,
+    html[data-theme="luna"] .glass-dark .text-emerald-300 { color: #196f2d !important; }
+    html[data-theme="luna"] main .text-rose-400,
+    html[data-theme="luna"] main .text-rose-300,
+    html[data-theme="luna"] .glass-dark .text-rose-300 { color: #b71c1c !important; }
+    html[data-theme="luna"] main .text-amber-400,
+    html[data-theme="luna"] main .text-amber-300,
+    html[data-theme="luna"] .glass-dark .text-amber-300 { color: #a15200 !important; }
+    html[data-theme="luna"] main .text-purple-300,
+    html[data-theme="luna"] .glass-dark .text-purple-300 { color: #5e2a84 !important; }
+    html[data-theme="luna"] .bg-emerald-600,
+    html[data-theme="luna"] .bg-indigo-600,
+    html[data-theme="luna"] .theme-keep-white { color: #ffffff !important; }
+    html[data-theme="luna"] input,
+    html[data-theme="luna"] select,
+    html[data-theme="luna"] textarea {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 1px solid #7f9db9 !important;
+      border-radius: 3px !important;
+    }
+    html[data-theme="luna"] header select {
+      background-color: #ffffff !important;
+      color: #003c74 !important;
+      padding: 1px 4px;
+    }
+    html[data-theme="luna"] .role-win { background: #d4edda !important; color: #155724 !important; border-color: #28a745 !important; }
+    html[data-theme="luna"] .role-lose { background: #f8d7da !important; color: #721c24 !important; border-color: #dc3545 !important; }
+    html[data-theme="luna"] .role-coop { background: #d6e4ff !important; color: #003c74 !important; border-color: #0054e3 !important; }
+    html[data-theme="luna"] #androidWidgetOverlay { background: #ece9d8 !important; color: #000000 !important; }
+
+    /* ================= MOTYW: HEXTECH (League of Legends) ================= */
+    html[data-theme="hextech"] body {
+      background: radial-gradient(circle at 50% 0%, #0a253a 0%, #010a13 65%) fixed !important;
+      color: #f0e6d2 !important;
+    }
+    html[data-theme="hextech"] .glass {
+      background: rgba(9, 20, 40, 0.92) !important;
+      border: 1px solid #785a28 !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
+    }
+    html[data-theme="hextech"] .glass-dark {
+      background: #06101f !important;
+      border: 1px solid #c89b3c !important;
+    }
+    html[data-theme="hextech"] header.glass {
+      background: #010a13 !important;
+      border-bottom: 1px solid #c89b3c !important;
+    }
+    html[data-theme="hextech"] [class*="bg-zinc-950"],
+    html[data-theme="hextech"] [class*="bg-zinc-900"] {
+      background-color: #051122 !important;
+    }
+    html[data-theme="hextech"] [class*="border-zinc-800"],
+    html[data-theme="hextech"] [class*="border-zinc-700"] {
+      border-color: #463714 !important;
+    }
+    html[data-theme="hextech"] [class*="bg-zinc-100"] {
+      background: linear-gradient(180deg, #c8aa6e 0%, #a07d38 100%) !important;
+      color: #010a13 !important;
+      border: 1px solid #f0e6d2 !important;
+    }
+    html[data-theme="hextech"] #brandLogoBox {
+      background: linear-gradient(180deg, #c8aa6e 0%, #785a28 100%) !important;
+      color: #010a13 !important;
+      border: 1px solid #f0e6d2 !important;
+    }
+    html[data-theme="hextech"] .text-indigo-400,
+    html[data-theme="hextech"] .text-indigo-300 { color: #0ac8b9 !important; }
+    html[data-theme="hextech"] .text-amber-300,
+    html[data-theme="hextech"] .text-amber-400 { color: #c8aa6e !important; }
+
+    /* ================= MOTYW: STADION (Bukmacher / Bet365) ================= */
+    html[data-theme="stadium"] body {
+      background-color: #071912 !important;
+      color: #ecfdf5 !important;
+    }
+    html[data-theme="stadium"] .glass {
+      background: #0d261c !important;
+      border-color: #1b4332 !important;
+    }
+    html[data-theme="stadium"] .glass-dark {
+      background: #091e16 !important;
+      border-color: #2d6a4f !important;
+    }
+    html[data-theme="stadium"] header.glass {
+      background: #064e3b !important;
+      border-bottom: 2px solid #ffdf1b !important;
+    }
+    html[data-theme="stadium"] [class*="bg-zinc-950"],
+    html[data-theme="stadium"] [class*="bg-zinc-900"] {
+      background-color: #081c15 !important;
+    }
+    html[data-theme="stadium"] [class*="border-zinc-800"],
+    html[data-theme="stadium"] [class*="border-zinc-700"] {
+      border-color: #1e4d3a !important;
+    }
+    html[data-theme="stadium"] [class*="bg-zinc-100"] {
+      background-color: #ffdf1b !important;
+      color: #052e16 !important;
+    }
+    html[data-theme="stadium"] [class*="bg-zinc-100"]:hover {
+      background-color: #fde047 !important;
+    }
+    html[data-theme="stadium"] #brandLogoBox {
+      background-color: #ffdf1b !important;
+      color: #052e16 !important;
+    }
+    html[data-theme="stadium"] .text-indigo-400,
+    html[data-theme="stadium"] .text-indigo-300 { color: #ffdf1b !important; }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -130,13 +467,13 @@
   <header class="sticky top-0 z-30 glass border-b border-zinc-800/80">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div onclick="handleSecretLogoClick()" title="cwELO (3x klik = Admin)" class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-extrabold text-xs tracking-tighter cursor-pointer select-none">
+        <div id="brandLogoBox" onclick="handleSecretLogoClick()" title="cwELO (3x klik = Admin)" class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-extrabold text-xs tracking-tighter cursor-pointer select-none">
           cw
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
-              cw<span class="text-indigo-400">ELO</span>
+              cw<span id="brandAccentSpan" class="text-indigo-400">ELO</span>
             </h1>
             <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400" title="Status synchronizacji"></span>
             <span id="syncStatusText" class="text-[11px] text-zinc-400 hidden sm:inline">Lokalnie</span>
@@ -146,6 +483,9 @@
 
       <!-- Szybki wybór profilu ("Kim jesteś") + Powiadomienia + Nawigacja -->
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="navThemeCycleBtn" onclick="cycleAppTheme()" title="Zmień motyw (więcej w Opcjach)" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:text-white transition">
+          Motyw
+        </button>
         <button type="button" id="navNotifBtn" onclick="toggleBrowserNotifications()" title="Włącz/wyłącz powiadomienia o nowych zakładach i wynikach" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs text-zinc-400 hover:text-white transition flex items-center gap-1">
           <span id="navNotifIcon" class="flex items-center"></span>
         </button>
@@ -824,6 +1164,22 @@
           <select id="cfgMyIdentitySelect" onchange="setMyIdentity(this.value)" class="bg-zinc-950 border border-indigo-500/50 rounded-xl px-4 py-2 text-sm font-bold text-white focus:outline-none min-w-[200px]">
             <option value="">— Wybierz siebie —</option>
           </select>
+        </div>
+
+        <!-- Wybór Motywu Graficznego (zapisywany lokalnie w przeglądarce) -->
+        <div class="bg-zinc-900/70 border border-zinc-800 p-4 rounded-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">
+                Motyw graficzny (tylko na Twoim urządzeniu)
+              </label>
+              <p class="text-[11px] text-zinc-400 mt-0.5">
+                Zmienia wygląd strony lokalnie – każdy w ekipie może mieć ustawiony własny styl.
+              </p>
+            </div>
+            <span id="cfgCurrentThemeLabel" class="text-xs font-mono font-bold text-zinc-300">Ciemny</span>
+          </div>
+          <div id="themePickerGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1870,7 +2226,7 @@
 
     let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let participantRoles = {};
-    let appConfig = { geminiKey: '', firebaseUrl: '', discordWebhookUrl: '', notificationsEnabled: false, model: 'gemini-3.5-flash-lite', myMemberId: '' };
+    let appConfig = { geminiKey: '', firebaseUrl: '', discordWebhookUrl: '', notificationsEnabled: false, model: 'gemini-3.5-flash-lite', myMemberId: '', theme: 'dark' };
 
     let isSavingState = false;
     let lastCloudPullTime = 0;
@@ -2002,6 +2358,68 @@
       return isWidgetModeActive;
     }
 
+
+    // ================= SYSTEM MOTYWÓW GRAFICZNYCH (LOKALNY PER URZĄDZENIE) =================
+    const APP_THEMES = [
+      { id: 'dark',    name: 'Ciemny',   desc: 'Czytelny grafit',    bg: '#111318', card: '#181b22', accent: '#6366f1', meta: '#111318' },
+      { id: 'light',   name: 'Jasny',    desc: 'Dzienny / Sport',    bg: '#f1f5f9', card: '#ffffff', accent: '#0f172a', meta: '#f1f5f9' },
+      { id: 'ph',      name: 'PH',       desc: 'Czerń i pomarańcz',  bg: '#0b0b0b', card: '#171717', accent: '#ff9000', meta: '#000000' },
+      { id: 'luna',    name: 'XP Luna',  desc: 'Windows XP 2001',    bg: '#245edb', card: '#ece9d8', accent: '#3d9e31', meta: '#0054e3' },
+      { id: 'hextech', name: 'Hextech',  desc: 'Klient LoL / Złoto', bg: '#010a13', card: '#091428', accent: '#c8aa6e', meta: '#010a13' },
+      { id: 'stadium', name: 'Stadion',  desc: 'Bukmacher / Murawa', bg: '#071912', card: '#0d261c', accent: '#ffdf1b', meta: '#064e3b' }
+    ];
+
+    function applyAppTheme(themeId) {
+      const found = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+      document.documentElement.setAttribute('data-theme', found.id);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', found.meta);
+      const navBtn = document.getElementById('navThemeCycleBtn');
+      if (navBtn) navBtn.textContent = found.name;
+      const cfgLbl = document.getElementById('cfgCurrentThemeLabel');
+      if (cfgLbl) cfgLbl.textContent = found.name;
+      renderThemePicker();
+    }
+
+    function setAppTheme(themeId) {
+      const found = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+      appConfig.theme = found.id;
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
+      applyAppTheme(found.id);
+      showToast(`Zmieniono motyw na: ${found.name}`, 'success');
+    }
+
+    function cycleAppTheme() {
+      const curIdx = APP_THEMES.findIndex(t => t.id === (appConfig.theme || 'dark'));
+      const next = APP_THEMES[(curIdx + 1) % APP_THEMES.length];
+      setAppTheme(next.id);
+    }
+
+    function renderThemePicker() {
+      const grid = document.getElementById('themePickerGrid');
+      if (!grid) return;
+      const activeId = appConfig.theme || 'dark';
+      grid.innerHTML = APP_THEMES.map(t => {
+        const isActive = t.id === activeId;
+        return `
+          <button type="button" onclick="setAppTheme('${t.id}')" class="text-left rounded-xl p-2.5 border transition flex flex-col gap-2 ${isActive ? 'ring-2 ring-amber-400 border-amber-400 bg-zinc-950' : 'border-zinc-800 bg-zinc-950/70 hover:border-zinc-600'}">
+            <div class="w-full h-9 rounded-lg border border-black/25 overflow-hidden flex" style="background:${t.bg}">
+              <div class="w-1/2 h-full" style="background:${t.card}"></div>
+              <div class="w-1/4 h-full" style="background:${t.bg}"></div>
+              <div class="w-1/4 h-full" style="background:${t.accent}"></div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white flex items-center justify-between">
+                <span>${t.name}</span>
+                ${isActive ? '<span class="text-[10px] font-mono text-amber-400">✓</span>' : ''}
+              </div>
+              <div class="text-[10px] text-zinc-400">${t.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
     function loadConfig() {
       detectWidgetModeFromUrl();
       const searchParams = new URLSearchParams(window.location.search);
@@ -2026,6 +2444,7 @@
       if (raw) {
         try { appConfig = { ...appConfig, ...JSON.parse(raw) }; } catch (e) {}
       }
+      applyAppTheme(appConfig.theme || 'dark');
       updateConfigStatuses();
     }
 
@@ -2088,6 +2507,7 @@
       if (fEl) fEl.value = appConfig.firebaseUrl || '';
       if (dEl) dEl.value = appConfig.discordWebhookUrl || '';
       renderMyIdentitySelectors();
+      renderThemePicker();
     }
 
     function updateConfigStatuses() {
