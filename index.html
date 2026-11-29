@@ -409,13 +409,13 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openCustomMarketModal(null, 'OUR')" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-bold text-xs shadow transition">
-            + Zakład „Nasz” (A/B/C)
+            + Zakład Ekipy
           </button>
           <button type="button" onclick="openCustomMarketModal(null, 'SPORTS')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
-            + Zakład SPORTOWY (A/B/C)
+            + Zakład Sportowy
           </button>
           <button type="button" onclick="openCreateBetModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold text-xs transition">
-            + Pula Wieloosobowa
+            + Pula
           </button>
           <button type="button" onclick="openAdminPinModal(() => { openAdminEditorModal('bets'); })" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs transition flex items-center gap-1" title="Rozlicz zakończone zakłady sportowe przez darmowe ESPN API, wyszukiwarkę Gemini Search lub screena z SofaScore/Flashscore">
             Auto-Rozlicz Sport
@@ -428,7 +428,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span>Krupier AI: Wygeneruj Zakłady ze Screenów / Wydarzenia / Promptu</span>
+              <span>Krupier AI</span>
             </h3>
 
           </div>
@@ -559,12 +559,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span>Zakłady „NASZE” – Ekipowe & Wewnętrzne (PC)</span>
+              <span>Zakłady Ekipy</span>
               <span id="ourMarketsCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono">0</span>
             </h3>
           </div>
           <button type="button" onclick="openCustomMarketModal(null, 'OUR')" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-bold transition">
-            + Dodaj zakład „Nasz”
+            + Dodaj
           </button>
         </div>
 
@@ -576,12 +576,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span>Zakłady SPORTOWE – Mecze, Liga Mistrzów & Bukmacher (PC)</span>
+              <span>Zakłady Sportowe</span>
               <span id="sportsMarketsCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">0</span>
             </h3>
           </div>
           <button type="button" onclick="openCustomMarketModal(null, 'SPORTS')" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">
-            + Dodaj zakład SPORTOWY
+            + Dodaj
           </button>
         </div>
 
@@ -593,13 +593,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span>Klasyczne Zakłady Wieloosobowe (Wspólna Pula 2+ Osób)</span>
+              <span>Pule Wieloosobowe</span>
               <span id="activeBetsCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">0</span>
             </h3>
 
           </div>
           <button type="button" onclick="openCreateBetModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
-            + Nowy klasyczny zakład (2+ osób)
+            + Nowa pula
           </button>
         </div>
 
@@ -4264,12 +4264,18 @@ Zwróć WYŁĄCZNIE czysty JSON:
       renderAiSuggestedBets();
     }
 
-    // Co 15 sekund sprawdza, czy któryś otwarty zakład właśnie przekroczył godzinę startu meczu
+    let _lastLockStateSignature = '';
+    function getActiveLocksSignature() {
+      const items = [...(appState.markets || []), ...(appState.bets || [])].filter(x => x.status === 'ACTIVE' && x.lockAt);
+      return items.map(x => `${x.id}:${isItemEffectivelyLocked(x) ? 1 : 0}`).join('|');
+    }
+
+    // Co 15 sekund sprawdza, czy któryś otwarty zakład właśnie przekroczył godzinę startu meczu (przerysowuje TYLKO przy zmianie statusu!)
     setInterval(() => {
       if (document.hidden || currentActiveTab !== 'bets') return;
-      const hasTimedItems = [...(appState.markets || []), ...(appState.bets || [])]
-        .some(x => x.status === 'ACTIVE' && x.lockAt);
-      if (hasTimedItems) {
+      const sig = getActiveLocksSignature();
+      if (sig !== _lastLockStateSignature) {
+        _lastLockStateSignature = sig;
         const simData = runChronologicalSimulation();
         renderActiveBetsSection(simData.ratingsMap);
       }
@@ -5551,7 +5557,22 @@ Zwróć WYŁĄCZNIE czysty JSON:
       return inferBetTypeHeuristic(mkt);
     }
 
-    function renderSingleMarketCardHtml(mkt, memberOptionsHtml) {
+    const marketDraftStakes = {};
+    const marketDraftMembers = {};
+
+    function setMarketDraftStake(marketId, val) {
+      marketDraftStakes[marketId] = val;
+      const inp = document.getElementById(`mktStake_${marketId}`);
+      if (inp && inp.value !== String(val)) {
+        inp.value = val;
+      }
+    }
+
+    function setMarketDraftMember(marketId, memberId) {
+      marketDraftMembers[marketId] = memberId;
+    }
+
+    function renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId) {
       const isAiHouse = mkt.mode === 'AI_HOUSE';
       const betType = getEffectiveBetType(mkt);
       const isSports = betType === 'SPORTS';
@@ -5559,110 +5580,104 @@ Zwróć WYŁĄCZNIE czysty JSON:
       const wagers = mkt.wagers || [];
       const totalPool = isAiHouse
         ? wagers.reduce((s, w) => s + (Number(w.stake) || 0), 0)
-       : wagers.length * fixedStake;
+        : wagers.length * fixedStake;
 
-      const catBadge = isSports
-        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">SPORTOWY</span>`
-       : `<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[10px] font-bold">NASZ (Ekipa)</span>`;
+      const draftStakeVal = marketDraftStakes[mkt.id] !== undefined ? marketDraftStakes[mkt.id] : fixedStake;
+      const selectedMemberId = marketDraftMembers[mkt.id] || defaultMyId;
+      const lockedNow = isItemEffectivelyLocked(mkt);
 
-      const modeBadge = isAiHouse
-        ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold">vs Krupier AI (EV -${appState?.multipliers?.houseMargin ?? 18}%)</span>`
-       : `<span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-bold">Wspólna Pula (${fixedStake} PC/os. • Pula: ${totalPool} PC)</span>`;
+      const memberOptionsHtml = appState.members.map(m => {
+        const elo = Math.round(ratingsMap[m.id] || START_ELO);
+        return `<option value="${m.id}" ${m.id === selectedMemberId ? 'selected' : ''}>${escapeHtml(m.name)} (${elo})</option>`;
+      }).join('');
+
+      const metaRight = [];
+      if (mkt.lockAt) {
+        metaRight.push(`<span class="text-[11px] font-mono ${lockedNow ? 'text-rose-400' : 'text-zinc-400'}">${lockedNow ? 'Zamknięte' : 'Do ' + escapeHtml(formatLockAtDisplay(mkt.lockAt))}</span>`);
+      } else if (lockedNow) {
+        metaRight.push(`<span class="text-[11px] font-mono text-rose-400">Zamknięte</span>`);
+      }
+      metaRight.push(isAiHouse
+        ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">vs AI</span>`
+        : `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">Pula ${totalPool} PC</span>`
+      );
 
       const optionsHtml = (mkt.options || []).map(opt => {
         const optWagers = wagers.filter(w => w.optionId === opt.id);
         const optSum = isAiHouse
           ? optWagers.reduce((s, w) => s + (Number(w.stake) || 0), 0)
-         : optWagers.length * fixedStake;
-        const netMultiplier = Math.max(0.1, (Number(opt.odds) || 1.65) - 1);
+          : optWagers.length * fixedStake;
+        const oddsNum = Number(opt.odds) || 1.65;
+        const netMultiplier = Math.max(0.1, oddsNum - 1);
 
-        const bettorsBadges = optWagers.map(w => {
-          const mem = getMemberMap().get(w.memberId);
-          if (!mem) return '';
-          const dispStake = isAiHouse ? w.stake: fixedStake;
-          const winPreview = isAiHouse
-            ? `+${Math.round(dispStake * netMultiplier * 10) / 10}`
-           : `${dispStake}`;
-          const ts = w.placedAt || mkt.createdAt || '';
-          return `
-            <span class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] text-white">
-              <span class="w-2 h-2 rounded-full shrink-0" style="background:${mem.color}"></span>
-              <span>${escapeHtml(mem.name)}: <strong>${dispStake}</strong> PC</span>
-              ${isAiHouse ? `<span class="text-[10px] text-emerald-400 font-mono">(wygr: ${winPreview})</span>`: ''}
-              ${ts ? `<span class="text-[10px] font-mono text-zinc-400 bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-800" title="Dokładny czas postawienia zakładu">${escapeHtml(ts)}</span>`: ''}
-            </span>
-          `;
-        }).join('');
+        const bettorsHtml = optWagers.length > 0 ? `
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
+            ${optWagers.map(w => {
+              const mem = getMemberMap().get(w.memberId);
+              if (!mem) return '';
+              const dispStake = isAiHouse ? w.stake : fixedStake;
+              const winPreview = isAiHouse ? `+${Math.round(dispStake * netMultiplier * 10) / 10}` : '';
+              const ts = w.placedAt || mkt.createdAt || '';
+              return `
+                <span title="${ts ? 'Postawiono: ' + escapeHtml(ts) : ''}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${mem.color}"></span>
+                  <span>${escapeHtml(mem.name)}</span>
+                  <span class="font-mono text-zinc-400">${dispStake}</span>
+                  ${winPreview ? `<span class="font-mono text-emerald-400">(${winPreview})</span>` : ''}
+                </span>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
 
-        const lockedNow = isItemEffectivelyLocked(mkt);
-        const betBtnHtml = lockedNow
-          ? `<span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-rose-500/30 text-rose-400 text-[11px] font-bold">Zamknięte</span>`
-         : `<button type="button" onclick="placeMarketWager('${mkt.id}', '${opt.id}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">
-              Obstaw (${isAiHouse ? 'wybrana stawka': fixedStake + ' PC'})
+        const actionBtn = lockedNow
+          ? `<span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">${isAiHouse ? oddsNum.toFixed(2) + 'x' : optSum + ' PC'}</span>`
+          : `<button type="button" onclick="placeMarketWager('${mkt.id}', '${opt.id}')" class="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold font-mono transition shrink-0">
+              ${isAiHouse ? oddsNum.toFixed(2) + 'x' : 'Obstaw ' + fixedStake + ' PC'}
             </button>`;
 
         return `
-          <div class="bg-zinc-950/90 border border-zinc-800 hover:border-zinc-700 rounded-xl p-3 space-y-2 transition">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs sm:text-sm font-bold text-white">${escapeHtml(opt.label)}</span>
-                ${isAiHouse
-                  ? `<span class="text-xs font-mono font-extrabold text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-500/30">Kurs AI: ${Number(opt.odds).toFixed(2)}x (Zysk +${Math.round(netMultiplier * 100)}%)</span>`
-                 : `<span class="text-[11px] font-mono text-indigo-300">W puli opcji: ${optSum} PC (${optWagers.length} os.)</span>`
-                }
+          <div class="bg-zinc-950/80 border border-zinc-800/90 hover:border-zinc-700 rounded-xl px-3.5 py-2.5 space-y-2 transition">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold text-zinc-100 truncate">${escapeHtml(opt.label)}</div>
+                ${!isAiHouse && optWagers.length > 0 ? `<div class="text-[11px] font-mono text-zinc-500">${optWagers.length} os. · ${optSum} PC</div>` : ''}
               </div>
-              <div class="flex items-center gap-1.5">
-                ${betBtnHtml}
-              </div>
+              ${actionBtn}
             </div>
-            ${bettorsBadges ? `<div class="flex flex-wrap gap-1.5 pt-1 border-t border-zinc-800/70">${bettorsBadges}</div>`: `<div class="text-[11px] text-zinc-500">Brak postawionych punktów na tę opcję</div>`}
+            ${bettorsHtml}
           </div>
         `;
       }).join('');
 
-      const stakeControlHtml = isAiHouse
-        ? `<span class="text-zinc-400 font-medium ml-auto">Stawka PC:</span>
-           <input type="number" id="mktStake_${mkt.id}" value="${fixedStake}" min="1" max="500" step="5" class="w-20 bg-zinc-900 border border-amber-500/40 rounded-lg px-2.5 py-1 text-right font-mono font-bold text-amber-300 focus:outline-none" />`
-       : `<span class="ml-auto px-2.5 py-1 rounded-lg bg-zinc-900 border border-indigo-500/30 text-indigo-300 font-mono font-bold text-xs">Stała stawka: ${fixedStake} PC</span>`;
-
-      const lockedMktNow = isItemEffectivelyLocked(mkt);
-      const lockTimeBadgeHtml = mkt.lockAt
-        ? `<span class="px-2 py-0.5 rounded-full bg-zinc-950 border ${lockedMktNow ? 'border-rose-500/40 text-rose-400': 'border-amber-500/30 text-amber-300'} text-[10px] font-mono font-bold">${lockedMktNow ? 'Start meczu:': 'Blokada o:'} ${escapeHtml(formatLockAtDisplay(mkt.lockAt))}</span>`
-       : '';
-
-      const wagerBarHtml = lockedMktNow
-        ? `<div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-2.5 text-center text-xs text-rose-300 font-bold">Obstawianie zamknięte ${mkt.lockAt ? '(Mecz rozpoczął się: ' + escapeHtml(formatLockAtDisplay(mkt.lockAt)) + ')': '(Zablokowane)'}</div>`
-       : `<div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-2.5 flex flex-wrap items-center gap-2 text-xs">
-            <span class="text-zinc-400 font-medium">Kto obstawia:</span>
-            <select id="mktMember_${mkt.id}" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white font-semibold focus:outline-none">
-              ${memberOptionsHtml}
-            </select>
-            ${stakeControlHtml}
-          </div>`;
-
-      const borderCls = isSports ? 'border-emerald-500/35': 'border-indigo-500/35';
+      const controlsHtml = lockedNow ? '' : `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3 py-2 text-xs">
+          <select id="mktMember_${mkt.id}" onchange="setMarketDraftMember('${mkt.id}', this.value)" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1 text-zinc-100 font-semibold focus:outline-none">
+            ${memberOptionsHtml}
+          </select>
+          ${isAiHouse ? `
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setMarketDraftStake('${mkt.id}', 10)" class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-400 hover:text-white transition">10</button>
+              <button type="button" onclick="setMarketDraftStake('${mkt.id}', 20)" class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-400 hover:text-white transition">20</button>
+              <button type="button" onclick="setMarketDraftStake('${mkt.id}', 50)" class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-400 hover:text-white transition">50</button>
+              <div class="flex items-center gap-1 pl-1">
+                <input type="number" id="mktStake_${mkt.id}" value="${escapeHtml(draftStakeVal)}" min="1" max="500" step="5" oninput="setMarketDraftStake('${mkt.id}', this.value)" class="w-16 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-right font-mono font-bold text-amber-300 focus:outline-none" />
+                <span class="text-[11px] font-mono text-zinc-500">PC</span>
+              </div>
+            </div>
+          ` : `<span class="text-xs font-mono text-zinc-400">Wejście: <strong class="text-zinc-200">${fixedStake} PC</strong></span>`}
+        </div>
+      `;
 
       return `
-        <div class="bg-zinc-900/90 border ${borderCls} rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xl">
+        <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between gap-3">
           <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                ${catBadge}
-                <span class="text-[11px] text-zinc-400 font-mono">${escapeHtml(mkt.createdAt || '')}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${lockTimeBadgeHtml}
-                ${modeBadge}
-              </div>
+            <div class="flex items-start justify-between gap-3">
+              <h4 class="text-sm sm:text-base font-bold text-white leading-snug" title="Dodano: ${escapeHtml(mkt.createdAt || '')}">${escapeHtml(mkt.title)}</h4>
+              <div class="flex items-center gap-2 shrink-0 pt-0.5">${metaRight.join('')}</div>
             </div>
-
-            <h4 class="text-sm sm:text-base font-extrabold text-white leading-snug">${escapeHtml(mkt.title)}</h4>
-
-            ${wagerBarHtml}
-
-            <div class="space-y-2">
-              ${optionsHtml}
-            </div>
+            ${controlsHtml}
+            <div class="space-y-2">${optionsHtml}</div>
           </div>
         </div>
       `;
@@ -5676,13 +5691,16 @@ Zwróć WYŁĄCZNIE czysty JSON:
       const classicWrap = document.getElementById('classicBetsSectionWrap');
       if (!ourContainer || !sportsContainer) return;
 
+      _lastLockStateSignature = getActiveLocksSignature();
+
       const allActiveMarkets = (appState.markets || []).filter(m => m.status === 'ACTIVE');
       const sortedMarkets = sortAndFilterMarkets(allActiveMarkets);
 
       const ourMarkets = sortedMarkets.filter(m => getEffectiveBetType(m) === 'OUR');
       const sportsMarkets = sortedMarkets.filter(m => getEffectiveBetType(m) === 'SPORTS');
 
-      const allOurCount = allActiveMarkets.filter(m => getEffectiveBetType(m) === 'OUR').length + (appState.bets || []).filter(b => b.status === 'ACTIVE').length;
+      const activeClassicBetsCount = (appState.bets || []).filter(b => b.status === 'ACTIVE').length;
+      const allOurCount = allActiveMarkets.filter(m => getEffectiveBetType(m) === 'OUR').length + activeClassicBetsCount;
       const allSportsCount = allActiveMarkets.filter(m => getEffectiveBetType(m) === 'SPORTS').length;
 
       const ourBadge = document.getElementById('ourMarketsCountBadge');
@@ -5697,36 +5715,22 @@ Zwróć WYŁĄCZNIE czysty JSON:
 
       if (ourWrap) ourWrap.classList.toggle('hidden', currentBetsCategoryView === 'SPORTS');
       if (sportsWrap) sportsWrap.classList.toggle('hidden', currentBetsCategoryView === 'OUR');
-      if (classicWrap) classicWrap.classList.toggle('hidden', currentBetsCategoryView === 'SPORTS');
+      if (classicWrap) classicWrap.classList.toggle('hidden', currentBetsCategoryView === 'SPORTS' || activeClassicBetsCount === 0);
 
       const defaultMyId = (appConfig.myMemberId && appState.members.some(m => m.id === appConfig.myMemberId))
         ? appConfig.myMemberId
-       : (appState.members[0]?.id || '');
-
-      const memberOptionsHtml = appState.members.map(m => {
-        const elo = Math.round(ratingsMap[m.id] || START_ELO);
-        const isMe = m.id === defaultMyId;
-        return `<option value="${m.id}" ${isMe ? 'selected': ''}>${isMe ? '': ''}${escapeHtml(m.name)} (${elo} PC)</option>`;
-      }).join('');
+        : (appState.members[0]?.id || '');
 
       if (ourMarkets.length === 0) {
-        ourContainer.innerHTML = `
-          <div class="col-span-full bg-zinc-900/50 border border-zinc-800/80 rounded-xl p-5 text-center text-xs text-zinc-400">
-            Brak aktywnych zakładów „Naszych” (ekipowych). Użyj <strong>Krupiera AI</strong> lub kliknij <strong>„+ Dodaj zakład Nasz”</strong>!
-          </div>
-        `;
+        ourContainer.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-zinc-500">Brak aktywnych zakładów ekipy.</div>`;
       } else {
-        ourContainer.innerHTML = ourMarkets.map(mkt => renderSingleMarketCardHtml(mkt, memberOptionsHtml)).join('');
+        ourContainer.innerHTML = ourMarkets.map(mkt => renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId)).join('');
       }
 
       if (sportsMarkets.length === 0) {
-        sportsContainer.innerHTML = `
-          <div class="col-span-full bg-zinc-900/50 border border-zinc-800/80 rounded-xl p-5 text-center text-xs text-zinc-400">
-            Brak aktywnych zakładów SPORTOWYCH. Wklej screena od bukmachera w <strong>Krupierze AI</strong> lub kliknij <strong>„+ Dodaj zakład SPORTOWY”</strong>!
-          </div>
-        `;
+        sportsContainer.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-zinc-500">Brak aktywnych zakładów sportowych.</div>`;
       } else {
-        sportsContainer.innerHTML = sportsMarkets.map(mkt => renderSingleMarketCardHtml(mkt, memberOptionsHtml)).join('');
+        sportsContainer.innerHTML = sportsMarkets.map(mkt => renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId)).join('');
       }
     }
 
