@@ -110,11 +110,13 @@
     html[data-theme="light"] .text-zinc-400 { color: #475569 !important; }
     html[data-theme="light"] .text-zinc-500 { color: #64748b !important; }
     html[data-theme="light"] .text-indigo-400,
-    html[data-theme="light"] .text-indigo-300 { color: #4338ca !important; }
+    html[data-theme="light"] .text-indigo-300,
+    html[data-theme="light"] .text-indigo-200 { color: #3730a3 !important; }
     html[data-theme="light"] .text-emerald-400,
     html[data-theme="light"] .text-emerald-300 { color: #047857 !important; }
     html[data-theme="light"] .text-rose-400,
-    html[data-theme="light"] .text-rose-300 { color: #be123c !important; }
+    html[data-theme="light"] .text-rose-300,
+    html[data-theme="light"] .text-rose-200 { color: #9f1239 !important; }
     html[data-theme="light"] .text-amber-400,
     html[data-theme="light"] .text-amber-300 { color: #b45309 !important; }
     html[data-theme="light"] .text-purple-300,
@@ -325,13 +327,15 @@
     html[data-theme="luna"] .glass-dark .text-zinc-500 { color: #5f5f5f !important; }
     html[data-theme="luna"] main .text-indigo-400,
     html[data-theme="luna"] main .text-indigo-300,
+    html[data-theme="luna"] main .text-indigo-200,
     html[data-theme="luna"] .glass-dark .text-indigo-300 { color: #003c74 !important; }
     html[data-theme="luna"] main .text-emerald-400,
     html[data-theme="luna"] main .text-emerald-300,
     html[data-theme="luna"] .glass-dark .text-emerald-300 { color: #196f2d !important; }
     html[data-theme="luna"] main .text-rose-400,
     html[data-theme="luna"] main .text-rose-300,
-    html[data-theme="luna"] .glass-dark .text-rose-300 { color: #b71c1c !important; }
+    html[data-theme="luna"] main .text-rose-200,
+    html[data-theme="luna"] .glass-dark .text-rose-300 { color: #991b1b !important; }
     html[data-theme="luna"] main .text-amber-400,
     html[data-theme="luna"] main .text-amber-300,
     html[data-theme="luna"] .glass-dark .text-amber-300 { color: #a15200 !important; }
@@ -1823,7 +1827,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
             <div class="max-w-xl">
               <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300 uppercase tracking-wider">
-                Automatyczne Rozliczanie Zakładów Sportowych (ESPN API / Sieć / Screen)
+                Automatyczne Rozliczanie Zakładów (Sport: ESPN/Sieć/Screen • Ekipa: Bot AI)
               </h4>
               <p class="text-[11px] text-zinc-400 mt-0.5">
                 1) <strong>ESPN API</strong> sprawdza za darmo (0 zapytań AI) Ekstraklasę, wszystkie duże ligi i puchary Europy, turnieje międzynarodowe (MŚ, Euro, Liga Narodów, Copa América) oraz NBA/NHL/UFC z ostatnich 5 dni. 2) <strong>Gemini Search</strong> rozlicza 1 zbiorczym zapytaniem pozostałe mecze (Ekstraklasa, KSW, F1, tenis, over/under) używając lokalnego klucza z przeglądarki. 3) Nadal możesz wkleić screen (<code class="text-amber-300 font-mono">Ctrl+V</code>).
@@ -1835,6 +1839,9 @@
               </button>
               <button type="button" id="webSearchSettleBtn" onclick="settleSportsWithGeminiSearch()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
                 Szukaj w sieci (1x AI)
+              </button>
+              <button type="button" id="crewBotSettleBtn" onclick="settleCrewBetsWithBot()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition" title="Sprawdza zakłady Ekipy (NASZE) na podstawie aktualnej tabeli 2v2, historii meczów i bilansu PC z tego tygodnia">
+                Bot Ekipy (1x AI)
               </button>
               <input type="file" id="sofaSettleFileInput" accept="image/*" class="hidden" onchange="handleSofaSettleImageSelect(event)" />
               <button type="button" id="sofaSettleUploadBtn" onclick="document.getElementById('sofaSettleFileInput').click()" class="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-semibold text-xs transition">
@@ -8183,6 +8190,157 @@ Zwróć WYŁĄCZNIE czysty JSON:
       } catch (err) {
         if (statusBox) statusBox.textContent = 'Błąd analizy screena: ' + err.message;
         showToast('Błąd analizy screena: ' + err.message, 'error');
+      }
+    }
+
+
+    // ================= BOT ROZLICZAJĄCY ZAKŁADY EKIPY (NASZE: 2v2, PC, TYGODNIOWE ZAKŁADY) =================
+    function buildWeeklyBetsStatsSnapshot() {
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7; // 0 = Poniedziałek, 6 = Niedziela
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      const mondayStr = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
+      const sevenDaysStr = `${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysAgo.getDate()).padStart(2, '0')}`;
+
+      const weekMap = {};
+      const last7Map = {};
+      (appState.members || []).forEach(m => {
+        weekMap[m.id] = 0;
+        last7Map[m.id] = 0;
+      });
+
+      (appState.events || []).forEach(ev => {
+        if (ev.category !== 'BET_ELO' && ev.mode !== 'BET_TRANSFER') return;
+        const dStr = String(ev.date || '');
+        if (!ev.customDeltas) return;
+        Object.entries(ev.customDeltas).forEach(([pid, rawDelta]) => {
+          const val = Number(rawDelta) || 0;
+          if (dStr >= mondayStr) weekMap[pid] = Math.round(((weekMap[pid] || 0) + val) * 10) / 10;
+          if (dStr >= sevenDaysStr) last7Map[pid] = Math.round(((last7Map[pid] || 0) + val) * 10) / 10;
+        });
+      });
+
+      const lines = (appState.members || []).map(m => {
+        const alias = m.alias2v2 ? ` (${m.alias2v2})` : '';
+        const wVal = weekMap[m.id] || 0;
+        const l7Val = last7Map[m.id] || 0;
+        return `- ${m.name}${alias}: ten tydzień (od ${mondayStr}) = ${wVal >= 0 ? '+' : ''}${wVal.toFixed(1)} PC | ostatnie 7 dni = ${l7Val >= 0 ? '+' : ''}${l7Val.toFixed(1)} PC`;
+      });
+      return `=== BILANS PC Z ZAKŁADÓW (WYLICZONY MATEMATYCZNIE Z BAZY) ===
+${lines.join('
+')}`;
+    }
+
+    async function settleCrewBetsWithBot() {
+      const activeCrew = (appState.markets || []).filter(m => m.status === 'ACTIVE' && getEffectiveBetType(m) === 'OUR');
+      if (activeCrew.length === 0) {
+        showToast('Brak otwartych zakładów Ekipy (NASZE) do rozliczenia.', 'info');
+        return;
+      }
+
+      if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
+        showToast('Wpisz lokalny klucz Gemini API w zakładce Opcje, aby uruchomić Bota Ekipy.', 'warn');
+        return;
+      }
+
+      const btn = document.getElementById('crewBotSettleBtn');
+      const statusBox = document.getElementById('sofaSettleStatusBox');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = 'Bot analizuje bazę...'; }
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = `Bot Ekipy sprawdza ${activeCrew.length} zakładów względem aktualnych tabel PC, Ligi 2v2 i historii meczów...`;
+      }
+
+      try {
+        const fullTablesContext = buildFullTablesContextForAI('');
+        const weeklyBetsContext = buildWeeklyBetsStatsSnapshot();
+
+        const recent2v2 = (appState.league2v2?.history || []).slice(-10).reverse().map((h, i) => {
+          const r = h.report;
+          if (!r) return '';
+          return `${i + 1}. [${(h.timestamp || '').slice(0, 16)}] WYGRANI: ${r.w1?.name} & ${r.w2?.name} vs PRZEGRANI: ${r.l1?.name} & ${r.l2?.name} (Delta: +/-${r.delta} ELO)`;
+        }).filter(Boolean).join('
+');
+
+        const marketsSummary = activeCrew.map(m => ({
+          marketId: m.id,
+          title: m.title,
+          createdAt: m.createdAt || '',
+          lockAt: m.lockAt || '',
+          options: (m.options || []).map(o => ({ optionId: o.id, label: o.label }))
+        }));
+
+        const nowIso = new Date().toISOString();
+        const prompt = `Jesteś precyzyjnym Botem Rozliczającym Zakłady Wewnętrzne (Ekipowe) w aplikacji cwELO.
+Aktualna data i czas: ${nowIso}.
+
+OTRZYMUJESZ TWARDE DANE Z BAZY APLIKACJI:
+${fullTablesContext}
+
+${weeklyBetsContext}
+
+=== OSTATNIE 10 MECZÓW LIGI 2v2 (OD NAJNOWSZEGO) ===
+${recent2v2 || 'Brak historii meczów 2v2 w tym sezonie'}
+
+LISTA OTWARTYCH ZAKŁADÓW EKIPY DO SPRAWDZENIA:
+${JSON.stringify(marketsSummary, null, 2)}
+
+RYGORYSTYCZNE ZASADY ROZLICZANIA:
+1. Rozliczaj TYLKO te zakłady, które można jednoznacznie i matematycznie rozstrzygnąć na podstawie powyższych danych z bazy!
+2. Jeśli zakład dotyczy warunku "do końca sezonu" lub konkretnej daty w przyszłości (np. 01.12.2026), a ta data JESZCZE NIE MINĘŁA:
+   - Zwróć "winningOptionId" TYLKO jeśli warunek został już matematycznie spełniony (np. ktoś JUŻ przekroczył 1100 lub 1150 ELO).
+   - Jeśli warunek jeszcze nie zaszedł i termin trwa, POMIŃ ten zakład (nie umieszczaj go w tablicy wynikowej, nie zgaduj!).
+3. Jeśli zakład dotyczy "najbliższego pojedynczego meczu" po dacie utworzenia zakładu (createdAt), sprawdź w "OSTATNIE 10 MECZÓW LIGI 2v2", czy po dacie createdAt odbył się już taki mecz. Jeśli nie — pomiń.
+4. Jeśli zakład dotyczy bilansu PC z zakładów "w tym tygodniu", użyj WYŁĄCZNIE liczb z sekcji "BILANS PC Z ZAKŁADÓW".
+5. W polu "scoreSummary" podaj krótki, konkretny dowód liczbowy z bazy (np. "Cancer: 1116 ELO (#1), Firstu: 989 ELO" albo "Jargolek: +45.0 PC vs Firstu: +12.0 PC").
+
+Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tablica [] jeśli żaden nie jest jeszcze gotowy do rozliczenia):
+[
+  {
+    "marketId": "id_zakladu",
+    "winningOptionId": "id_zwycieskiej_opcji",
+    "scoreSummary": "Konkretny dowód liczbowy z bazy"
+  }
+]`;
+
+        const data = await callGeminiWithFallback(appConfig.geminiKey.trim(), {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        });
+
+        const parsed = parseJsonFromGeminiText(extractTextFromGeminiData(data));
+        const arr = Array.isArray(parsed) ? parsed : (parsed.settlements || parsed.matches || []);
+
+        const botMatched = arr.filter(item => {
+          if (!item || !item.marketId || !item.winningOptionId) return false;
+          const mkt = activeCrew.find(m => m.id === item.marketId);
+          return mkt && (mkt.options || []).some(o => o.id === item.winningOptionId);
+        }).map(item => ({
+          marketId: item.marketId,
+          winningOptionId: item.winningOptionId,
+          scoreSummary: `[Bot Ekipy] ${item.scoreSummary || 'Potwierdzono z bazy'}`
+        }));
+
+        const mergedMap = new Map();
+        pendingSofaSettlements.forEach(x => mergedMap.set(x.marketId, x));
+        botMatched.forEach(x => mergedMap.set(x.marketId, x));
+        pendingSofaSettlements = Array.from(mergedMap.values());
+
+        renderSofaSettlementPreview();
+        if (botMatched.length > 0) {
+          if (statusBox) statusBox.textContent = `Bot Ekipy rozstrzygnął ${botMatched.length} z ${activeCrew.length} zakładów Ekipy na podstawie danych z bazy! Zweryfikuj dowody poniżej i zatwierdź.`;
+          showToast(`Bot Ekipy dopasował ${botMatched.length} zakładów!`, 'success');
+        } else {
+          if (statusBox) statusBox.textContent = `Bot Ekipy sprawdził ${activeCrew.length} zakładów – żaden nie jest jeszcze jednoznacznie rozstrzygnięty (np. termin do końca sezonu jeszcze trwa lub brak nowych meczów).`;
+          showToast('Brak jednoznacznie rozstrzygniętych zakładów Ekipy.', 'info');
+        }
+      } catch (err) {
+        if (statusBox) statusBox.textContent = `Błąd Bota Ekipy: ${err.message}`;
+        showToast('Błąd Bota Ekipy: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
       }
     }
 
