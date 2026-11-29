@@ -8228,8 +8228,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
         return `- ${m.name}${alias}: ten tydzień (od ${mondayStr}) = ${wVal >= 0 ? '+' : ''}${wVal.toFixed(1)} PC | ostatnie 7 dni = ${l7Val >= 0 ? '+' : ''}${l7Val.toFixed(1)} PC`;
       });
       return `=== BILANS PC Z ZAKŁADÓW (WYLICZONY MATEMATYCZNIE Z BAZY) ===
-${lines.join('
-')}`;
+${lines.join('\n')}`;
     }
 
     async function settleCrewBetsWithBot() {
@@ -8261,8 +8260,7 @@ ${lines.join('
           const r = h.report;
           if (!r) return '';
           return `${i + 1}. [${(h.timestamp || '').slice(0, 16)}] WYGRANI: ${r.w1?.name} & ${r.w2?.name} vs PRZEGRANI: ${r.l1?.name} & ${r.l2?.name} (Delta: +/-${r.delta} ELO)`;
-        }).filter(Boolean).join('
-');
+        }).filter(Boolean).join('\n');
 
         const marketsSummary = activeCrew.map(m => ({
           marketId: m.id,
