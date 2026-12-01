@@ -379,6 +379,12 @@
       border-color: #d97706 !important;
       text-shadow: none !important;
     }
+    html[data-theme="luna"] header nav #navInventoryBadge {
+      background: #e0e7ff !important;
+      color: #3730a3 !important;
+      border-color: #6366f1 !important;
+      text-shadow: none !important;
+    }
 
     /* ================= MOTYW: HEXTECH (League of Legends) ================= */
     html[data-theme="hextech"] body {
@@ -568,6 +574,10 @@
           <button onclick="switchTab('league2v2')" id="tabBtn-league2v2" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
             <span>2v2</span>
             <span id="navSeasonBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">S1</span>
+          </button>
+          <button onclick="switchTab('inventory')" id="tabBtn-inventory" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+            <span>Ekwipunek</span>
+            <span id="navInventoryBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono">0</span>
           </button>
           <button onclick="switchTab('advent')" id="tabBtn-advent" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
             <span>Kalendarz</span>
@@ -1380,7 +1390,57 @@
       </div>
     </div>
 
-    <!-- ================= ZAKŁADKA: KALENDARZ ADWENTOWY 2026 & EKWIPUNEK ================= -->
+    <!-- ================= ZAKŁADKA: EKWIPUNEK GRACZA (NIEZALEŻNY OD EVENTÓW) ================= -->
+    <div id="tab-inventory" class="hidden space-y-6">
+      <!-- Górny pasek Ekwipunku -->
+      <div class="glass rounded-xl p-5 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Ekwipunek & Przedmioty Specjalne</h2>
+            <span id="inventoryActiveCountPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+              0 aktywnych
+            </span>
+          </div>
+          <p class="text-xs text-zinc-400 mt-1">
+            Twój stały plecak na przedmioty zdobyte w inicjatywach i eventach. <strong>Freebet</strong> i <strong>Boost Kursu</strong> odpalasz bezpośrednio przy zakładach vs Krupier AI, a <strong>Podwojenie 2x</strong>, <strong>Podatek od Lidera</strong> i <strong>Talony</strong> aktywujesz tutaj.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2">
+          <span class="text-xs text-zinc-400 font-semibold">Plecak gracza:</span>
+          <select id="inventoryPlayerSelect" onchange="setMyIdentity(this.value)" class="bg-zinc-900 border border-indigo-500/40 rounded-lg px-3 py-1.5 text-xs font-bold text-indigo-300 focus:outline-none">
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Lewa kolumna: Przedmioty w ekwipunku (7 kolumn) -->
+        <div class="lg:col-span-7 glass rounded-xl p-5 border border-zinc-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <h3 class="text-base font-bold text-white">Posiadane Przedmioty & Karty</h3>
+            <button type="button" onclick="switchTab('bets')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-indigo-300 border border-zinc-700 font-semibold transition">
+              Przejdź do Zakładów →
+            </button>
+          </div>
+          <div id="adventInventoryContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Prawa kolumna: Aktywne efekty w ekipie + Historia użyć (5 kolumn) -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+            <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Zbrojownia Ekipy (Aktywne Efekty & Liczba Przedmiotów)</h3>
+            <div id="inventoryCrewOverviewList" class="space-y-2"></div>
+          </div>
+
+          <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+            <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Ostatnio Użyte Przedmioty</h3>
+            <div id="inventoryUsedFeedList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ZAKŁADKA: KALENDARZ ADWENTOWY 2026 ================= -->
     <div id="tab-advent" class="hidden space-y-6">
       <!-- Górny pasek Kalendarza Adwentowego -->
       <div class="glass rounded-xl p-5 border border-amber-500/35 space-y-4">
@@ -1393,7 +1453,7 @@
               </span>
             </div>
             <p class="text-xs text-zinc-400 mt-1">
-              Otwieraj codzienne skrzynki na zasadzie zaufania: <strong>dzisiejsze okienko = 100% nagród</strong> (Freebet 20 PC, Boost Kursu +25%, Podatek od Lidera, +8/+15 PC), a <strong>zaległe dni = 50/50</strong> na nagrodę lub <em>Talon na kurwę i balon</em>.
+              Otwieraj codzienne skrzynki na zasadzie zaufania: <strong>dzisiejsze okienko = 100% nagród</strong>, a <strong>zaległe dni (max 2 dni wstecz) = 50/50</strong> na nagrodę lub <em>Talon na kurwę i balon</em>. Wylosowane fanty trafiają do zakładki <strong>Ekwipunek</strong>.
             </p>
           </div>
 
@@ -1425,40 +1485,29 @@
           <h3 class="text-sm sm:text-base font-bold text-white">Okienka Grudniowe (Kliknij dostępne okienko, aby wylosować skrzynkę)</h3>
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Dziś (100%)</span>
-            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Zaległe (50/50)</span>
-            <span class="px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">Zablokowane</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Zaległe max 2 dni (50/50)</span>
+            <span class="px-2 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-800/50">Wygasłe (&gt;2 dni)</span>
+            <span class="px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">Zamknięte</span>
           </div>
         </div>
         <div id="adventCalendarGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
       </div>
 
-      <!-- Dolna sekcja: Ekwipunek Gracza + Postęp Ekipy & Feed -->
+      <!-- Dolna sekcja Kalendarza: Postęp Ekipy & Ostatnie Trafienia -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Ekwipunek (7 kolumn) -->
-        <div class="lg:col-span-7 glass rounded-xl p-5 border border-zinc-800 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-            <div>
-              <h3 class="text-base font-bold text-white">Twój Ekwipunek (Przedmioty do wykorzystania)</h3>
-              <p class="text-[11px] text-zinc-400">Freebet i Boost Kursu aktywujesz bezpośrednio przy stawianiu kuponu w zakładce Zakłady.</p>
-            </div>
-            <span id="adventInventoryCountBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-              0 aktywnych
-            </span>
+        <div class="lg:col-span-6 glass rounded-xl p-5 border border-zinc-800 space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+            <h3 class="text-sm font-bold text-white">Postęp Ekipy (Wyścig o Złotą Obramówkę)</h3>
+            <button type="button" onclick="switchTab('inventory')" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 font-semibold transition">
+              Otwórz Ekwipunek →
+            </button>
           </div>
-          <div id="adventInventoryContainer" class="space-y-2.5"></div>
+          <div id="adventCrewProgressList" class="space-y-2"></div>
         </div>
 
-        <!-- Postęp Ekipy & Ostatnie Trafienia (5 kolumn) -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
-            <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Postęp Ekipy (Wyścig o Złotą Obramówkę)</h3>
-            <div id="adventCrewProgressList" class="space-y-2"></div>
-          </div>
-
-          <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
-            <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Ostatnie Otwarte Skrzynki & Aktywacje</h3>
-            <div id="adventFeedList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
-          </div>
+        <div class="lg:col-span-6 glass rounded-xl p-5 border border-zinc-800 space-y-3">
+          <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Ostatnie Otwarte Skrzynki & Aktywacje</h3>
+          <div id="adventFeedList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
         </div>
       </div>
     </div>
@@ -2476,11 +2525,48 @@
       });
 
       if (!Array.isArray(merged.markets)) merged.markets = [];
+      if (!merged.inventories || typeof merged.inventories !== 'object' || Array.isArray(merged.inventories)) {
+        merged.inventories = {};
+      }
       if (!merged.advent2026 || typeof merged.advent2026 !== 'object') {
         merged.advent2026 = { year: 2026, players: {}, feed: [] };
       } else {
         if (!merged.advent2026.players || typeof merged.advent2026.players !== 'object') merged.advent2026.players = {};
         if (!Array.isArray(merged.advent2026.feed)) merged.advent2026.feed = [];
+        Object.entries(merged.advent2026.players).forEach(([pid, pRec]) => {
+          if (!pRec || typeof pRec !== 'object') return;
+          // Naprawa błędu Firebase (zamiana obiektu z kluczem "1" na tablicę [null, {...}] -> dawało 2/24 zamiast 1/24)
+          const cleanOpened = {};
+          const rawOpened = pRec.openedDays;
+          if (Array.isArray(rawOpened)) {
+            rawOpened.forEach((val, idx) => {
+              if (val && typeof val === 'object' && idx >= 1 && idx <= 24) {
+                cleanOpened['d' + idx] = val;
+              }
+            });
+          } else if (rawOpened && typeof rawOpened === 'object') {
+            Object.entries(rawOpened).forEach(([k, val]) => {
+              if (!val || typeof val !== 'object') return;
+              const num = parseInt(String(k).replace(/^d/i, ''), 10);
+              if (num >= 1 && num <= 24) {
+                cleanOpened['d' + num] = val;
+              }
+            });
+          }
+          pRec.openedDays = cleanOpened;
+
+          // Migracja ekwipunku z kalendarza do niezależnego appState.inventories[pid]
+          if (!Array.isArray(merged.inventories[pid])) merged.inventories[pid] = [];
+          if (Array.isArray(pRec.inventory) && pRec.inventory.length > 0) {
+            const existingIds = new Set(merged.inventories[pid].map(x => x && x.id));
+            pRec.inventory.forEach(it => {
+              if (it && it.id && !existingIds.has(it.id)) {
+                merged.inventories[pid].push(it);
+              }
+            });
+            pRec.inventory = [];
+          }
+        });
       }
       merged.markets.forEach(mkt => {
         if (!Array.isArray(mkt.options)) mkt.options = [];
@@ -3012,15 +3098,19 @@
         const winners = (ev.winners || []).filter(id => statsMap[id]);
         const losers = (ev.losers || []).filter(id => statsMap[id]);
 
+        const doubleWinSet = new Set(Array.isArray(ev.doubleWinPlayerIds) ? ev.doubleWinPlayerIds : []);
         if (calc.isCoop) {
           const allP = winners.concat(losers);
           for (let j = 0; j < allP.length; j++) {
             const pid = allP[j];
-            ratingsMap[pid] = Math.round((ratingsMap[pid] + calc.winnerDelta) * 10) / 10;
+            const is2x = doubleWinSet.has(pid) && calc.winnerDelta > 0;
+            const appliedDelta = is2x ? Math.round(calc.winnerDelta * 2 * 10) / 10 : calc.winnerDelta;
+            ratingsMap[pid] = Math.round((ratingsMap[pid] + appliedDelta) * 10) / 10;
             const st = statsMap[pid];
             st.elo = ratingsMap[pid];
             st.coops += 1;
             st.shieldEloNet += calc.shield;
+            if (is2x) st.adventEloNet = Math.round(((st.adventEloNet || 0) + calc.winnerDelta) * 10) / 10;
             if (cat.isIrl) st.irlCount += 1; else st.onlineCount += 1;
             st.totalMinutes += Number(ev.duration) || 0;
             st.form.push('C');
@@ -3028,12 +3118,15 @@
         } else {
           for (let j = 0; j < winners.length; j++) {
             const pid = winners[j];
-            ratingsMap[pid] = Math.round((ratingsMap[pid] + calc.winnerDelta) * 10) / 10;
+            const is2x = doubleWinSet.has(pid) && calc.winnerDelta > 0;
+            const appliedDelta = is2x ? Math.round(calc.winnerDelta * 2 * 10) / 10 : calc.winnerDelta;
+            ratingsMap[pid] = Math.round((ratingsMap[pid] + appliedDelta) * 10) / 10;
             const st = statsMap[pid];
             st.elo = ratingsMap[pid];
             st.wins += 1;
             st.skillEloNet += calc.eloSwing;
             st.shieldEloNet += calc.shield;
+            if (is2x) st.adventEloNet = Math.round(((st.adventEloNet || 0) + calc.winnerDelta) * 10) / 10;
             if (cat.isIrl) st.irlCount += 1; else st.onlineCount += 1;
             st.totalMinutes += Number(ev.duration) || 0;
             st.form.push('W');
@@ -3168,6 +3261,7 @@
             <span class="w-2 h-2 rounded-full" style="background:${m.color}"></span>
             <span>${escapeHtml(m.name)}</span>
             <span class="text-[10px] opacity-80 font-mono">(${elo})</span>
+            ${hasArmedAdventItem(m.id, 'DOUBLE_WIN') ? '<span class="text-[9px] font-mono font-extrabold px-1 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/40" title="Aktywny mnożnik 2x na następną wygraną">2x</span>' : ''}
             ${badgeIcon ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-black/25">${badgeIcon}</span>`: ''}
           </button>
         `;
@@ -3323,6 +3417,39 @@
       };
 
       await ensureFreshStateBeforeWrite();
+      const { ratingsMap: freshRatings } = runChronologicalSimulation();
+      const simCheck = computeMatchDelta(newEvent, freshRatings);
+      const doubleWinIds = [];
+      const doubleWinNames = [];
+
+      if (simCheck.winnerDelta > 0) {
+        const eligibleWinners = mode === 'COOP' ? [...winners, ...losers] : winners;
+        eligibleWinners.forEach(pid => {
+          if (hasArmedAdventItem(pid, 'DOUBLE_WIN')) {
+            const consumed = consumeArmedDoubleWin(pid, `Podwojono wygraną w meczu: ${newEvent.title} (+${(simCheck.winnerDelta * 2).toFixed(1)} PC)`);
+            if (consumed) {
+              doubleWinIds.push(pid);
+              const mObj = appState.members.find(x => x.id === pid);
+              if (mObj) doubleWinNames.push(mObj.name);
+              appState.advent2026.feed.unshift({
+                id: 'af_' + Date.now() + '_' + pid,
+                memberId: pid,
+                memberName: mObj ? mObj.name : 'Gracz',
+                day: new Date().getDate(),
+                rewardName: `2x PC w meczu "${newEvent.title}" (+${(simCheck.winnerDelta * 2).toFixed(1)} PC)`,
+                action: 'USED',
+                timestamp: formatNowTimestamp()
+              });
+            }
+          }
+        });
+      }
+      if (doubleWinIds.length > 0) {
+        newEvent.doubleWinPlayerIds = doubleWinIds;
+        newEvent.comment = `${newEvent.comment} [Podwojenie 2x PC aktywowane dla: ${doubleWinNames.join(', ')}!]`;
+        appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+      }
+
       appState.events.unshift(newEvent);
       await persistState();
 
@@ -4253,7 +4380,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
       if (dashBets) dashBets.textContent = totalOpen;
 
       const activeId = getAdventActiveMemberId();
-      const openedCnt = Object.keys(appState.advent2026?.players?.[activeId]?.openedDays || {}).length;
+      const openedCnt = getOpenedAdventDaysCount(activeId);
       const navAdvent = document.getElementById('navAdventBadge');
       if (navAdvent) {
         navAdvent.textContent = `${openedCnt}/24`;
@@ -4261,6 +4388,9 @@ Zwróć WYŁĄCZNIE czysty JSON:
           ? 'text-[10px] px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-300 border border-amber-400/60 font-mono font-bold'
           : 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono';
       }
+      const unusedItemsCnt = getPlayerInventory(activeId).filter(it => it && !it.used).length;
+      const navInv = document.getElementById('navInventoryBadge');
+      if (navInv) navInv.textContent = unusedItemsCnt;
     }
 
     function renderAll() {
@@ -4285,6 +4415,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
         renderActiveBetsSection(simData.ratingsMap);
       } else if (currentActiveTab === 'league2v2') {
         renderLeague2v2Tab();
+      } else if (currentActiveTab === 'inventory') {
+        renderInventoryTab();
       } else if (currentActiveTab === 'advent') {
         renderAdventCalendarTab();
       } else if (currentActiveTab === 'wrapped') {
@@ -4472,6 +4604,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
                   <div class="font-bold text-white group-hover:text-indigo-300 transition flex flex-wrap items-center gap-1.5">
                     <span class="underline ${isAdvent24 ? 'decoration-amber-400 text-amber-200' : 'decoration-zinc-700 group-hover:decoration-indigo-400'} underline-offset-2">${escapeHtml(row.member.name)}</span>
                     ${isAdvent24 ? '<span title="Ukończono 24/24 dni Kalendarza Adwentowego 2026 — Złota Obramówka" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/60 font-mono font-extrabold">24/24</span>' : ''}
+                    ${hasArmedAdventItem(row.member.id, 'DOUBLE_WIN') ? '<span title="Aktywne Podwojenie Następnej Wygranej (2x PC)" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-extrabold">2x</span>' : ''}
                     ${getRankTierBadge(row.elo)}
                     ${renderMemberMiniBadgesHtml(row.member.id, simData)}
                   </div>
@@ -4561,10 +4694,13 @@ Zwróć WYŁĄCZNIE czysty JSON:
           `;
         }
 
+        const doubleWinLogSet = new Set(Array.isArray(ev.doubleWinPlayerIds) ? ev.doubleWinPlayerIds : []);
         const winBadges = (ev.winners || []).map(pid => {
           const m = getMemberMap().get(pid);
           if (!m) return '';
-          return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escapeHtml(m.name)} (+${calc.winnerDelta.toFixed(1)})</span>`;
+          const is2x = doubleWinLogSet.has(pid) && calc.winnerDelta > 0;
+          const shownDelta = is2x ? (calc.winnerDelta * 2) : calc.winnerDelta;
+          return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escapeHtml(m.name)} (+${shownDelta.toFixed(1)}${is2x ? ' • 2x' : ''})</span>`;
         }).join('');
 
         const loseBadges = (ev.losers || []).map(pid => {
@@ -5042,6 +5178,9 @@ Zwróć WYŁĄCZNIE czysty JSON:
       winners.forEach(wid => { customDeltas[wid] = gainPerWinner; });
       losers.forEach(lid => { customDeltas[lid] = -stakes; });
 
+      const doubledNames = applyDoubleWinBonusToDeltas(customDeltas, bet.title);
+      const doubleNote = doubledNames.length > 0 ? ` [Mnożnik 2x PC: ${doubledNames.join(', ')}]` : '';
+
       const winnerNames = winners.map(id => appState.members.find(m => m.id === id)?.name || '?').join(', ');
       const loserNames = losers.map(id => appState.members.find(m => m.id === id)?.name || '?').join(', ');
 
@@ -5056,7 +5195,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
         winners,
         losers,
         customDeltas,
-        comment: `Rozstrzygnięto zakład (${bet.participantIds.length} os., stawka ${stakes} ELO). Wygrani (${winnerNames}): +${gainPerWinner} ELO, Przegrani (${loserNames}): -${stakes} ELO.`
+        comment: `Rozstrzygnięto zakład (${bet.participantIds.length} os., stawka ${stakes} ELO). Wygrani (${winnerNames}): +${gainPerWinner} ELO, Przegrani (${loserNames}): -${stakes} ELO.${doubleNote}`
       };
 
       appState.events.unshift(betEvent);
@@ -6129,6 +6268,9 @@ Zwróć WYŁĄCZNIE czysty JSON:
             });
           }
 
+          const doubledNames = applyDoubleWinBonusToDeltas(customDeltas, targetMkt.title);
+          const doubleNote = doubledNames.length > 0 ? ` [Mnożnik 2x PC: ${doubledNames.join(', ')}]` : '';
+
           const modeDesc = targetMkt.mode === 'AI_HOUSE'
             ? `Krupier AI (Kurs ${winOpt.odds.toFixed(2)}x, ujemne EV)`
            : `Wspólna Pula (Stała stawka ${targetMkt.defaultStake || 20} ELO)`;
@@ -6144,7 +6286,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
             winners,
             losers,
             customDeltas,
-            comment: `Rozstrzygnięto rynek (${modeDesc}). Zwycięska opcja: "${winOpt.label}".`
+            comment: `Rozstrzygnięto rynek (${modeDesc}). Zwycięska opcja: "${winOpt.label}".${doubleNote}`
           });
 
           targetMkt.status = 'RESOLVED';
@@ -6280,6 +6422,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
               const tags = [];
               if (w.freebet) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40" title="Freebet (bez ryzyka do 20 PC)">FB</span>');
               if (w.oddsBoost) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Boost Kursu +25%">+25%</span>');
+              if (hasArmedAdventItem(w.memberId, 'DOUBLE_WIN')) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold" title="Aktywny mnożnik 2x — podwoi zysk jeśli wygra!">2x</span>');
               return `
                 <span title="${ts ? 'Postawiono: ' + escapeHtml(ts) : ''}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200">
                   <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${mem.color}"></span>
@@ -6315,7 +6458,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
 
       const freebetCount = isAiHouse ? countUnusedAdventItems(selectedMemberId, 'FREEBET') : 0;
       const boostCount = isAiHouse ? countUnusedAdventItems(selectedMemberId, 'ODDS_BOOST') : 0;
-      const itemsBarHtml = (isAiHouse && (freebetCount > 0 || boostCount > 0)) ? `
+      const hasDoubleWinArmed = hasArmedAdventItem(selectedMemberId, 'DOUBLE_WIN');
+      const itemsBarHtml = ((isAiHouse && (freebetCount > 0 || boostCount > 0)) || hasDoubleWinArmed) ? `
         <div class="w-full flex flex-wrap items-center gap-2 pt-1.5 border-t border-zinc-800/70 text-[11px]">
           <span class="text-zinc-400 font-semibold">Przedmioty z Kalendarza:</span>
           ${freebetCount > 0 ? `
@@ -6329,6 +6473,11 @@ Zwróć WYŁĄCZNIE czysty JSON:
               <input type="checkbox" id="mktUseBoost_${mkt.id}" class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
               <span>Boost Kursu +25% (${boostCount})</span>
             </label>
+          ` : ''}
+          ${hasDoubleWinArmed ? `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono font-bold">
+              2x Wygrana aktywna (podwoi zysk przy wygranej)
+            </span>
           ` : ''}
         </div>
       ` : '';
@@ -6487,12 +6636,12 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
     // ================= NAWIGACJA I KONFIGURACJA =================
     function switchTab(tabName) {
       if (tabName === 'members') tabName = 'config';
-      ['dashboard', 'bets', 'league2v2', 'advent', 'wrapped', 'config'].forEach(t => {
+      ['dashboard', 'bets', 'league2v2', 'inventory', 'advent', 'wrapped', 'config'].forEach(t => {
         const tabEl = document.getElementById(`tab-${t}`);
         if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById(`tabBtn-${t}`);
         if (!btn) return;
-        if (t === 'league2v2' || t === 'bets' || t === 'advent') {
+        if (t === 'league2v2' || t === 'bets' || t === 'inventory' || t === 'advent') {
           btn.className = t === tabName
             ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-zinc-100 text-zinc-950 flex items-center gap-1.5'
            : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5';
@@ -7460,7 +7609,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         b_2v2_transfer: row ? Math.max(0, Math.round(row.season2v2Net * 10) / 10): 0,
         b_soc_duo: bestDuoWins,
         b_soc_nemesis: bestNemesisWins,
-        b_advent_2026: Object.keys(appState.advent2026?.players?.[memberId]?.openedDays || {}).length
+        b_advent_2026: getOpenedAdventDaysCount(memberId)
       };
 
       return getActiveBadgesConfig().map(cfg => {
@@ -8680,6 +8829,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         }
 
         if (wagers.length > 0) {
+          const doubledNames = applyDoubleWinBonusToDeltas(customDeltas, targetMkt.title);
+          const doubleNote = doubledNames.length > 0 ? ` [Mnożnik 2x PC: ${doubledNames.join(', ')}]` : '';
           const srcLabel = item.source || 'Sofa/Flashscore';
           appState.events.unshift({
             id: 'ev_mkt_' + Date.now() + '_' + idx,
@@ -8692,7 +8843,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
             winners,
             losers,
             customDeltas,
-            comment: `Auto-rozliczenie (${srcLabel}, wynik ${item.matchScore || '?'}). Zwycięska opcja: "${winOpt.label}".`
+            comment: `Auto-rozliczenie (${srcLabel}, wynik ${item.matchScore || '?'}). Zwycięska opcja: "${winOpt.label}".${doubleNote}`
           });
         }
 
@@ -8714,7 +8865,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     }
 
 
-    // ================= KALENDARZ ADWENTOWY 2026 & EKWIPUNEK (ZASADA ZAUFANIA) =================
+    // ================= EKWIPUNEK GRACZA (NIEZALEŻNY OD EVENTÓW) & KALENDARZ ADWENTOWY 2026 =================
     const ADVENT_REAL_REWARDS = [
       {
         id: 'freebet_20',
@@ -8731,6 +8882,14 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         name: 'Boost Kursu (+25%)',
         desc: 'Zwiększa zysk netto z wygranego zakładu vs Krupier AI o +25% (niweluje marżę kasyna).',
         consumableInBets: true
+      },
+      {
+        id: 'double_win_2x',
+        type: 'DOUBLE_WIN',
+        tag: 'MNOŻNIK 2X DO SKUTKU',
+        name: 'Podwojenie Następnej Wygranej (2x)',
+        desc: 'Aktywuj z ekwipunku — efekt jest trwały aż do Twojej następnej wygranej (mecz lub zakład) i podwaja dodatnie PC! Nie działa i nie zużywa się na minusach.',
+        usableFromInventory: true
       },
       {
         id: 'leader_tax',
@@ -8774,31 +8933,73 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       return appState.members?.[0]?.id || '';
     }
 
+    function getPlayerInventory(memberId) {
+      if (!appState.inventories || typeof appState.inventories !== 'object' || Array.isArray(appState.inventories)) {
+        appState.inventories = {};
+      }
+      if (!Array.isArray(appState.inventories[memberId])) {
+        appState.inventories[memberId] = [];
+      }
+      return appState.inventories[memberId];
+    }
+
     function ensureAdventPlayerRecord(memberId) {
-      if (!appState.advent2026) appState.advent2026 = { year: 2026, players: {}, feed: [] };
-      if (!appState.advent2026.players) appState.advent2026.players = {};
+      if (!appState.advent2026 || typeof appState.advent2026 !== 'object') {
+        appState.advent2026 = { year: 2026, players: {}, feed: [] };
+      }
+      if (!appState.advent2026.players || typeof appState.advent2026.players !== 'object') {
+        appState.advent2026.players = {};
+      }
       if (!appState.advent2026.players[memberId]) {
-        appState.advent2026.players[memberId] = { openedDays: {}, inventory: [] };
+        appState.advent2026.players[memberId] = { openedDays: {} };
       }
       const rec = appState.advent2026.players[memberId];
-      if (!rec.openedDays || typeof rec.openedDays !== 'object') rec.openedDays = {};
-      if (!Array.isArray(rec.inventory)) rec.inventory = [];
+      const cleanOpened = {};
+      if (Array.isArray(rec.openedDays)) {
+        rec.openedDays.forEach((val, idx) => {
+          if (val && typeof val === 'object' && idx >= 1 && idx <= 24) cleanOpened['d' + idx] = val;
+        });
+      } else if (rec.openedDays && typeof rec.openedDays === 'object') {
+        Object.entries(rec.openedDays).forEach(([k, val]) => {
+          if (!val || typeof val !== 'object') return;
+          const num = parseInt(String(k).replace(/^d/i, ''), 10);
+          if (num >= 1 && num <= 24) cleanOpened['d' + num] = val;
+        });
+      }
+      rec.openedDays = cleanOpened;
       return rec;
     }
 
+    function getOpenedAdventDaysCount(memberId) {
+      const raw = appState.advent2026?.players?.[memberId]?.openedDays;
+      if (!raw || typeof raw !== 'object') return 0;
+      const validDays = new Set();
+      if (Array.isArray(raw)) {
+        raw.forEach((val, idx) => {
+          if (val && typeof val === 'object' && idx >= 1 && idx <= 24) validDays.add(idx);
+        });
+      } else {
+        Object.entries(raw).forEach(([k, val]) => {
+          if (!val || typeof val !== 'object') return;
+          const num = parseInt(String(k).replace(/^d/i, ''), 10);
+          if (num >= 1 && num <= 24) validDays.add(num);
+        });
+      }
+      return validDays.size;
+    }
+
     function hasCompletedAdvent2026(memberId) {
-      const opened = appState.advent2026?.players?.[memberId]?.openedDays || {};
-      return Object.keys(opened).length >= 24;
+      return getOpenedAdventDaysCount(memberId) >= 24;
     }
 
     function countUnusedAdventItems(memberId, itemType) {
-      const inv = appState.advent2026?.players?.[memberId]?.inventory || [];
+      const inv = getPlayerInventory(memberId);
       return inv.filter(it => it && !it.used && it.type === itemType).length;
     }
 
     function consumeAdventItem(memberId, itemType, marketId, marketTitle = '') {
-      const rec = ensureAdventPlayerRecord(memberId);
-      const item = rec.inventory.find(it => it && !it.used && it.type === itemType);
+      const inv = getPlayerInventory(memberId);
+      const item = inv.find(it => it && !it.used && it.type === itemType);
       if (!item) return false;
       item.used = true;
       item.usedAt = formatNowTimestamp();
@@ -8808,8 +9009,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     }
 
     function refundAdventItem(memberId, itemType, marketId) {
-      const rec = ensureAdventPlayerRecord(memberId);
-      const item = [...rec.inventory].reverse().find(it => it && it.used && it.type === itemType && it.usedOnMarketId === marketId);
+      const inv = getPlayerInventory(memberId);
+      const item = [...inv].reverse().find(it => it && it.used && it.type === itemType && it.usedOnMarketId === marketId);
       if (item) {
         item.used = false;
         item.usedAt = null;
@@ -8818,10 +9019,98 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }
     }
 
+    function applyDoubleWinBonusToDeltas(customDeltas, contextLabel) {
+      const doubledNames = [];
+      Object.keys(customDeltas || {}).forEach(pid => {
+        const cur = Number(customDeltas[pid]) || 0;
+        if (cur > 0 && hasArmedAdventItem(pid, 'DOUBLE_WIN')) {
+          const doubled = Math.round(cur * 2 * 10) / 10;
+          const consumed = consumeArmedDoubleWin(pid, `Podwojono wygraną: ${contextLabel} (+${doubled} PC)`);
+          if (consumed) {
+            customDeltas[pid] = doubled;
+            const mObj = appState.members.find(x => x.id === pid);
+            if (mObj) doubledNames.push(`${mObj.name} (+${doubled} PC)`);
+            if (appState.advent2026 && Array.isArray(appState.advent2026.feed)) {
+              appState.advent2026.feed.unshift({
+                id: 'af_' + Date.now() + '_' + pid,
+                memberId: pid,
+                memberName: mObj ? mObj.name : 'Gracz',
+                day: new Date().getDate(),
+                rewardName: `2x PC w zakładzie "${contextLabel}" (+${doubled} PC)`,
+                action: 'USED',
+                timestamp: formatNowTimestamp()
+              });
+              appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+            }
+          }
+        }
+      });
+      return doubledNames;
+    }
+
+    function hasArmedAdventItem(memberId, itemType = 'DOUBLE_WIN') {
+      const inv = getPlayerInventory(memberId);
+      return inv.some(it => it && !it.used && it.armed && it.type === itemType);
+    }
+
+    function consumeArmedDoubleWin(memberId, noteText = '') {
+      const inv = getPlayerInventory(memberId);
+      const item = inv.find(it => it && !it.used && it.armed && it.type === 'DOUBLE_WIN');
+      if (!item) return false;
+      item.armed = false;
+      item.used = true;
+      item.usedAt = formatNowTimestamp();
+      item.usedNote = noteText || 'Podwojono wygraną (2x PC)!';
+      return true;
+    }
+
+    async function toggleArmDoubleWinItem(itemId) {
+      const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+
+      await ensureFreshStateBeforeWrite();
+      const inv = getPlayerInventory(memberId);
+      const item = inv.find(it => it && it.id === itemId && !it.used && it.type === 'DOUBLE_WIN');
+      if (!item) return;
+
+      const willArm = !item.armed;
+      inv.forEach(it => {
+        if (it && !it.used && it.type === 'DOUBLE_WIN') {
+          it.armed = false;
+        }
+      });
+      item.armed = willArm;
+      if (willArm) {
+        item.armedAt = formatNowTimestamp();
+        if (appState.advent2026 && Array.isArray(appState.advent2026.feed)) {
+          appState.advent2026.feed.unshift({
+            id: 'af_' + Date.now(),
+            memberId,
+            memberName: member.name,
+            day: item.day || new Date().getDate(),
+            rewardName: 'Aktywował Podwojenie Następnej Wygranej (2x PC)',
+            action: 'USED',
+            timestamp: item.armedAt
+          });
+          appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+        }
+      }
+
+      await persistState();
+      renderAll();
+      if (willArm) {
+        showToast(`Aktywowano 2x PC dla ${member.name}! Efekt czeka aż do Twojej następnej wygranej (meczu lub zakładu).`, 'success');
+      } else {
+        showToast('Dezaktywowano mnożnik 2x (wrócił do plecaka).', 'info');
+      }
+    }
+
     function getAdventDayState(memberId, dayNum) {
-      const rec = appState.advent2026?.players?.[memberId];
-      if (rec?.openedDays?.[String(dayNum)]) {
-        return { status: 'OPENED', openedInfo: rec.openedDays[String(dayNum)] };
+      const rawOpened = appState.advent2026?.players?.[memberId]?.openedDays;
+      const existing = rawOpened?.['d' + dayNum] || rawOpened?.[String(dayNum)];
+      if (existing && typeof existing === 'object') {
+        return { status: 'OPENED', openedInfo: existing };
       }
       const now = new Date();
       const y = now.getFullYear();
@@ -8834,10 +9123,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       if (y === 2026 && m === 11) {
         if (dayNum > d) return { status: 'LOCKED' };
         if (dayNum === d) return { status: 'TODAY' };
-        return { status: 'OVERDUE' };
+        if (d - dayNum <= 2) return { status: 'OVERDUE' };
+        return { status: 'EXPIRED' };
       }
-      // Po grudniu 2026 wszystkie nieotwarte dni traktujemy jako zaległe (50/50)
-      return { status: 'OVERDUE' };
+      // Po grudniu 2026 wszystkie nieotwarte dni są wygasłe (>2 dni)
+      return { status: 'EXPIRED' };
     }
 
     let adventRevealTimer = null;
@@ -8853,6 +9143,10 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       const dayState = getAdventDayState(memberId, dayNum);
       if (dayState.status === 'LOCKED') {
         showToast(`Okienko ${dayNum} grudnia jest jeszcze zamknięte!`, 'warn');
+        return;
+      }
+      if (dayState.status === 'EXPIRED') {
+        showToast(`Okienko ${dayNum} grudnia wygasło — zaległe dni można otwierać maksymalnie do 2 dni wstecz!`, 'error');
         return;
       }
       if (dayState.status === 'OPENED') {
@@ -8878,7 +9172,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       const rec = ensureAdventPlayerRecord(memberId);
       const nowStamp = formatNowTimestamp();
 
-      rec.openedDays[String(dayNum)] = {
+      // Używamy klucza 'd' + dayNum, żeby Firebase Realtime Database nie zamieniał obiektu na tablicę z nullami!
+      rec.openedDays['d' + dayNum] = {
         rewardId: wonReward.id,
         type: wonReward.type,
         name: wonReward.name,
@@ -8902,11 +9197,13 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           comment: `${member.name} otworzył okienko #${dayNum}${isOverdue ? ' (zaległe)' : ''} i zgarnął +${pts} PC!`
         });
       } else {
-        rec.inventory.unshift({
+        const inv = getPlayerInventory(memberId);
+        inv.unshift({
           id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           type: wonReward.type,
           name: wonReward.name,
           desc: wonReward.desc,
+          source: `Kalendarz 2026 (${dayNum}.12)`,
           day: dayNum,
           isOverdue,
           obtainedAt: nowStamp,
@@ -8916,7 +9213,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         });
       }
 
-      const totalOpenedNow = Object.keys(rec.openedDays).length;
+      const totalOpenedNow = getOpenedAdventDaysCount(memberId);
       if (totalOpenedNow === 24 && !member.pinnedBadges?.includes('b_advent_2026')) {
         if (!Array.isArray(member.pinnedBadges)) member.pinnedBadges = [];
         if (member.pinnedBadges.length < 3) {
@@ -8980,7 +9277,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           adventRevealTimer = null;
           headline.textContent = unlockedGoldFrame
             ? 'GRATULACJE! 24/24 — Odblokowano Złotą Obramówkę!'
-            : 'Wylosowana nagroda ze skrzynki:';
+            : 'Wylosowana nagroda ze skrzynki (trafia do Ekwipunku):';
           tagEl.textContent = wonReward.tag;
           nameEl.textContent = wonReward.name;
           descEl.textContent = wonReward.desc + (unlockedGoldFrame ? ' Dodatkowo odblokowałeś Złotą Obramówkę w tabeli i Złotą Odznakę 2026!' : '');
@@ -9001,13 +9298,18 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     function useAdventInventoryItem(itemId) {
       const memberId = getAdventActiveMemberId();
       const member = (appState.members || []).find(m => m.id === memberId);
-      const rec = ensureAdventPlayerRecord(memberId);
-      const item = rec.inventory.find(it => it && it.id === itemId && !it.used);
+      const inv = getPlayerInventory(memberId);
+      const item = inv.find(it => it && it.id === itemId && !it.used);
       if (!member || !item) return;
 
       if (item.type === 'FREEBET' || item.type === 'ODDS_BOOST') {
         switchTab('bets');
         showToast(`Zaznacz pole "${item.name}" przy wybranym zakładzie vs Krupier AI!`, 'info');
+        return;
+      }
+
+      if (item.type === 'DOUBLE_WIN') {
+        toggleArmDoubleWinItem(item.id);
         return;
       }
 
@@ -9023,8 +9325,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           `Czy na pewno chcesz użyć karty "Podatek od Lidera"? Wylosuje ona gracza z TOP 3 (${top3Others.map(r => r.member.name).join(', ')}) i zabierze mu od 5 do 10 PC na Twoje konto!`,
           async () => {
             await ensureFreshStateBeforeWrite();
-            const freshRec = ensureAdventPlayerRecord(memberId);
-            const freshItem = freshRec.inventory.find(it => it && it.id === itemId && !it.used);
+            const freshInv = getPlayerInventory(memberId);
+            const freshItem = freshInv.find(it => it && it.id === itemId && !it.used);
             if (!freshItem) return;
 
             const freshSim = runChronologicalSimulation();
@@ -9053,26 +9355,28 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
                 [victim.id]: -taxAmount,
                 [memberId]: taxAmount
               },
-              comment: `${member.name} użył karty Podatek od Lidera (Kalendarz 2026) na ${victim.name}: -${taxAmount} PC dla lidera, +${taxAmount} PC dla ${member.name}!`
+              comment: `${member.name} użył karty Podatek od Lidera na ${victim.name}: -${taxAmount} PC dla lidera, +${taxAmount} PC dla ${member.name}!`
             });
 
-            appState.advent2026.feed.unshift({
-              id: 'af_' + Date.now(),
-              memberId,
-              memberName: member.name,
-              day: freshItem.day,
-              rewardName: `Podatek od Lidera (-${taxAmount} PC od ${victim.name})`,
-              action: 'USED',
-              timestamp: nowStamp
-            });
-            appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+            if (appState.advent2026 && Array.isArray(appState.advent2026.feed)) {
+              appState.advent2026.feed.unshift({
+                id: 'af_' + Date.now(),
+                memberId,
+                memberName: member.name,
+                day: freshItem.day || new Date().getDate(),
+                rewardName: `Podatek od Lidera (-${taxAmount} PC od ${victim.name})`,
+                action: 'USED',
+                timestamp: nowStamp
+              });
+              appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+            }
 
             await persistState();
             renderAll();
             showToast(`Podatek od Lidera zadziałał! Zabrano ${taxAmount} PC graczowi ${victim.name}!`, 'success');
             sendDiscordWebhookNotification(
               `Podatek od Lidera!`,
-              `**${member.name}** użył karty z Kalendarza 2026 i pobrał **${taxAmount} PC** od **${victim.name}** (TOP 3)!`,
+              `**${member.name}** użył karty **Podatek od Lidera** i pobrał **${taxAmount} PC** od **${victim.name}** (TOP 3)!`,
               0xf59e0b
             );
           }
@@ -9086,8 +9390,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           `Czy na pewno chcesz zrealizować swój "Talon na kurwę i balon"? Zostanie to zapisane w historii wydarzeń i wysłane na Discorda!`,
           async () => {
             await ensureFreshStateBeforeWrite();
-            const freshRec = ensureAdventPlayerRecord(memberId);
-            const freshItem = freshRec.inventory.find(it => it && it.id === itemId && !it.used);
+            const freshInv = getPlayerInventory(memberId);
+            const freshItem = freshInv.find(it => it && it.id === itemId && !it.used);
             if (!freshItem) return;
 
             const nowStamp = formatNowTimestamp();
@@ -9106,30 +9410,161 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
               winners: [memberId],
               losers: [],
               customDeltas: { [memberId]: 0 },
-              comment: `${member.name} oficjalnie odpalił swój Talon na kurwę i balon z Kalendarza Adwentowego 2026!`
+              comment: `${member.name} oficjalnie odpalił swój Talon na kurwę i balon!`
             });
 
-            appState.advent2026.feed.unshift({
-              id: 'af_' + Date.now(),
-              memberId,
-              memberName: member.name,
-              day: freshItem.day,
-              rewardName: 'Talon na kurwę i balon',
-              action: 'USED',
-              timestamp: nowStamp
-            });
-            appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+            if (appState.advent2026 && Array.isArray(appState.advent2026.feed)) {
+              appState.advent2026.feed.unshift({
+                id: 'af_' + Date.now(),
+                memberId,
+                memberName: member.name,
+                day: freshItem.day || new Date().getDate(),
+                rewardName: 'Talon na kurwę i balon',
+                action: 'USED',
+                timestamp: nowStamp
+              });
+              appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+            }
 
             await persistState();
             renderAll();
             showToast(`Odpalono Talon na kurwę i balon! Powiadomienie poleciało do ekipy!`, 'success');
             sendDiscordWebhookNotification(
               `Talon na kurwę i balon w grze!`,
-              `**${member.name}** właśnie zrealizował swój **Talon na kurwę i balon** z Kalendarza Adwentowego 2026!`,
+              `**${member.name}** właśnie zrealizował swój **Talon na kurwę i balon**!`,
               0xec4899
             );
           }
         );
+      }
+    }
+
+    function renderInventoryTab() {
+      const memberId = getAdventActiveMemberId();
+      const playerSel = document.getElementById('inventoryPlayerSelect');
+      if (playerSel) {
+        playerSel.innerHTML = (appState.members || []).map(m =>
+          `<option value="${m.id}" ${m.id === memberId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+        ).join('');
+      }
+
+      const allInv = getPlayerInventory(memberId);
+      const unusedInv = allInv.filter(it => it && !it.used);
+      const usedInv = allInv.filter(it => it && it.used);
+
+      const pill = document.getElementById('inventoryActiveCountPill');
+      if (pill) pill.textContent = `${unusedInv.length} aktywnych`;
+
+      const invContainer = document.getElementById('adventInventoryContainer');
+      if (invContainer) {
+        if (unusedInv.length === 0 && usedInv.length === 0) {
+          invContainer.innerHTML = `<div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-5 text-center text-xs text-zinc-400">Twój ekwipunek jest pusty. Zdobądź skrzynki w Kalendarzu lub innych wydarzeniach ekipy!</div>`;
+        } else {
+          const unusedHtml = unusedInv.map(it => {
+            const isBetItem = it.type === 'FREEBET' || it.type === 'ODDS_BOOST';
+            const isDoubleWin = it.type === 'DOUBLE_WIN';
+            const isArmed = Boolean(isDoubleWin && it.armed);
+            let btnLabel = isBetItem ? 'Użyj w zakładach →' : 'Użyj teraz';
+            let btnCls = it.type === 'TALON_KB'
+              ? 'bg-pink-600 hover:bg-pink-500 text-white'
+              : (it.type === 'LEADER_TAX' ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950' : 'bg-zinc-100 hover:bg-white text-zinc-950');
+
+            if (isDoubleWin) {
+              btnLabel = isArmed ? 'Dezaktywuj (Czeka na wygraną)' : 'Aktywuj efekt 2x';
+              btnCls = isArmed
+                ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600'
+                : 'bg-emerald-600 hover:bg-emerald-500 text-white';
+            }
+
+            const originBadge = it.source || (it.day ? `${it.day}.12` : 'Event');
+            return `
+              <div class="bg-zinc-950/85 border ${isArmed ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-zinc-800'} rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1 flex-1 min-w-[200px]">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">${escapeHtml(originBadge)}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(it.name)}</span>
+                    ${isArmed ? '<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">AKTYWNY (2x na następną wygraną)</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-zinc-400">${escapeHtml(it.desc || '')}</p>
+                </div>
+                <button type="button" onclick="useAdventInventoryItem('${it.id}')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition shrink-0 ${btnCls}">
+                  ${btnLabel}
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          const usedHtml = usedInv.length > 0 ? `
+            <div class="pt-3 border-t border-zinc-800/80 space-y-1.5">
+              <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Wykorzystane przedmioty (${usedInv.length}):</div>
+              ${usedInv.slice(0, 12).map(it => `
+                <div class="bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] text-zinc-500">
+                  <span class="line-through">${escapeHtml(it.name)}</span>
+                  <span class="font-mono text-[10px]">${escapeHtml(it.usedNote || it.usedAt || '')}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : '';
+
+          invContainer.innerHTML = (unusedHtml || `<div class="text-xs text-zinc-400 py-2">Brak niewykorzystanych przedmiotów w plecaku.</div>`) + usedHtml;
+        }
+      }
+
+      // Prawa kolumna: Przegląd ekwipunku całej ekipy
+      const crewOverviewEl = document.getElementById('inventoryCrewOverviewList');
+      if (crewOverviewEl) {
+        crewOverviewEl.innerHTML = (appState.members || []).map(m => {
+          const mInv = getPlayerInventory(m.id).filter(it => it && !it.used);
+          const has2x = hasArmedAdventItem(m.id, 'DOUBLE_WIN');
+          const fbCnt = mInv.filter(x => x.type === 'FREEBET').length;
+          const boostCnt = mInv.filter(x => x.type === 'ODDS_BOOST').length;
+          const taxCnt = mInv.filter(x => x.type === 'LEADER_TAX').length;
+          const talonCnt = mInv.filter(x => x.type === 'TALON_KB').length;
+
+          const chips = [];
+          if (has2x) chips.push('<span class="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">2x AKTYWNY</span>');
+          if (fbCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">FB ×${fbCnt}</span>`);
+          if (boostCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">+25% ×${boostCnt}</span>`);
+          if (taxCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Podatek ×${taxCnt}</span>`);
+          if (talonCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-pink-500/15 text-pink-300 border border-pink-500/30">Talon ×${talonCnt}</span>`);
+
+          return `
+            <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-white">${escapeHtml(m.name)}</span>
+              <div class="flex flex-wrap items-center gap-1">
+                ${chips.length > 0 ? chips.join('') : '<span class="text-[11px] text-zinc-500">Brak przedmiotów</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Prawa kolumna: Ostatnie użycia przedmiotów w ekipie
+      const usedFeedEl = document.getElementById('inventoryUsedFeedList');
+      if (usedFeedEl) {
+        const allUsed = [];
+        (appState.members || []).forEach(m => {
+          getPlayerInventory(m.id).forEach(it => {
+            if (it && it.used) {
+              allUsed.push({ memberName: m.name, name: it.name, note: it.usedNote, usedAt: it.usedAt || '' });
+            }
+          });
+        });
+        allUsed.sort((a, b) => String(b.usedAt).localeCompare(String(a.usedAt)));
+        if (allUsed.length === 0) {
+          usedFeedEl.innerHTML = `<div class="text-zinc-500 text-center py-4">Nikt jeszcze nie zużył żadnego przedmiotu.</div>`;
+        } else {
+          usedFeedEl.innerHTML = allUsed.slice(0, 15).map(u => `
+            <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <strong class="text-white">${escapeHtml(u.memberName)}</strong>:
+                <span class="text-amber-300 font-semibold">${escapeHtml(u.name)}</span>
+                ${u.note ? `<div class="text-[10px] text-zinc-400">${escapeHtml(u.note)}</div>` : ''}
+              </div>
+              <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((u.usedAt || '').slice(0, 16))}</span>
+            </div>
+          `).join('');
+        }
       }
     }
 
@@ -9142,8 +9577,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         ).join('');
       }
 
-      const rec = appState.advent2026?.players?.[memberId] || { openedDays: {}, inventory: [] };
-      const openedCount = Object.keys(rec.openedDays || {}).length;
+      const openedCount = getOpenedAdventDaysCount(memberId);
       const pct = Math.min(100, Math.round((openedCount / 24) * 100));
 
       const pill = document.getElementById('adventProgressPill');
@@ -9200,6 +9634,17 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
                 <div class="text-[10px] font-mono text-zinc-400">50% nagroda / 50% talon</div>
               </button>
             `);
+          } else if (st.status === 'EXPIRED') {
+            cards.push(`
+              <div class="rounded-xl p-3 border border-rose-900/40 bg-rose-950/15 opacity-60 flex flex-col justify-between gap-2 min-h-[108px]" title="Zaległe dni można otwierać maksymalnie do 2 dni wstecz">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-base font-bold text-rose-400/80">${day}</span>
+                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-rose-950/70 text-rose-300 border border-rose-800/50">Wygasłe</span>
+                </div>
+                <div class="text-xs font-semibold text-rose-300/80">Przepadło (&gt;2 dni)</div>
+                <div class="text-[10px] font-mono text-zinc-500">${day}.12.2026</div>
+              </div>
+            `);
           } else {
             cards.push(`
               <div class="rounded-xl p-3 border border-zinc-800/80 bg-zinc-950/60 opacity-60 flex flex-col justify-between gap-2 min-h-[108px]">
@@ -9216,62 +9661,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         grid.innerHTML = cards.join('');
       }
 
-      // Render Inventory
-      const invContainer = document.getElementById('adventInventoryContainer');
-      const invBadge = document.getElementById('adventInventoryCountBadge');
-      const allInv = rec.inventory || [];
-      const unusedInv = allInv.filter(it => it && !it.used);
-      const usedInv = allInv.filter(it => it && it.used);
-
-      if (invBadge) invBadge.textContent = `${unusedInv.length} aktywnych`;
-      if (invContainer) {
-        if (unusedInv.length === 0 && usedInv.length === 0) {
-          invContainer.innerHTML = `<div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-4 text-center text-xs text-zinc-400">Twój ekwipunek jest pusty. Otwórz dzisiejsze okienko w Kalendarzu Adwentowym powyżej!</div>`;
-        } else {
-          const unusedHtml = unusedInv.map(it => {
-            const isBetItem = it.type === 'FREEBET' || it.type === 'ODDS_BOOST';
-            const btnLabel = isBetItem ? 'Użyj w zakładach →' : 'Użyj teraz';
-            const btnCls = it.type === 'TALON_KB'
-              ? 'bg-pink-600 hover:bg-pink-500 text-white'
-              : (it.type === 'LEADER_TAX' ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950' : 'bg-zinc-100 hover:bg-white text-zinc-950');
-
-            return `
-              <div class="bg-zinc-950/85 border border-zinc-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div class="space-y-1 flex-1 min-w-[200px]">
-                  <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">${it.day}.12</span>
-                    <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(it.name)}</span>
-                  </div>
-                  <p class="text-[11px] text-zinc-400">${escapeHtml(it.desc || '')}</p>
-                </div>
-                <button type="button" onclick="useAdventInventoryItem('${it.id}')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition shrink-0 ${btnCls}">
-                  ${btnLabel}
-                </button>
-              </div>
-            `;
-          }).join('');
-
-          const usedHtml = usedInv.length > 0 ? `
-            <div class="pt-3 border-t border-zinc-800/80 space-y-1.5">
-              <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Wykorzystane przedmioty (${usedInv.length}):</div>
-              ${usedInv.slice(0, 8).map(it => `
-                <div class="bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] text-zinc-500">
-                  <span class="line-through">${escapeHtml(it.name)} (${it.day}.12)</span>
-                  <span class="font-mono text-[10px]">${escapeHtml(it.usedNote || it.usedAt || '')}</span>
-                </div>
-              `).join('')}
-            </div>
-          ` : '';
-
-          invContainer.innerHTML = (unusedHtml || `<div class="text-xs text-zinc-400 py-2">Brak niewykorzystanych przedmiotów w plecaku.</div>`) + usedHtml;
-        }
-      }
-
       // Render Crew Progress
       const crewEl = document.getElementById('adventCrewProgressList');
       if (crewEl) {
         const sortedCrew = [...(appState.members || [])].map(m => {
-          const cnt = Object.keys(appState.advent2026?.players?.[m.id]?.openedDays || {}).length;
+          const cnt = getOpenedAdventDaysCount(m.id);
           return { m, cnt };
         }).sort((a, b) => b.cnt - a.cnt);
 
