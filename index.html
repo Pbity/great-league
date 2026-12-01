@@ -357,6 +357,29 @@
     html[data-theme="luna"] .role-coop { background: #d6e4ff !important; color: #003c74 !important; border-color: #0054e3 !important; }
     html[data-theme="luna"] #androidWidgetOverlay { background: #ece9d8 !important; color: #000000 !important; }
 
+    /* ================= KALENDARZ ADWENTOWY 2026 & ZŁOTA OBRAMÓWKA ================= */
+    @keyframes adventGoldPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 0 0 2px #fde68a, 0 0 20px rgba(245, 158, 11, 0.85); }
+    }
+    .advent-gold-avatar {
+      animation: adventGoldPulse 2.8s infinite ease-in-out;
+      border: 2px solid #fde68a !important;
+    }
+    .advent-gold-row {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.09) 0%, rgba(251, 191, 36, 0.02) 60%, transparent 100%);
+    }
+    html[data-theme="light"] .advent-gold-row,
+    html[data-theme="luna"] .advent-gold-row {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(254, 243, 199, 0.35) 100%) !important;
+    }
+    html[data-theme="luna"] header nav #navAdventBadge {
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      border-color: #d97706 !important;
+      text-shadow: none !important;
+    }
+
     /* ================= MOTYW: HEXTECH (League of Legends) ================= */
     html[data-theme="hextech"] body {
       background: radial-gradient(circle at 50% 0%, #0a253a 0%, #010a13 65%) fixed !important;
@@ -545,6 +568,10 @@
           <button onclick="switchTab('league2v2')" id="tabBtn-league2v2" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
             <span>2v2</span>
             <span id="navSeasonBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">S1</span>
+          </button>
+          <button onclick="switchTab('advent')" id="tabBtn-advent" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+            <span>Kalendarz</span>
+            <span id="navAdventBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">0/24</span>
           </button>
           <button onclick="switchTab('wrapped')" id="tabBtn-wrapped" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
             Wrapped
@@ -1353,6 +1380,89 @@
       </div>
     </div>
 
+    <!-- ================= ZAKŁADKA: KALENDARZ ADWENTOWY 2026 & EKWIPUNEK ================= -->
+    <div id="tab-advent" class="hidden space-y-6">
+      <!-- Górny pasek Kalendarza Adwentowego -->
+      <div class="glass rounded-xl p-5 border border-amber-500/35 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Kalendarz Adwentowy 2026 (1–24 Grudnia)</h2>
+              <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                24/24 = Złota Obramówka + Odznaka
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1">
+              Otwieraj codzienne skrzynki na zasadzie zaufania: <strong>dzisiejsze okienko = 100% nagród</strong> (Freebet 20 PC, Boost Kursu +25%, Podatek od Lidera, +8/+15 PC), a <strong>zaległe dni = 50/50</strong> na nagrodę lub <em>Talon na kurwę i balon</em>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2">
+            <span class="text-xs text-zinc-400 font-semibold">Otwierasz jako:</span>
+            <select id="adventPlayerSelect" onchange="setMyIdentity(this.value)" class="bg-zinc-900 border border-indigo-500/40 rounded-lg px-3 py-1.5 text-xs font-bold text-indigo-300 focus:outline-none">
+            </select>
+            <span id="adventProgressPill" class="text-xs font-mono font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              0 / 24 dni
+            </span>
+          </div>
+        </div>
+
+        <!-- Pasek postępu do Złotej Obramówki -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="adventProgressStatusText" class="text-zinc-300 font-medium">Postęp do Złotej Obramówki w rankingu i Złotej Odznaki 2026:</span>
+            <span id="adventProgressPctText" class="font-mono font-bold text-amber-300">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+            <div id="adventProgressBarFill" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-amber-300 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Siatka 24 okienek grudniowych -->
+      <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5">
+          <h3 class="text-sm sm:text-base font-bold text-white">Okienka Grudniowe (Kliknij dostępne okienko, aby wylosować skrzynkę)</h3>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Dziś (100%)</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Zaległe (50/50)</span>
+            <span class="px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">Zablokowane</span>
+          </div>
+        </div>
+        <div id="adventCalendarGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+      </div>
+
+      <!-- Dolna sekcja: Ekwipunek Gracza + Postęp Ekipy & Feed -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Ekwipunek (7 kolumn) -->
+        <div class="lg:col-span-7 glass rounded-xl p-5 border border-zinc-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Twój Ekwipunek (Przedmioty do wykorzystania)</h3>
+              <p class="text-[11px] text-zinc-400">Freebet i Boost Kursu aktywujesz bezpośrednio przy stawianiu kuponu w zakładce Zakłady.</p>
+            </div>
+            <span id="adventInventoryCountBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+              0 aktywnych
+            </span>
+          </div>
+          <div id="adventInventoryContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Postęp Ekipy & Ostatnie Trafienia (5 kolumn) -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+            <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Postęp Ekipy (Wyścig o Złotą Obramówkę)</h3>
+            <div id="adventCrewProgressList" class="space-y-2"></div>
+          </div>
+
+          <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+            <h3 class="text-sm font-bold text-white border-b border-zinc-800 pb-2">Ostatnie Otwarte Skrzynki & Aktywacje</h3>
+            <div id="adventFeedList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= ZAKŁADKA 4: STATYSTYKI / WRAPPED ================= -->
     <div id="tab-wrapped" class="hidden space-y-6">
       <div class="glass rounded-xl p-6">
@@ -2058,6 +2168,28 @@
     </div>
   </div>
 
+  <!-- ================= MODAL OTWIERANIA SKRZYNKI ADWENTOWEJ ================= -->
+  <div id="adventRevealModal" class="fixed inset-0 z-[72] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-dark rounded-2xl max-w-md w-full p-6 border border-amber-500/50 shadow-2xl space-y-5 text-center">
+      <div class="space-y-1">
+        <span id="adventModalDayBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          1 GRUDNIA 2026
+        </span>
+        <h3 id="adventModalHeadline" class="text-lg font-extrabold text-white pt-1">Otwieranie skrzynki...</h3>
+      </div>
+
+      <div id="adventModalBoxStage" class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-6 space-y-2.5 min-h-[140px] flex flex-col items-center justify-center">
+        <div id="adventModalRewardTag" class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">LOSOWANIE</div>
+        <div id="adventModalRewardName" class="text-xl font-extrabold text-white">...</div>
+        <p id="adventModalRewardDesc" class="text-xs text-zinc-400 max-w-xs mx-auto"></p>
+      </div>
+
+      <button type="button" id="adventModalCloseBtn" onclick="closeAdventRevealModal()" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold shadow-lg transition">
+        Odbierz i zamknij
+      </button>
+    </div>
+  </div>
+
   <script>
     // ================= SYSTEM POWIADOMIEŃ TOAST I POTWIERDZEŃ MODALNYCH =================
     function showToast(message, type = 'info') {
@@ -2161,6 +2293,13 @@
         baseShield: 0,
         isIrl: false,
         badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40'
+      },
+      ADVENT_2026: {
+        label: 'Kalendarz Adwentowy 2026',
+        kFactor: 0,
+        baseShield: 0,
+        isIrl: false,
+        badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
       }
     };
 
@@ -2337,6 +2476,12 @@
       });
 
       if (!Array.isArray(merged.markets)) merged.markets = [];
+      if (!merged.advent2026 || typeof merged.advent2026 !== 'object') {
+        merged.advent2026 = { year: 2026, players: {}, feed: [] };
+      } else {
+        if (!merged.advent2026.players || typeof merged.advent2026.players !== 'object') merged.advent2026.players = {};
+        if (!Array.isArray(merged.advent2026.feed)) merged.advent2026.feed = [];
+      }
       merged.markets.forEach(mkt => {
         if (!Array.isArray(mkt.options)) mkt.options = [];
         if (!Array.isArray(mkt.wagers)) mkt.wagers = [];
@@ -2706,7 +2851,7 @@
     // ================= SILNIK MATEMATYCZNY: INFLATIONARY ELO + TRANSFERY SEZONOWE 2V2 =================
     function computeMatchDelta(ev, currentRatingsMap) {
       // Specjalny tryb: Zamknięcie Sezonu Ligi Dwójek 2v2 lub Rozliczenie Zakładu Punktowego ELO
-      if (ev.mode === 'SEASON_TRANSFER' || ev.category === 'SEASON_2V2' || ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO') {
+      if (ev.mode === 'SEASON_TRANSFER' || ev.category === 'SEASON_2V2' || ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO' || ev.mode === 'ADVENT_TRANSFER' || ev.category === 'ADVENT_2026') {
         return {
           winnerDelta: 0,
           loserDelta: 0,
@@ -2716,6 +2861,7 @@
           isCoop: false,
           isSeasonTransfer: (ev.mode === 'SEASON_TRANSFER' || ev.category === 'SEASON_2V2'),
           isBetTransfer: (ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO'),
+          isAdventTransfer: (ev.mode === 'ADVENT_TRANSFER' || ev.category === 'ADVENT_2026'),
           customDeltas: ev.customDeltas || {}
         };
       }
@@ -2815,6 +2961,7 @@
           coops: 0,
           skillEloNet: 0,
           betsEloNet: 0,
+          adventEloNet: 0,
           shieldEloNet: 0,
           season2v2Net: 0,
           irlCount: 0,
@@ -2837,7 +2984,7 @@
         eventComputedMap[ev.id] = calc;
         const cat = CATEGORIES[ev.category] || CATEGORIES.IRL_SPORT;
 
-        if ((calc.isSeasonTransfer || calc.isBetTransfer) && ev.customDeltas) {
+        if ((calc.isSeasonTransfer || calc.isBetTransfer || calc.isAdventTransfer) && ev.customDeltas) {
           for (const [pid, rawDelta] of Object.entries(ev.customDeltas)) {
             const delta = Math.round((Number(rawDelta) || 0) * 10) / 10;
             const st = statsMap[pid];
@@ -2848,6 +2995,8 @@
                 st.betsEloNet = Math.round((st.betsEloNet + delta) * 10) / 10;
                 if (delta > 0) { st.wins += 1; st.form.push('W'); }
                 else if (delta < 0) { st.losses += 1; st.form.push('L'); }
+              } else if (calc.isAdventTransfer) {
+                st.adventEloNet = Math.round(((st.adventEloNet || 0) + delta) * 10) / 10;
               } else {
                 st.season2v2Net = Math.round((st.season2v2Net + delta) * 10) / 10;
                 st.onlineCount += 1;
@@ -4102,6 +4251,16 @@ Zwróć WYŁĄCZNIE czysty JSON:
       if (navBets) navBets.textContent = totalOpen;
       const dashBets = document.getElementById('dashBetsBadge');
       if (dashBets) dashBets.textContent = totalOpen;
+
+      const activeId = getAdventActiveMemberId();
+      const openedCnt = Object.keys(appState.advent2026?.players?.[activeId]?.openedDays || {}).length;
+      const navAdvent = document.getElementById('navAdventBadge');
+      if (navAdvent) {
+        navAdvent.textContent = `${openedCnt}/24`;
+        navAdvent.className = openedCnt >= 24
+          ? 'text-[10px] px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-300 border border-amber-400/60 font-mono font-bold'
+          : 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono';
+      }
     }
 
     function renderAll() {
@@ -4126,6 +4285,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
         renderActiveBetsSection(simData.ratingsMap);
       } else if (currentActiveTab === 'league2v2') {
         renderLeague2v2Tab();
+      } else if (currentActiveTab === 'advent') {
+        renderAdventCalendarTab();
       } else if (currentActiveTab === 'wrapped') {
         renderWrappedStats(simData.sortedLeaderboard);
       } else if (currentActiveTab === 'config') {
@@ -4298,17 +4459,19 @@ Zwróć WYŁĄCZNIE czysty JSON:
           return `<span class="w-5 h-5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[10px] font-bold inline-flex items-center justify-center">C</span>`;
         }).join(' ');
 
+        const isAdvent24 = hasCompletedAdvent2026(row.member.id);
         return `
-          <tr class="hover:bg-zinc-800/40 transition">
+          <tr class="hover:bg-zinc-800/40 transition ${isAdvent24 ? 'advent-gold-row' : ''}">
             <td class="py-3 px-2 font-bold text-zinc-300">${medal}</td>
             <td class="py-3 px-2">
-              <div onclick="openPlayerProfileModal('${row.member.id}')" class="flex items-center gap-2.5 cursor-pointer group" title="Kliknij, aby zobaczyć pełny profil i wszystkie 30 odznak gracza">
-                <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold text-white shadow shrink-0 group-hover:scale-105 transition" style="background:${row.member.color}">
+              <div onclick="openPlayerProfileModal('${row.member.id}')" class="flex items-center gap-2.5 cursor-pointer group" title="Kliknij, aby zobaczyć pełny profil i wszystkie odznaki gracza">
+                <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold text-white shadow shrink-0 group-hover:scale-105 transition ${isAdvent24 ? 'advent-gold-avatar' : ''}" style="background:${row.member.color}">
                   ${escapeHtml(row.member.name.slice(0, 2).toUpperCase())}
                 </span>
                 <div>
                   <div class="font-bold text-white group-hover:text-indigo-300 transition flex flex-wrap items-center gap-1.5">
-                    <span class="underline decoration-zinc-700 group-hover:decoration-indigo-400 underline-offset-2">${escapeHtml(row.member.name)}</span>
+                    <span class="underline ${isAdvent24 ? 'decoration-amber-400 text-amber-200' : 'decoration-zinc-700 group-hover:decoration-indigo-400'} underline-offset-2">${escapeHtml(row.member.name)}</span>
+                    ${isAdvent24 ? '<span title="Ukończono 24/24 dni Kalendarza Adwentowego 2026 — Złota Obramówka" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/60 font-mono font-extrabold">24/24</span>' : ''}
                     ${getRankTierBadge(row.elo)}
                     ${renderMemberMiniBadgesHtml(row.member.id, simData)}
                   </div>
@@ -4363,7 +4526,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
         const calc = eventComputedMap[ev.id] || { winnerDelta: 0, loserDelta: 0, eloSwing: 0, shield: 0, isCoop: true };
 
         // Specjalny wygląd dla karty Zakończenia Sezonu Ligi 2v2 oraz Rozstrzygniętego Zakładu Punktowego ELO
-        if (ev.mode === 'SEASON_TRANSFER' || ev.category === 'SEASON_2V2' || ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO') {
+        if (ev.mode === 'SEASON_TRANSFER' || ev.category === 'SEASON_2V2' || ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO' || ev.mode === 'ADVENT_TRANSFER' || ev.category === 'ADVENT_2026') {
           const badges = Object.entries(ev.customDeltas || {}).map(([pid, rawDelta]) => {
             const m = getMemberMap().get(pid);
             if (!m) return '';
@@ -4386,7 +4549,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
                   <h3 class="text-sm font-extrabold text-white mt-1.5">${escapeHtml(ev.title)}</h3>
                 </div>
                 <div class="text-right shrink-0">
-                  <span class="text-xs font-bold text-amber-300">${ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO' ? 'Rozliczenie Zakładu (PC)': 'Transfer Sezonu 2v2 → PC'}</span>
+                  <span class="text-xs font-bold text-amber-300">${(ev.mode === 'ADVENT_TRANSFER' || ev.category === 'ADVENT_2026') ? 'Kalendarz Adwentowy 2026' : (ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO' ? 'Rozliczenie Zakładu (PC)': 'Transfer Sezonu 2v2 → PC')}</span>
                 </div>
               </div>
               <div class="flex flex-wrap gap-1.5 mt-3">${badges}</div>
@@ -5849,24 +6012,50 @@ Zwróć WYŁĄCZNIE czysty JSON:
         ? (Math.max(1, Math.round(Number(mkt.defaultStake) || 20)))
        : (Math.max(1, Math.round(Number(stakeInp?.value || mkt.defaultStake) || 20)));
 
-      const nowStamp = formatNowTimestamp();
+      const wantFreebet = mkt.mode === 'AI_HOUSE' && Boolean(document.getElementById(`mktUseFreebet_${marketId}`)?.checked);
+      const wantBoost = mkt.mode === 'AI_HOUSE' && Boolean(document.getElementById(`mktUseBoost_${marketId}`)?.checked);
+
       const existingIdx = mkt.wagers.findIndex(w => w.memberId === memberId);
       if (existingIdx !== -1) {
-        mkt.wagers[existingIdx] = { memberId, optionId, stake, placedAt: nowStamp };
+        const prev = mkt.wagers[existingIdx];
+        if (prev.freebet) refundAdventItem(memberId, 'FREEBET', marketId);
+        if (prev.oddsBoost) refundAdventItem(memberId, 'ODDS_BOOST', marketId);
+      }
+
+      const appliedFreebet = wantFreebet ? consumeAdventItem(memberId, 'FREEBET', marketId, mkt.title) : false;
+      const appliedBoost = wantBoost ? consumeAdventItem(memberId, 'ODDS_BOOST', marketId, mkt.title) : false;
+
+      const nowStamp = formatNowTimestamp();
+      const newWager = {
+        memberId,
+        optionId,
+        stake,
+        placedAt: nowStamp,
+        ...(appliedFreebet ? { freebet: true } : {}),
+        ...(appliedBoost ? { oddsBoost: true } : {})
+      };
+      if (existingIdx !== -1) {
+        mkt.wagers[existingIdx] = newWager;
       } else {
-        mkt.wagers.push({ memberId, optionId, stake, placedAt: nowStamp });
+        mkt.wagers.push(newWager);
       }
 
       await persistState();
       renderAll();
       const member = appState.members.find(x => x.id === memberId);
-      showToast(`${member ? member.name: 'Gracz'} postawił ${stake} PC na "${opt.label}" (${nowStamp})!`, 'success');
+      const itemNotes = [appliedFreebet ? 'Freebet 20 PC' : '', appliedBoost ? 'Boost +25%' : ''].filter(Boolean);
+      showToast(`${member ? member.name: 'Gracz'} postawił ${stake} PC na "${opt.label}"${itemNotes.length ? ' [' + itemNotes.join(' + ') + ']' : ''} (${nowStamp})!`, 'success');
     }
 
     async function removeMarketWager(marketId, memberId) {
       await ensureFreshStateBeforeWrite();
       const mkt = (appState.markets || []).find(m => m.id === marketId && m.status === 'ACTIVE');
       if (!mkt || !Array.isArray(mkt.wagers)) return;
+      const removed = mkt.wagers.find(w => w.memberId === memberId);
+      if (removed) {
+        if (removed.freebet) refundAdventItem(memberId, 'FREEBET', marketId);
+        if (removed.oddsBoost) refundAdventItem(memberId, 'ODDS_BOOST', marketId);
+      }
       mkt.wagers = mkt.wagers.filter(w => w.memberId !== memberId);
       await persistState();
       renderAll();
@@ -5912,12 +6101,14 @@ Zwróć WYŁĄCZNIE czysty JSON:
             (targetMkt.wagers || []).forEach(w => {
               const s = Number(w.stake) || 20;
               if (w.optionId === winningOptionId) {
-                const netProfit = Math.round(s * netMultiplier * 10) / 10;
+                const boostFactor = w.oddsBoost ? 1.25 : 1.0;
+                const netProfit = Math.round(s * netMultiplier * boostFactor * 10) / 10;
                 customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
                 if (!winners.includes(w.memberId)) winners.push(w.memberId);
               } else {
-                customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - s;
-                if (!losers.includes(w.memberId)) losers.push(w.memberId);
+                const lossAmt = w.freebet ? Math.max(0, s - 20) : s;
+                customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - lossAmt;
+                if (lossAmt > 0 && !losers.includes(w.memberId)) losers.push(w.memberId);
               }
             });
           } else {
@@ -6083,14 +6274,19 @@ Zwróć WYŁĄCZNIE czysty JSON:
               const mem = getMemberMap().get(w.memberId);
               if (!mem) return '';
               const dispStake = isAiHouse ? w.stake : fixedStake;
-              const winPreview = isAiHouse ? `+${Math.round(dispStake * netMultiplier * 10) / 10}` : '';
+              const boostFactor = (isAiHouse && w.oddsBoost) ? 1.25 : 1.0;
+              const winPreview = isAiHouse ? `+${Math.round(dispStake * netMultiplier * boostFactor * 10) / 10}` : '';
               const ts = w.placedAt || mkt.createdAt || '';
+              const tags = [];
+              if (w.freebet) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40" title="Freebet (bez ryzyka do 20 PC)">FB</span>');
+              if (w.oddsBoost) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Boost Kursu +25%">+25%</span>');
               return `
                 <span title="${ts ? 'Postawiono: ' + escapeHtml(ts) : ''}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200">
                   <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${mem.color}"></span>
                   <span>${escapeHtml(mem.name)}</span>
                   <span class="font-mono text-zinc-400">${dispStake}</span>
                   ${winPreview ? `<span class="font-mono text-emerald-400">(${winPreview})</span>` : ''}
+                  ${tags.join('')}
                 </span>
               `;
             }).join('')}
@@ -6117,9 +6313,29 @@ Zwróć WYŁĄCZNIE czysty JSON:
         `;
       }).join('');
 
+      const freebetCount = isAiHouse ? countUnusedAdventItems(selectedMemberId, 'FREEBET') : 0;
+      const boostCount = isAiHouse ? countUnusedAdventItems(selectedMemberId, 'ODDS_BOOST') : 0;
+      const itemsBarHtml = (isAiHouse && (freebetCount > 0 || boostCount > 0)) ? `
+        <div class="w-full flex flex-wrap items-center gap-2 pt-1.5 border-t border-zinc-800/70 text-[11px]">
+          <span class="text-zinc-400 font-semibold">Przedmioty z Kalendarza:</span>
+          ${freebetCount > 0 ? `
+            <label class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 font-semibold cursor-pointer">
+              <input type="checkbox" id="mktUseFreebet_${mkt.id}" class="rounded bg-zinc-950 border-zinc-700 text-sky-400 focus:ring-0" />
+              <span>Freebet do 20 PC (${freebetCount})</span>
+            </label>
+          ` : ''}
+          ${boostCount > 0 ? `
+            <label class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold cursor-pointer">
+              <input type="checkbox" id="mktUseBoost_${mkt.id}" class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
+              <span>Boost Kursu +25% (${boostCount})</span>
+            </label>
+          ` : ''}
+        </div>
+      ` : '';
+
       const controlsHtml = lockedNow ? '' : `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3 py-2 text-xs">
-          <select id="mktMember_${mkt.id}" onchange="setMarketDraftMember('${mkt.id}', this.value)" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1 text-zinc-100 font-semibold focus:outline-none">
+          <select id="mktMember_${mkt.id}" onchange="setMarketDraftMember('${mkt.id}', this.value); renderAll();" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1 text-zinc-100 font-semibold focus:outline-none">
             ${memberOptionsHtml}
           </select>
           ${isAiHouse ? `
@@ -6133,6 +6349,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
               </div>
             </div>
           ` : `<span class="text-xs font-mono text-zinc-400">Wejście: <strong class="text-zinc-200">${fixedStake} PC</strong></span>`}
+          ${itemsBarHtml}
         </div>
       `;
 
@@ -6270,12 +6487,12 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
     // ================= NAWIGACJA I KONFIGURACJA =================
     function switchTab(tabName) {
       if (tabName === 'members') tabName = 'config';
-      ['dashboard', 'bets', 'league2v2', 'wrapped', 'config'].forEach(t => {
+      ['dashboard', 'bets', 'league2v2', 'advent', 'wrapped', 'config'].forEach(t => {
         const tabEl = document.getElementById(`tab-${t}`);
         if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById(`tabBtn-${t}`);
         if (!btn) return;
-        if (t === 'league2v2' || t === 'bets') {
+        if (t === 'league2v2' || t === 'bets' || t === 'advent') {
           btn.className = t === tabName
             ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-zinc-100 text-zinc-950 flex items-center gap-1.5'
            : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5';
@@ -7079,7 +7296,8 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
       // V. RELACJE & DUETY (2)
       { id: 'b_soc_duo', cat: 'SOCIAL', icon: 'DU', name: 'Żelazne Duo', desc: 'Wspólne wygrane w jednej drużynie z tym samym partnerem', unit: 'W', tiers: [4, 10, 20] },
-      { id: 'b_soc_nemesis', cat: 'SOCIAL', icon: 'DU', name: 'Kat Nemezis', desc: 'Wygrane przeciwko temu samemu rywalowi po drugiej stronie', unit: 'W', tiers: [4, 10, 20] }
+      { id: 'b_soc_nemesis', cat: 'SOCIAL', icon: 'DU', name: 'Kat Nemezis', desc: 'Wygrane przeciwko temu samemu rywalowi po drugiej stronie', unit: 'W', tiers: [4, 10, 20] },
+      { id: 'b_advent_2026', cat: 'IRL', icon: '24', name: 'Kalendarz 2026', desc: 'Otwarte okienka w Kalendarzu Adwentowym 2026 (24 = Złota Obramówka)', unit: 'dni', tiers: [8, 16, 24] }
     ];
 
     function getActiveBadgesConfig() {
@@ -7241,7 +7459,8 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         b_2v2_champs: champsSet.size,
         b_2v2_transfer: row ? Math.max(0, Math.round(row.season2v2Net * 10) / 10): 0,
         b_soc_duo: bestDuoWins,
-        b_soc_nemesis: bestNemesisWins
+        b_soc_nemesis: bestNemesisWins,
+        b_advent_2026: Object.keys(appState.advent2026?.players?.[memberId]?.openedDays || {}).length
       };
 
       return getActiveBadgesConfig().map(cfg => {
@@ -7438,6 +7657,9 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       if (av) {
         av.style.background = member.color || '#6366f1';
         av.textContent = member.name.slice(0, 2).toUpperCase();
+        av.className = hasCompletedAdvent2026(member.id)
+          ? 'w-12 h-12 rounded-2xl flex items-center justify-center text-base font-extrabold text-white shadow-lg advent-gold-avatar'
+          : 'w-12 h-12 rounded-2xl flex items-center justify-center text-base font-extrabold text-white shadow-lg';
       }
       document.getElementById('profName').textContent = member.name;
       document.getElementById('profRankBadge').innerHTML = getRankTierBadge(row ? row.elo: 1000);
@@ -8433,12 +8655,14 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           wagers.forEach(w => {
             const s = Number(w.stake) || 20;
             if (w.optionId === winOpt.id) {
-              const netProfit = Math.round(s * netMultiplier * 10) / 10;
+              const boostFactor = w.oddsBoost ? 1.25 : 1.0;
+              const netProfit = Math.round(s * netMultiplier * boostFactor * 10) / 10;
               customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
               if (!winners.includes(w.memberId)) winners.push(w.memberId);
             } else {
-              customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - s;
-              if (!losers.includes(w.memberId)) losers.push(w.memberId);
+              const lossAmt = w.freebet ? Math.max(0, s - 20) : s;
+              customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - lossAmt;
+              if (lossAmt > 0 && !losers.includes(w.memberId)) losers.push(w.memberId);
             }
           });
         } else {
@@ -8488,6 +8712,605 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         sendDiscordWebhookNotification(`Auto-Rozliczenie (${settledCount} zakładów)`, settledTitles.join('\n'), 0x10b981);
       }
     }
+
+
+    // ================= KALENDARZ ADWENTOWY 2026 & EKWIPUNEK (ZASADA ZAUFANIA) =================
+    const ADVENT_REAL_REWARDS = [
+      {
+        id: 'freebet_20',
+        type: 'FREEBET',
+        tag: 'KUPON BEZ RYZYKA',
+        name: 'Freebet (20 PC)',
+        desc: 'Zakład bez ryzyka do 20 PC vs Krupier AI. W razie przegranej nie tracisz stawki (do 20 PC).',
+        consumableInBets: true
+      },
+      {
+        id: 'odds_boost_25',
+        type: 'ODDS_BOOST',
+        tag: 'DOPALACZ KURSU',
+        name: 'Boost Kursu (+25%)',
+        desc: 'Zwiększa zysk netto z wygranego zakładu vs Krupier AI o +25% (niweluje marżę kasyna).',
+        consumableInBets: true
+      },
+      {
+        id: 'leader_tax',
+        type: 'LEADER_TAX',
+        tag: 'AKCJA SPECJALNA',
+        name: 'Podatek od Lidera (5–10 PC)',
+        desc: 'Użyj z ekwipunku, aby zabrać 5–10 PC losowemu graczowi z TOP 3 rankingu i przelać je sobie!',
+        usableFromInventory: true
+      },
+      {
+        id: 'instant_pc_8',
+        type: 'INSTANT_PC',
+        value: 8,
+        tag: 'BONUS PC',
+        name: 'Zastrzyk Adwentowy (+8 PC)',
+        desc: 'Natychmiastowe +8 Punktów Chwały (PC) dopisane bezpośrednio do Twojego konta w rankingu.'
+      },
+      {
+        id: 'instant_pc_15',
+        type: 'INSTANT_PC',
+        value: 15,
+        tag: 'RZADKI DROP',
+        name: 'Złota Paka Mikołaja (+15 PC)',
+        desc: 'Natychmiastowe +15 Punktów Chwały (PC) dopisane bezpośrednio do Twojego konta w rankingu!'
+      }
+    ];
+
+    const ADVENT_TALON_KB = {
+      id: 'talon_kb',
+      type: 'TALON_KB',
+      tag: 'ZALEGŁY FANT (50/50)',
+      name: 'Talon na kurwę i balon',
+      desc: 'Legendarny talon z zaległego okienka. Odpal go z ekwipunku w dowolnym momencie — cała ekipa dostanie powiadomienie!',
+      usableFromInventory: true
+    };
+
+    function getAdventActiveMemberId() {
+      if (appConfig.myMemberId && (appState.members || []).some(m => m.id === appConfig.myMemberId)) {
+        return appConfig.myMemberId;
+      }
+      return appState.members?.[0]?.id || '';
+    }
+
+    function ensureAdventPlayerRecord(memberId) {
+      if (!appState.advent2026) appState.advent2026 = { year: 2026, players: {}, feed: [] };
+      if (!appState.advent2026.players) appState.advent2026.players = {};
+      if (!appState.advent2026.players[memberId]) {
+        appState.advent2026.players[memberId] = { openedDays: {}, inventory: [] };
+      }
+      const rec = appState.advent2026.players[memberId];
+      if (!rec.openedDays || typeof rec.openedDays !== 'object') rec.openedDays = {};
+      if (!Array.isArray(rec.inventory)) rec.inventory = [];
+      return rec;
+    }
+
+    function hasCompletedAdvent2026(memberId) {
+      const opened = appState.advent2026?.players?.[memberId]?.openedDays || {};
+      return Object.keys(opened).length >= 24;
+    }
+
+    function countUnusedAdventItems(memberId, itemType) {
+      const inv = appState.advent2026?.players?.[memberId]?.inventory || [];
+      return inv.filter(it => it && !it.used && it.type === itemType).length;
+    }
+
+    function consumeAdventItem(memberId, itemType, marketId, marketTitle = '') {
+      const rec = ensureAdventPlayerRecord(memberId);
+      const item = rec.inventory.find(it => it && !it.used && it.type === itemType);
+      if (!item) return false;
+      item.used = true;
+      item.usedAt = formatNowTimestamp();
+      item.usedOnMarketId = marketId;
+      item.usedNote = marketTitle ? `Użyto w zakładzie: ${marketTitle}` : 'Użyto w zakładzie';
+      return true;
+    }
+
+    function refundAdventItem(memberId, itemType, marketId) {
+      const rec = ensureAdventPlayerRecord(memberId);
+      const item = [...rec.inventory].reverse().find(it => it && it.used && it.type === itemType && it.usedOnMarketId === marketId);
+      if (item) {
+        item.used = false;
+        item.usedAt = null;
+        item.usedOnMarketId = null;
+        item.usedNote = '';
+      }
+    }
+
+    function getAdventDayState(memberId, dayNum) {
+      const rec = appState.advent2026?.players?.[memberId];
+      if (rec?.openedDays?.[String(dayNum)]) {
+        return { status: 'OPENED', openedInfo: rec.openedDays[String(dayNum)] };
+      }
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth(); // 11 = Grudzień
+      const d = now.getDate();
+
+      if (y < 2026 || (y === 2026 && m < 11)) {
+        return { status: 'LOCKED' };
+      }
+      if (y === 2026 && m === 11) {
+        if (dayNum > d) return { status: 'LOCKED' };
+        if (dayNum === d) return { status: 'TODAY' };
+        return { status: 'OVERDUE' };
+      }
+      // Po grudniu 2026 wszystkie nieotwarte dni traktujemy jako zaległe (50/50)
+      return { status: 'OVERDUE' };
+    }
+
+    let adventRevealTimer = null;
+
+    async function openAdventDay(dayNum) {
+      const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) {
+        showToast('Wybierz najpierw swoją postać w górnym pasku ("Ja:")!', 'warn');
+        return;
+      }
+
+      const dayState = getAdventDayState(memberId, dayNum);
+      if (dayState.status === 'LOCKED') {
+        showToast(`Okienko ${dayNum} grudnia jest jeszcze zamknięte!`, 'warn');
+        return;
+      }
+      if (dayState.status === 'OPENED') {
+        showToast(`Okienko ${dayNum} grudnia zostało już otwarte (${dayState.openedInfo.name}).`, 'info');
+        return;
+      }
+
+      await ensureFreshStateBeforeWrite();
+      const freshState = getAdventDayState(memberId, dayNum);
+      if (freshState.status !== 'TODAY' && freshState.status !== 'OVERDUE') {
+        renderAll();
+        return;
+      }
+
+      const isOverdue = freshState.status === 'OVERDUE';
+      let wonReward;
+      if (isOverdue && Math.random() < 0.5) {
+        wonReward = ADVENT_TALON_KB;
+      } else {
+        wonReward = ADVENT_REAL_REWARDS[Math.floor(Math.random() * ADVENT_REAL_REWARDS.length)];
+      }
+
+      const rec = ensureAdventPlayerRecord(memberId);
+      const nowStamp = formatNowTimestamp();
+
+      rec.openedDays[String(dayNum)] = {
+        rewardId: wonReward.id,
+        type: wonReward.type,
+        name: wonReward.name,
+        isOverdue,
+        openedAt: nowStamp
+      };
+
+      if (wonReward.type === 'INSTANT_PC') {
+        const pts = Number(wonReward.value) || 8;
+        appState.events.unshift({
+          id: 'ev_advent_' + Date.now() + '_' + dayNum,
+          title: `Kalendarz 2026 (${dayNum}.12): ${wonReward.name}`,
+          category: 'ADVENT_2026',
+          mode: 'ADVENT_TRANSFER',
+          date: new Date().toISOString().split('T')[0],
+          duration: 5,
+          aiBonus: 0,
+          winners: [memberId],
+          losers: [],
+          customDeltas: { [memberId]: pts },
+          comment: `${member.name} otworzył okienko #${dayNum}${isOverdue ? ' (zaległe)' : ''} i zgarnął +${pts} PC!`
+        });
+      } else {
+        rec.inventory.unshift({
+          id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: wonReward.type,
+          name: wonReward.name,
+          desc: wonReward.desc,
+          day: dayNum,
+          isOverdue,
+          obtainedAt: nowStamp,
+          used: false,
+          usedAt: null,
+          usedNote: ''
+        });
+      }
+
+      const totalOpenedNow = Object.keys(rec.openedDays).length;
+      if (totalOpenedNow === 24 && !member.pinnedBadges?.includes('b_advent_2026')) {
+        if (!Array.isArray(member.pinnedBadges)) member.pinnedBadges = [];
+        if (member.pinnedBadges.length < 3) {
+          member.pinnedBadges.push('b_advent_2026');
+        }
+      }
+
+      appState.advent2026.feed.unshift({
+        id: 'af_' + Date.now(),
+        memberId,
+        memberName: member.name,
+        day: dayNum,
+        isOverdue,
+        rewardName: wonReward.name,
+        action: 'OPENED',
+        timestamp: nowStamp
+      });
+      appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+
+      showAdventRevealAnimation(dayNum, wonReward, isOverdue, totalOpenedNow === 24);
+      await persistState();
+      renderAll();
+
+      if (totalOpenedNow === 24) {
+        sendDiscordWebhookNotification(
+          `24/24 Kalendarz Adwentowy 2026!`,
+          `**${member.name}** otworzył wszystkie 24 okienka i odblokował **Złotą Obramówkę** oraz **Złotą Odznakę Kalendarz 2026**!`,
+          0xfbbf24
+        );
+      }
+    }
+
+    function showAdventRevealAnimation(dayNum, wonReward, isOverdue, unlockedGoldFrame) {
+      const modal = document.getElementById('adventRevealModal');
+      const dayBadge = document.getElementById('adventModalDayBadge');
+      const headline = document.getElementById('adventModalHeadline');
+      const tagEl = document.getElementById('adventModalRewardTag');
+      const nameEl = document.getElementById('adventModalRewardName');
+      const descEl = document.getElementById('adventModalRewardDesc');
+      const closeBtn = document.getElementById('adventModalCloseBtn');
+
+      if (!modal) return;
+      if (adventRevealTimer) clearInterval(adventRevealTimer);
+
+      dayBadge.textContent = `${dayNum} GRUDNIA 2026 ${isOverdue ? '• ZALEGŁE (50/50)' : '• DZISIEJSZE (100%)'}`;
+      headline.textContent = 'Otwieranie skrzynki adwentowej...';
+      closeBtn.disabled = true;
+      closeBtn.classList.add('opacity-50');
+      modal.classList.remove('hidden');
+
+      const poolPreview = [...ADVENT_REAL_REWARDS, ...(isOverdue ? [ADVENT_TALON_KB] : [])];
+      let ticks = 0;
+      adventRevealTimer = setInterval(() => {
+        const sample = poolPreview[ticks % poolPreview.length];
+        tagEl.textContent = 'LOSOWANIE...';
+        nameEl.textContent = sample.name;
+        descEl.textContent = 'Trwa otwieranie skrzynki...';
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(adventRevealTimer);
+          adventRevealTimer = null;
+          headline.textContent = unlockedGoldFrame
+            ? 'GRATULACJE! 24/24 — Odblokowano Złotą Obramówkę!'
+            : 'Wylosowana nagroda ze skrzynki:';
+          tagEl.textContent = wonReward.tag;
+          nameEl.textContent = wonReward.name;
+          descEl.textContent = wonReward.desc + (unlockedGoldFrame ? ' Dodatkowo odblokowałeś Złotą Obramówkę w tabeli i Złotą Odznakę 2026!' : '');
+          closeBtn.disabled = false;
+          closeBtn.classList.remove('opacity-50');
+        }
+      }, 95);
+    }
+
+    function closeAdventRevealModal() {
+      if (adventRevealTimer) {
+        clearInterval(adventRevealTimer);
+        adventRevealTimer = null;
+      }
+      document.getElementById('adventRevealModal')?.classList.add('hidden');
+    }
+
+    function useAdventInventoryItem(itemId) {
+      const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
+      const rec = ensureAdventPlayerRecord(memberId);
+      const item = rec.inventory.find(it => it && it.id === itemId && !it.used);
+      if (!member || !item) return;
+
+      if (item.type === 'FREEBET' || item.type === 'ODDS_BOOST') {
+        switchTab('bets');
+        showToast(`Zaznacz pole "${item.name}" przy wybranym zakładzie vs Krupier AI!`, 'info');
+        return;
+      }
+
+      if (item.type === 'LEADER_TAX') {
+        const sim = runChronologicalSimulation();
+        const top3Others = sim.sortedLeaderboard.slice(0, 3).filter(r => r.member.id !== memberId);
+        if (top3Others.length === 0) {
+          showToast('Brak innych graczy w TOP 3 do opodatkowania!', 'warn');
+          return;
+        }
+        askConfirmation(
+          'Aktywacja: Podatek od Lidera',
+          `Czy na pewno chcesz użyć karty "Podatek od Lidera"? Wylosuje ona gracza z TOP 3 (${top3Others.map(r => r.member.name).join(', ')}) i zabierze mu od 5 do 10 PC na Twoje konto!`,
+          async () => {
+            await ensureFreshStateBeforeWrite();
+            const freshRec = ensureAdventPlayerRecord(memberId);
+            const freshItem = freshRec.inventory.find(it => it && it.id === itemId && !it.used);
+            if (!freshItem) return;
+
+            const freshSim = runChronologicalSimulation();
+            const candidates = freshSim.sortedLeaderboard.slice(0, 3).filter(r => r.member.id !== memberId);
+            if (candidates.length === 0) return;
+
+            const victim = candidates[Math.floor(Math.random() * candidates.length)].member;
+            const taxAmount = Math.floor(Math.random() * 6) + 5; // 5..10 PC
+            const nowStamp = formatNowTimestamp();
+
+            freshItem.used = true;
+            freshItem.usedAt = nowStamp;
+            freshItem.usedNote = `Opodatkowano: ${victim.name} (-${taxAmount} PC)`;
+
+            appState.events.unshift({
+              id: 'ev_tax_' + Date.now(),
+              title: `Podatek od Lidera: ${member.name} → ${victim.name}`,
+              category: 'ADVENT_2026',
+              mode: 'ADVENT_TRANSFER',
+              date: new Date().toISOString().split('T')[0],
+              duration: 5,
+              aiBonus: 0,
+              winners: [memberId],
+              losers: [victim.id],
+              customDeltas: {
+                [victim.id]: -taxAmount,
+                [memberId]: taxAmount
+              },
+              comment: `${member.name} użył karty Podatek od Lidera (Kalendarz 2026) na ${victim.name}: -${taxAmount} PC dla lidera, +${taxAmount} PC dla ${member.name}!`
+            });
+
+            appState.advent2026.feed.unshift({
+              id: 'af_' + Date.now(),
+              memberId,
+              memberName: member.name,
+              day: freshItem.day,
+              rewardName: `Podatek od Lidera (-${taxAmount} PC od ${victim.name})`,
+              action: 'USED',
+              timestamp: nowStamp
+            });
+            appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+
+            await persistState();
+            renderAll();
+            showToast(`Podatek od Lidera zadziałał! Zabrano ${taxAmount} PC graczowi ${victim.name}!`, 'success');
+            sendDiscordWebhookNotification(
+              `Podatek od Lidera!`,
+              `**${member.name}** użył karty z Kalendarza 2026 i pobrał **${taxAmount} PC** od **${victim.name}** (TOP 3)!`,
+              0xf59e0b
+            );
+          }
+        );
+        return;
+      }
+
+      if (item.type === 'TALON_KB') {
+        askConfirmation(
+          'Realizacja: Talon na kurwę i balon',
+          `Czy na pewno chcesz zrealizować swój "Talon na kurwę i balon"? Zostanie to zapisane w historii wydarzeń i wysłane na Discorda!`,
+          async () => {
+            await ensureFreshStateBeforeWrite();
+            const freshRec = ensureAdventPlayerRecord(memberId);
+            const freshItem = freshRec.inventory.find(it => it && it.id === itemId && !it.used);
+            if (!freshItem) return;
+
+            const nowStamp = formatNowTimestamp();
+            freshItem.used = true;
+            freshItem.usedAt = nowStamp;
+            freshItem.usedNote = 'Zrealizowano Talon na kurwę i balon!';
+
+            appState.events.unshift({
+              id: 'ev_talon_' + Date.now(),
+              title: `Realizacja talonu: Talon na kurwę i balon (${member.name})`,
+              category: 'ADVENT_2026',
+              mode: 'ADVENT_TRANSFER',
+              date: new Date().toISOString().split('T')[0],
+              duration: 5,
+              aiBonus: 0,
+              winners: [memberId],
+              losers: [],
+              customDeltas: { [memberId]: 0 },
+              comment: `${member.name} oficjalnie odpalił swój Talon na kurwę i balon z Kalendarza Adwentowego 2026!`
+            });
+
+            appState.advent2026.feed.unshift({
+              id: 'af_' + Date.now(),
+              memberId,
+              memberName: member.name,
+              day: freshItem.day,
+              rewardName: 'Talon na kurwę i balon',
+              action: 'USED',
+              timestamp: nowStamp
+            });
+            appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+
+            await persistState();
+            renderAll();
+            showToast(`Odpalono Talon na kurwę i balon! Powiadomienie poleciało do ekipy!`, 'success');
+            sendDiscordWebhookNotification(
+              `Talon na kurwę i balon w grze!`,
+              `**${member.name}** właśnie zrealizował swój **Talon na kurwę i balon** z Kalendarza Adwentowego 2026!`,
+              0xec4899
+            );
+          }
+        );
+      }
+    }
+
+    function renderAdventCalendarTab() {
+      const memberId = getAdventActiveMemberId();
+      const playerSel = document.getElementById('adventPlayerSelect');
+      if (playerSel) {
+        playerSel.innerHTML = (appState.members || []).map(m =>
+          `<option value="${m.id}" ${m.id === memberId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+        ).join('');
+      }
+
+      const rec = appState.advent2026?.players?.[memberId] || { openedDays: {}, inventory: [] };
+      const openedCount = Object.keys(rec.openedDays || {}).length;
+      const pct = Math.min(100, Math.round((openedCount / 24) * 100));
+
+      const pill = document.getElementById('adventProgressPill');
+      if (pill) pill.textContent = `${openedCount} / 24 dni`;
+      const pctEl = document.getElementById('adventProgressPctText');
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      const barFill = document.getElementById('adventProgressBarFill');
+      if (barFill) barFill.style.width = `${pct}%`;
+      const statusTxt = document.getElementById('adventProgressStatusText');
+      if (statusTxt) {
+        statusTxt.innerHTML = openedCount >= 24
+          ? `<strong class="text-amber-300">Złota Obramówka i Złota Odznaka Kalendarz 2026 są AKTYWNE!</strong>`
+          : `Otwórz wszystkie 24 dni, aby odblokować <strong>Złotą Obramówkę</strong> w tabeli i <strong>Złotą Odznakę 2026</strong>:`;
+      }
+
+      // Render 24 days grid
+      const grid = document.getElementById('adventCalendarGrid');
+      if (grid) {
+        const cards = [];
+        for (let day = 1; day <= 24; day++) {
+          const st = getAdventDayState(memberId, day);
+          if (st.status === 'OPENED') {
+            const info = st.openedInfo || {};
+            const isTalon = info.type === 'TALON_KB';
+            cards.push(`
+              <div class="rounded-xl p-3 border ${isTalon ? 'bg-pink-950/25 border-pink-500/40' : 'bg-zinc-900/90 border-amber-500/40'} flex flex-col justify-between gap-2 min-h-[108px]">
+                <div class="flex items-center justify-between text-[11px] font-mono">
+                  <span class="font-extrabold text-amber-300">${day}.12</span>
+                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">Otwarte</span>
+                </div>
+                <div class="text-xs font-bold text-white leading-snug">${escapeHtml(info.name || 'Odebrano')}</div>
+                <div class="text-[10px] font-mono text-zinc-400 truncate">${escapeHtml((info.openedAt || '').slice(0, 16))}</div>
+              </div>
+            `);
+          } else if (st.status === 'TODAY') {
+            cards.push(`
+              <button type="button" onclick="openAdventDay(${day})" class="text-left rounded-xl p-3 border-2 border-emerald-400 bg-emerald-950/30 hover:bg-emerald-900/40 transition flex flex-col justify-between gap-2 min-h-[108px] shadow-lg cursor-pointer group">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-base font-extrabold text-white">${day}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500 text-zinc-950 font-extrabold">DZIŚ</span>
+                </div>
+                <div class="text-xs font-extrabold text-emerald-300 group-hover:underline">Otwórz skrzynkę!</div>
+                <div class="text-[10px] font-mono text-emerald-200/80">100% nagrody</div>
+              </button>
+            `);
+          } else if (st.status === 'OVERDUE') {
+            cards.push(`
+              <button type="button" onclick="openAdventDay(${day})" class="text-left rounded-xl p-3 border border-dashed border-amber-400/70 bg-amber-950/20 hover:bg-amber-900/30 transition flex flex-col justify-between gap-2 min-h-[108px] cursor-pointer group">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-base font-extrabold text-amber-300">${day}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">50/50</span>
+                </div>
+                <div class="text-xs font-bold text-amber-200 group-hover:underline">Zaległe okienko</div>
+                <div class="text-[10px] font-mono text-zinc-400">50% nagroda / 50% talon</div>
+              </button>
+            `);
+          } else {
+            cards.push(`
+              <div class="rounded-xl p-3 border border-zinc-800/80 bg-zinc-950/60 opacity-60 flex flex-col justify-between gap-2 min-h-[108px]">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-base font-bold text-zinc-500">${day}</span>
+                  <span class="text-[10px] text-zinc-500">Grudzień</span>
+                </div>
+                <div class="text-xs font-semibold text-zinc-500">Zamknięte</div>
+                <div class="text-[10px] font-mono text-zinc-600">Od ${day}.12.2026</div>
+              </div>
+            `);
+          }
+        }
+        grid.innerHTML = cards.join('');
+      }
+
+      // Render Inventory
+      const invContainer = document.getElementById('adventInventoryContainer');
+      const invBadge = document.getElementById('adventInventoryCountBadge');
+      const allInv = rec.inventory || [];
+      const unusedInv = allInv.filter(it => it && !it.used);
+      const usedInv = allInv.filter(it => it && it.used);
+
+      if (invBadge) invBadge.textContent = `${unusedInv.length} aktywnych`;
+      if (invContainer) {
+        if (unusedInv.length === 0 && usedInv.length === 0) {
+          invContainer.innerHTML = `<div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-4 text-center text-xs text-zinc-400">Twój ekwipunek jest pusty. Otwórz dzisiejsze okienko w Kalendarzu Adwentowym powyżej!</div>`;
+        } else {
+          const unusedHtml = unusedInv.map(it => {
+            const isBetItem = it.type === 'FREEBET' || it.type === 'ODDS_BOOST';
+            const btnLabel = isBetItem ? 'Użyj w zakładach →' : 'Użyj teraz';
+            const btnCls = it.type === 'TALON_KB'
+              ? 'bg-pink-600 hover:bg-pink-500 text-white'
+              : (it.type === 'LEADER_TAX' ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950' : 'bg-zinc-100 hover:bg-white text-zinc-950');
+
+            return `
+              <div class="bg-zinc-950/85 border border-zinc-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1 flex-1 min-w-[200px]">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">${it.day}.12</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(it.name)}</span>
+                  </div>
+                  <p class="text-[11px] text-zinc-400">${escapeHtml(it.desc || '')}</p>
+                </div>
+                <button type="button" onclick="useAdventInventoryItem('${it.id}')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition shrink-0 ${btnCls}">
+                  ${btnLabel}
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          const usedHtml = usedInv.length > 0 ? `
+            <div class="pt-3 border-t border-zinc-800/80 space-y-1.5">
+              <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Wykorzystane przedmioty (${usedInv.length}):</div>
+              ${usedInv.slice(0, 8).map(it => `
+                <div class="bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] text-zinc-500">
+                  <span class="line-through">${escapeHtml(it.name)} (${it.day}.12)</span>
+                  <span class="font-mono text-[10px]">${escapeHtml(it.usedNote || it.usedAt || '')}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : '';
+
+          invContainer.innerHTML = (unusedHtml || `<div class="text-xs text-zinc-400 py-2">Brak niewykorzystanych przedmiotów w plecaku.</div>`) + usedHtml;
+        }
+      }
+
+      // Render Crew Progress
+      const crewEl = document.getElementById('adventCrewProgressList');
+      if (crewEl) {
+        const sortedCrew = [...(appState.members || [])].map(m => {
+          const cnt = Object.keys(appState.advent2026?.players?.[m.id]?.openedDays || {}).length;
+          return { m, cnt };
+        }).sort((a, b) => b.cnt - a.cnt);
+
+        crewEl.innerHTML = sortedCrew.map(({ m, cnt }) => {
+          const p = Math.min(100, Math.round((cnt / 24) * 100));
+          const is24 = cnt >= 24;
+          return `
+            <div class="flex items-center gap-2.5 text-xs">
+              <span class="w-24 truncate font-bold ${is24 ? 'text-amber-300' : 'text-zinc-200'}">${escapeHtml(m.name)}</span>
+              <div class="flex-1 h-2 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                <div class="${is24 ? 'bg-amber-400' : 'bg-emerald-500'} h-full rounded-full" style="width:${p}%"></div>
+              </div>
+              <span class="w-12 text-right font-mono font-bold ${is24 ? 'text-amber-300' : 'text-zinc-400'}">${cnt}/24</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Live Feed
+      const feedEl = document.getElementById('adventFeedList');
+      if (feedEl) {
+        const feed = appState.advent2026?.feed || [];
+        if (feed.length === 0) {
+          feedEl.innerHTML = `<div class="text-zinc-500 text-center py-4">Nikt jeszcze nie otworzył skrzynki adwentowej.</div>`;
+        } else {
+          feedEl.innerHTML = feed.slice(0, 20).map(item => `
+            <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <strong class="text-white">${escapeHtml(item.memberName)}</strong>
+                <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : `otworzył ${item.day}.12:`}</span>
+                <span class="font-semibold ${item.action === 'USED' ? 'text-amber-300' : 'text-emerald-300'}">${escapeHtml(item.rewardName)}</span>
+              </div>
+              <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((item.timestamp || '').slice(0, 16))}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
 
     function escapeHtml(str) {
       return String(str || '')
