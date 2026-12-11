@@ -10153,7 +10153,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         matchNames: ['przybity'],
         artistHints: ['Miły ATZ', 'Kosma Król', 'Misza', 'Skrillex', 'Fred again..', 'Jamie T', 'Sammy Virji', 'Chase & Status'],
         songs: [
-          { title: 'DOZOBA', artist: 'Miły ATZ, Kosma Król, Misza', searchQuery: 'DOZOBA Miły ATZ' },
+          { title: 'DOZOBA', artist: 'Miły ATZ, Kosma Król, Misza', itunesId: '1817145782', searchQuery: 'DOZOBA Miły ATZ Kosma Król Misza' },
           { title: 'voltage (see you again)', artist: 'Skrillex, Varg2™, Eurohead, LOAM, swedm®', searchQuery: 'voltage see you again Skrillex' },
           { title: 'Lights Burn Dimmer', artist: 'Fred again.., Jamie T', searchQuery: 'Lights Burn Dimmer Fred again' },
           { title: 'Cops & Robbers', artist: 'Sammy Virji', searchQuery: 'Cops & Robbers Sammy Virji' },
@@ -10337,10 +10337,44 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
     const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
 
+    function extractAppleMusicTrackId(rawStr) {
+      const s = String(rawStr || '').trim();
+      if (!s) return '';
+      if (/^\d{6,14}$/.test(s)) return s;
+      const m = s.match(/music\.apple\.com\/.*?(?:\/song\/[^/]+\/|\/album\/[^/]+\/\d+\?i=|\bi=)(\d{6,14})/i);
+      return m ? m[1] : '';
+    }
+
+    async function lookupItunesTrackById(trackId) {
+      const cleanId = extractAppleMusicTrackId(trackId);
+      if (!cleanId) return null;
+      for (const country of ['PL', 'US']) {
+        try {
+          const res = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(cleanId)}&country=${country}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const hit = (data?.results || []).find(item => item && item.previewUrl);
+          if (hit) {
+            return {
+              previewUrl: hit.previewUrl,
+              artworkUrl: hit.artworkUrl100 || hit.artworkUrl60 || ''
+            };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
     async function fetchBestAudioPreviewForSong(song, artistHints = []) {
       const targetTitle = String(song.title || '').trim();
       const exactArtist = String(song.artist || '').trim();
       if (!targetTitle) return null;
+
+      const directId = extractAppleMusicTrackId(song.itunesId || song.previewUrl);
+      if (directId) {
+        const directHit = await lookupItunesTrackById(directId);
+        if (directHit && directHit.previewUrl) return directHit;
+      }
 
       const primaryArtist = exactArtist.split(',')[0].trim();
       const searchTerms = [
@@ -10423,7 +10457,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
         for (let r = 1; r <= 5; r++) {
           const s = sub.songs['s' + r];
-          if (s && s.title && (forceRequeryAll || !s.previewUrl)) {
+          if (s && s.title && (forceRequeryAll || !s.previewUrl || /music\.apple\.com/i.test(s.previewUrl))) {
             tasks.push({ pid, slotKey: 's' + r, song: s, hints });
           }
         }
@@ -10546,6 +10580,26 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     async function ensurePreseededSpotifyWrapped2026(forceOverwrite = false) {
       const sp = ensureSpotifyWrappedState();
       const canAutoUpgradeToV41 = !sp.seededV41 && sp.phase !== 'FINISHED' && !sp.rewardsDistributed;
+
+      // Aktualizacja samego linku audio dla DOZOBA (Apple Music ID 1817145782) bez resetowania punktów quizu
+      let patchedDozoba = false;
+      Object.values(sp.submissions || {}).forEach(sub => {
+        if (!sub || !sub.songs) return;
+        for (let r = 1; r <= 5; r++) {
+          const s = sub.songs['s' + r];
+          if (s && normalizeMatchStr(s.title) === 'dozoba' && s.itunesId !== '1817145782') {
+            s.itunesId = '1817145782';
+            s.artist = 'Miły ATZ, Kosma Król, Misza';
+            s.previewUrl = '';
+            s.artworkUrl = '';
+            patchedDozoba = true;
+          }
+        }
+      });
+      if (patchedDozoba) {
+        await persistState();
+        hydrateSpotifyAudioPreviews(false, false);
+      }
 
       if (!forceOverwrite && !canAutoUpgradeToV41 && (sp.seededV41 || sp.phase === 'FINISHED' || Object.keys(sp.submissions || {}).length > 0)) {
         const migrated = migrateLegacySpotifyQuizAnswers(sp);
@@ -11727,10 +11781,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
         if (!grouped[mid]) grouped[mid] = {};
         if (title) {
           const prevSong = sp.submissions?.[mid]?.songs?.['s' + slot] || {};
+          const extractedAppleId = extractAppleMusicTrackId(previewUrl);
           grouped[mid]['s' + slot] = {
             title,
             artist: artist || 'Wykonawca',
-            previewUrl,
+            ...(extractedAppleId ? { itunesId: extractedAppleId, previewUrl: '' } : { previewUrl }),
             artworkUrl: prevSong.artworkUrl || ''
           };
         }
