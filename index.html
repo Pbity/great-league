@@ -10151,62 +10151,68 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     const PRESEEDED_SPOTIFY_WRAPPED_2026 = [
       {
         matchNames: ['przybity'],
+        artistHints: ['Miły ATZ', 'Kosma Król', 'Misza', 'Skrillex', 'Fred again..', 'Jamie T', 'Sammy Virji', 'Chase & Status'],
         songs: [
-          { title: 'DOZOBA', artist: 'Miły ATZ, Kosma Król, Misza', searchQuery: 'DOZOBA Miły ATZ Kosma Król' },
-          { title: 'voltage (see you again)', artist: 'Skrillex, Varg2™, Eurohead, LOAM, swedm®', searchQuery: 'voltage see you again Skrillex' },
-          { title: 'Lights Burn Dimmer', artist: 'Fred again.., Jamie T', searchQuery: 'Lights Burn Dimmer Fred again Jamie T' },
-          { title: 'Cops & Robbers', artist: 'Sammy Virji', searchQuery: 'Cops & Robbers Sammy Virji' },
-          { title: 'Say The Word', artist: 'Chase & Status', searchQuery: 'Say The Word Chase & Status' }
+          { title: 'DOZOBA', exactArtist: 'Miły ATZ, Kosma Król, Misza', searchQuery: 'DOZOBA Miły ATZ' },
+          { title: 'voltage (see you again)', exactArtist: 'Skrillex, Varg2™, Eurohead, LOAM, swedm®', searchQuery: 'voltage see you again Skrillex' },
+          { title: 'Lights Burn Dimmer', exactArtist: 'Fred again.., Jamie T', searchQuery: 'Lights Burn Dimmer Fred again' },
+          { title: 'Cops & Robbers', exactArtist: 'Sammy Virji', searchQuery: 'Cops & Robbers Sammy Virji' },
+          { title: 'Say The Word', exactArtist: 'Chase & Status', searchQuery: 'Say The Word Chase & Status' }
         ]
       },
       {
         matchNames: ['firstu'],
+        artistHints: ['Gibbs', 'Jonatan', '4Money', 'Opał', 'Białas'],
         songs: [
-          { title: 'Nad nami', artist: 'Gibbs', searchQuery: 'Nad nami Gibbs' },
-          { title: 'Strach', artist: 'Gibbs, Opał', searchQuery: 'Strach Gibbs Opał' },
-          { title: 'Ty masz', artist: 'Gibbs, Jonatan', searchQuery: 'Ty masz Gibbs Jonatan' },
-          { title: 'Ostatni dzień lata', artist: 'Gibbs, Białas', searchQuery: 'Ostatni dzień lata Gibbs' },
-          { title: 'Pył gwiazd', artist: 'Gibbs', searchQuery: 'Pył gwiazd Gibbs' }
+          { title: 'Nad nami', exactArtist: '', searchQuery: 'Nad nami Gibbs 4Money' },
+          { title: 'Strach', exactArtist: '', searchQuery: 'Strach Opał Gibbs' },
+          { title: 'Ty masz', exactArtist: '', searchQuery: 'Ty masz Jonatan Gibbs 4Money' },
+          { title: 'Ostatni dzień lata', exactArtist: '', searchQuery: 'Ostatni dzień lata Białas' },
+          { title: 'Pył gwiazd', exactArtist: '', searchQuery: 'Pył gwiazd Opał Gibbs' }
         ]
       },
       {
         matchNames: ['jargolek'],
+        artistHints: ['White 2115', 'Opał', 'Billie Eilish', 'Mata', 'Żabson', 'Quebonafide', 't.A.T.u.', 'Tove Lo'],
         songs: [
-          { title: 'All The Things She Said', artist: 't.A.T.u.', searchQuery: 'All The Things She Said t.A.T.u.' },
-          { title: 'Rap I Chipsy', artist: 'White 2115, Żabson', searchQuery: 'Rap I Chipsy White 2115' },
-          { title: 'KONTRABANDA', artist: 'Opał, White 2115', searchQuery: 'KONTRABANDA Opał' },
-          { title: 'Habits (Stay High)', artist: 'Tove Lo', searchQuery: 'Habits Stay High Tove Lo' },
-          { title: 'Plan B', artist: 'Mata, Quebonafide', searchQuery: 'Plan B Mata' }
+          { title: 'All The Things She Said', exactArtist: 't.A.T.u.', searchQuery: 'All The Things She Said t.A.T.u.' },
+          { title: 'Rap I Chipsy', exactArtist: '', searchQuery: 'Rap I Chipsy White 2115 Żabson Mata' },
+          { title: 'KONTRABANDA', exactArtist: '', searchQuery: 'KONTRABANDA Opał White 2115' },
+          { title: 'Habits (Stay High)', exactArtist: 'Tove Lo', searchQuery: 'Habits Stay High Tove Lo' },
+          { title: 'Plan B', exactArtist: '', searchQuery: 'Plan B Quebonafide Mata' }
         ]
       },
       {
         matchNames: ['cancer', 'canc3r07'],
+        artistHints: ['NF', 'Eminem', 'Taco Hemingway', 'sanah', 'Jan-Rapowanie', 'P!nk', 'Opał'],
         songs: [
-          { title: 'HOPE', artist: 'NF', searchQuery: 'HOPE NF' },
-          { title: 'Superman', artist: 'Eminem', searchQuery: 'Superman Eminem' },
-          { title: 'RUNNING', artist: 'NF', searchQuery: 'RUNNING NF' },
-          { title: 'Just Give Me a Reason', artist: 'P!nk, Nate Ruess', searchQuery: 'Just Give Me a Reason Pink Nate Ruess' },
-          { title: 'Imago', artist: 'Taco Hemingway', searchQuery: 'Imago Taco Hemingway' }
+          { title: 'HOPE', exactArtist: 'NF', searchQuery: 'HOPE NF' },
+          { title: 'Superman', exactArtist: 'Eminem', searchQuery: 'Superman Eminem' },
+          { title: 'RUNNING', exactArtist: 'NF', searchQuery: 'RUNNING NF' },
+          { title: 'Just Give Me a Reason', exactArtist: 'P!nk', searchQuery: 'Just Give Me a Reason Pink' },
+          { title: 'Imago', exactArtist: '', searchQuery: 'Imago Opał Taco Hemingway' }
         ]
       },
       {
         matchNames: ['leryen', 'leryn'],
+        artistHints: ['Gibbs', 'Toby Fox', 'Jonatan', 'League of Legends', 'John Michael Howell', 'Warriyo', '4Money'],
         songs: [
-          { title: 'Nad nami', artist: 'Gibbs', searchQuery: 'Nad nami Gibbs' },
-          { title: 'Undertale', artist: 'Toby Fox', searchQuery: 'Undertale Toby Fox' },
-          { title: 'Missing Piece', artist: 'John Michael Howell', searchQuery: 'Missing Piece John Michael Howell' },
-          { title: 'Mortals Funk Remix', artist: 'Warriyo', searchQuery: 'Mortals Funk Remix Warriyo' },
-          { title: 'FIRESTARTER', artist: 'League of Legends', searchQuery: 'FIRESTARTER League of Legends' }
+          { title: 'Nad nami', exactArtist: '', searchQuery: 'Nad nami Gibbs 4Money' },
+          { title: 'Undertale', exactArtist: 'Toby Fox', searchQuery: 'Undertale Toby Fox' },
+          { title: 'Missing Piece', exactArtist: 'John Michael Howell', searchQuery: 'Missing Piece John Michael Howell' },
+          { title: 'Mortals Funk Remix', exactArtist: 'Warriyo', searchQuery: 'Mortals Funk Remix Warriyo' },
+          { title: 'FIRESTARTER', exactArtist: '', searchQuery: 'FIRESTARTER League of Legends' }
         ]
       },
       {
         matchNames: ['basa', 'zymonb2003'],
+        artistHints: ['Francuz Mordo', 'Kronkel Dom', 'Mata', 'Skolim', 'Khaid', 'Kaz Bałagane', 'Aleshen', 'Vegedream'],
         songs: [
-          { title: 'LAMINE YAMAL', artist: 'Francuz Mordo, Kronkel Dom', searchQuery: 'LAMINE YAMAL Francuz Mordo Kronkel Dom' },
-          { title: 'CHAMPIONS LEAGUE', artist: 'Kronkel Dom', searchQuery: 'CHAMPIONS LEAGUE Kronkel Dom' },
-          { title: 'KAMIKAZE', artist: 'Mata, Skolim, Khaid', searchQuery: 'KAMIKAZE Mata Skolim Khaid' },
-          { title: 'Ja się nie chwalę', artist: 'Kaz Bałagane, Aleshen', searchQuery: 'Ja się nie chwalę Kaz Bałagane Aleshen' },
-          { title: 'Ramenez la coupe à la maison', artist: 'Vegedream', searchQuery: 'Ramenez la coupe a la maison Vegedream' }
+          { title: 'LAMINE YAMAL', exactArtist: 'Francuz Mordo, Kronkel Dom', searchQuery: 'LAMINE YAMAL Francuz Mordo' },
+          { title: 'CHAMPIONS LEAGUE', exactArtist: 'Kronkel Dom', searchQuery: 'CHAMPIONS LEAGUE Kronkel Dom' },
+          { title: 'KAMIKAZE', exactArtist: 'Mata, Skolim, Khaid', searchQuery: 'KAMIKAZE Mata Skolim' },
+          { title: 'Ja się nie chwalę', exactArtist: 'Kaz Bałagane, Aleshen', searchQuery: 'Ja się nie chwalę Kaz Bałagane' },
+          { title: 'Ramenez la coupe à la maison', exactArtist: 'Vegedream', searchQuery: 'Ramenez la coupe a la maison Vegedream' }
         ]
       }
     ];
@@ -10220,25 +10226,150 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }) || null;
     }
 
+    function normalizeMatchStr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\(feat\.?[^)]*\)|\[feat\.?[^\]]*\]|\(with [^)]*\)/gi, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function scoreItunesCandidate(item, targetTitle, exactArtist = '', artistHints = []) {
+      if (!item || !item.previewUrl) return -999;
+      const candTitle = normalizeMatchStr(item.trackName);
+      const wantTitle = normalizeMatchStr(targetTitle);
+      if (!candTitle || !wantTitle) return -999;
+
+      let score = 0;
+      if (candTitle === wantTitle) {
+        score += 110;
+      } else if (candTitle.startsWith(wantTitle + ' ') || candTitle.endsWith(' ' + wantTitle) || candTitle.includes(wantTitle)) {
+        score += 65;
+      } else {
+        const wantWords = wantTitle.split(' ').filter(w => w.length >= 2);
+        const candWords = new Set(candTitle.split(' '));
+        if (wantWords.length > 0) {
+          const matchedWords = wantWords.filter(w => candWords.has(w)).length;
+          const ratio = matchedWords / wantWords.length;
+          if (ratio < 0.6) return -100;
+          score += Math.round(ratio * 50);
+        } else {
+          return -100;
+        }
+      }
+
+      const candArtist = normalizeMatchStr(item.artistName);
+      const cleanExact = normalizeMatchStr(exactArtist);
+      if (cleanExact) {
+        const exactParts = cleanExact.split(' ').filter(w => w.length >= 2);
+        if (candArtist.includes(cleanExact) || cleanExact.includes(candArtist)) {
+          score += 95;
+        } else if (exactParts.some(p => candArtist.includes(p))) {
+          score += 65;
+        } else {
+          score -= 25;
+        }
+      }
+
+      if (Array.isArray(artistHints) && artistHints.length > 0) {
+        const hintMatch = artistHints.some(h => {
+          const nh = normalizeMatchStr(h);
+          return nh.length >= 2 && (candArtist.includes(nh) || nh.includes(candArtist));
+        });
+        if (hintMatch) score += 80;
+      }
+
+      // Kara za karaoke / covery / wersje instrumentalne, jeśli oryginał ich nie ma
+      const junkWords = ['karaoke', 'tribute', 'ringtone', 'lullaby', 'music box', '8 bit', '8bit', 'piano version', 'instrumental', 'slowed', 'sped up', 'nightcore', 'cover'];
+      junkWords.forEach(jw => {
+        if (candTitle.includes(jw) && !wantTitle.includes(jw)) score -= 85;
+        if (candArtist.includes(jw) && !cleanExact.includes(jw)) score -= 85;
+      });
+
+      return score;
+    }
+
+    async function fetchBestItunesTrack(song, artistHints = []) {
+      const targetTitle = String(song.title || '').trim();
+      const exactArtist = String(song.exactArtist || song.artist || '').trim();
+      if (!targetTitle) return null;
+
+      const queries = [];
+      if (exactArtist) {
+        queries.push({ term: `${targetTitle} ${exactArtist}`, country: 'PL', limit: 8 });
+      }
+      if (Array.isArray(artistHints)) {
+        artistHints.slice(0, 3).forEach(h => {
+          if (h) queries.push({ term: `${targetTitle} ${h}`, country: 'PL', limit: 5 });
+        });
+      }
+      queries.push({ term: targetTitle, country: 'PL', limit: 15 });
+      queries.push({ term: exactArtist ? `${targetTitle} ${exactArtist}` : targetTitle, country: 'US', limit: 10 });
+
+      const seenIds = new Set();
+      const allCandidates = [];
+
+      for (const q of queries) {
+        try {
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q.term)}&country=${q.country}&media=music&entity=song&limit=${q.limit}`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          (data?.results || []).forEach(item => {
+            if (item && item.previewUrl && !seenIds.has(item.trackId)) {
+              seenIds.add(item.trackId);
+              allCandidates.push(item);
+            }
+          });
+          // Jeśli mamy już bardzo mocne trafienie (>= 150 pkt), nie musimy robić kolejnych zapytań
+          const topNow = allCandidates.reduce((best, it) => Math.max(best, scoreItunesCandidate(it, targetTitle, exactArtist, artistHints)), -999);
+          if (topNow >= 150) break;
+        } catch (e) {}
+      }
+
+      let bestItem = null;
+      let bestScore = 60; // Minimalny próg zgodności, aby nie przypisać losowego utworu
+      allCandidates.forEach(item => {
+        const sc = scoreItunesCandidate(item, targetTitle, exactArtist, artistHints);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestItem = item;
+        }
+      });
+
+      return bestItem;
+    }
+
     let isHydratingSpotifyAudio = false;
 
-    async function hydrateSpotifyAudioPreviews(showStatusToast = false) {
+    async function hydrateSpotifyAudioPreviews(showStatusToast = false, forceRequeryAll = false) {
       if (isHydratingSpotifyAudio) return;
       const sp = ensureSpotifyWrappedState();
       const tasks = [];
 
       Object.entries(sp.submissions || {}).forEach(([pid, sub]) => {
         if (!sub || !sub.songs) return;
+        const mem = (appState.members || []).find(m => m.id === pid);
+        const seedPreset = mem ? PRESEEDED_SPOTIFY_WRAPPED_2026.find(p => {
+          const n = String(mem.name || '').trim().toLowerCase();
+          const a = String(mem.alias2v2 || '').trim().toLowerCase();
+          return p.matchNames.includes(n) || (a && p.matchNames.includes(a));
+        }) : null;
+        const hints = seedPreset?.artistHints || [];
+
         for (let r = 1; r <= 5; r++) {
           const s = sub.songs['s' + r];
-          if (s && s.title && !s.previewUrl && !s._audioChecked) {
-            tasks.push({ pid, slotKey: 's' + r, song: s });
+          if (s && s.title && (forceRequeryAll || (!s.previewUrl && !s._audioChecked))) {
+            tasks.push({ pid, slotKey: 's' + r, song: s, hints });
           }
         }
       });
 
       if (tasks.length === 0) {
-        if (showStatusToast) showToast('Wszystkie utwory mają już przypisane podglądy audio 30s.', 'info');
+        if (showStatusToast) showToast('Wszystkie utwory mają już dopasowane podglądy audio 30s.', 'info');
         return;
       }
 
@@ -10248,38 +10379,27 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       try {
         for (const t of tasks) {
           t.song._audioChecked = true;
-          const queries = [
-            t.song.searchQuery,
-            `${t.song.title} ${t.song.artist}`,
-            t.song.title
-          ].filter(Boolean);
-
-          for (const q of queries) {
-            try {
-              const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=3`);
-              if (!res.ok) continue;
-              const data = await res.json();
-              const hit = (data?.results || []).find(item => item && item.previewUrl);
-              if (hit) {
-                t.song.previewUrl = hit.previewUrl;
-                if (!t.song.artworkUrl) {
-                  t.song.artworkUrl = hit.artworkUrl100 || hit.artworkUrl60 || '';
-                }
-                updatedCount++;
-                break;
-              }
-            } catch (e) {}
+          const hit = await fetchBestItunesTrack(t.song, t.hints);
+          if (hit && hit.previewUrl) {
+            t.song.previewUrl = hit.previewUrl;
+            t.song.artworkUrl = hit.artworkUrl100 || hit.artworkUrl60 || t.song.artworkUrl || '';
+            if (!t.song.exactArtist && hit.artistName) {
+              t.song.artist = hit.artistName;
+            }
+            updatedCount++;
+          } else if (forceRequeryAll) {
+            t.song.previewUrl = '';
           }
         }
 
-        if (updatedCount > 0) {
+        if (updatedCount > 0 || forceRequeryAll) {
           await persistState();
           if (currentActiveTab === 'spotify') {
             renderSpotifyWrappedTab();
           }
         }
         if (showStatusToast) {
-          showToast(`Pobrano podglądy audio 30s dla ${updatedCount} utworów!`, 'success');
+          showToast(`Dopasowano właściwe podglądy audio 30s dla ${updatedCount} z ${tasks.length} utworów!`, 'success');
         }
       } finally {
         isHydratingSpotifyAudio = false;
@@ -10288,16 +10408,18 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
     async function ensurePreseededSpotifyWrapped2026(forceOverwrite = false) {
       const sp = ensureSpotifyWrappedState();
-      if (!forceOverwrite && (sp.seededV39 || sp.phase === 'FINISHED' || Object.keys(sp.submissions || {}).length > 0)) {
-        // Upewnij się tylko, że brakujące podglądy audio 30s są dociągnięte w tle
-        hydrateSpotifyAudioPreviews(false);
+      const canAutoUpgradeToV40 = !sp.seededV40 && sp.phase !== 'FINISHED' && !sp.rewardsDistributed;
+
+      if (!forceOverwrite && !canAutoUpgradeToV40 && (sp.seededV40 || sp.phase === 'FINISHED' || Object.keys(sp.submissions || {}).length > 0)) {
+        hydrateSpotifyAudioPreviews(false, false);
         return false;
       }
 
       await ensureFreshStateBeforeWrite();
       const freshSp = ensureSpotifyWrappedState();
-      if (!forceOverwrite && (freshSp.seededV39 || freshSp.phase === 'FINISHED' || Object.keys(freshSp.submissions || {}).length > 0)) {
-        hydrateSpotifyAudioPreviews(false);
+      const freshCanUpgrade = !freshSp.seededV40 && freshSp.phase !== 'FINISHED' && !freshSp.rewardsDistributed;
+      if (!forceOverwrite && !freshCanUpgrade && (freshSp.seededV40 || freshSp.phase === 'FINISHED' || Object.keys(freshSp.submissions || {}).length > 0)) {
+        hydrateSpotifyAudioPreviews(false, false);
         return false;
       }
 
@@ -10311,8 +10433,9 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         entry.songs.slice(0, 5).forEach((s, idx) => {
           songsObj['s' + (idx + 1)] = {
             title: s.title,
-            artist: s.artist,
-            searchQuery: s.searchQuery || `${s.artist} ${s.title}`,
+            artist: s.exactArtist || (entry.artistHints?.[0] || 'Spotify Wrapped'),
+            exactArtist: s.exactArtist || '',
+            searchQuery: s.searchQuery || s.title,
             previewUrl: '',
             artworkUrl: ''
           };
@@ -10326,7 +10449,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
       if (seededPlayers > 0) {
         freshSp.phase = 'QUIZ';
-        freshSp.seededV39 = true;
+        freshSp.seededV40 = true;
         if (forceOverwrite) {
           freshSp.quizAnswers = {};
           freshSp.completedQuiz = {};
@@ -10334,7 +10457,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           freshSp.rewardsDistributed = false;
         }
         await persistState();
-        hydrateSpotifyAudioPreviews(false);
+        hydrateSpotifyAudioPreviews(false, true);
         return true;
       }
       return false;
@@ -10553,7 +10676,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }
 
       try {
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=6`);
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&country=PL&media=music&entity=song&limit=8`);
         const data = await res.json();
         const results = Array.isArray(data?.results) ? data.results : [];
         spotifySearchCache = results;
@@ -11466,7 +11589,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
     }
 
     async function adminHydrateSpotifyAudio() {
-      await hydrateSpotifyAudioPreviews(true);
+      showToast('Trwa ponowne wyszukiwanie wszystkich utworów w polskim katalogu iTunes...', 'info');
+      await hydrateSpotifyAudioPreviews(true, true);
       populateAdminSpotifyEditor();
     }
 
