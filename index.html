@@ -516,7 +516,7 @@
 <body class="min-h-screen pb-16">
 
   <!-- POWIADOMIENIA TOAST (Zamiast alert) -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- MODAL POTWIERDZENIA (Zamiast confirm) -->
   <div id="confirmDialogModal" class="fixed inset-0 z-[70] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -10153,66 +10153,66 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         matchNames: ['przybity'],
         artistHints: ['Miły ATZ', 'Kosma Król', 'Misza', 'Skrillex', 'Fred again..', 'Jamie T', 'Sammy Virji', 'Chase & Status'],
         songs: [
-          { title: 'DOZOBA', exactArtist: 'Miły ATZ, Kosma Król, Misza', searchQuery: 'DOZOBA Miły ATZ' },
-          { title: 'voltage (see you again)', exactArtist: 'Skrillex, Varg2™, Eurohead, LOAM, swedm®', searchQuery: 'voltage see you again Skrillex' },
-          { title: 'Lights Burn Dimmer', exactArtist: 'Fred again.., Jamie T', searchQuery: 'Lights Burn Dimmer Fred again' },
-          { title: 'Cops & Robbers', exactArtist: 'Sammy Virji', searchQuery: 'Cops & Robbers Sammy Virji' },
-          { title: 'Say The Word', exactArtist: 'Chase & Status', searchQuery: 'Say The Word Chase & Status' }
+          { title: 'DOZOBA', artist: 'Miły ATZ, Kosma Król, Misza', searchQuery: 'DOZOBA Miły ATZ' },
+          { title: 'voltage (see you again)', artist: 'Skrillex, Varg2™, Eurohead, LOAM, swedm®', searchQuery: 'voltage see you again Skrillex' },
+          { title: 'Lights Burn Dimmer', artist: 'Fred again.., Jamie T', searchQuery: 'Lights Burn Dimmer Fred again' },
+          { title: 'Cops & Robbers', artist: 'Sammy Virji', searchQuery: 'Cops & Robbers Sammy Virji' },
+          { title: 'Say The Word', artist: 'Chase & Status', searchQuery: 'Say The Word Chase & Status' }
         ]
       },
       {
         matchNames: ['firstu'],
         artistHints: ['Gibbs', 'Jonatan', '4Money', 'Opał', 'Białas'],
         songs: [
-          { title: 'Nad nami', exactArtist: '', searchQuery: 'Nad nami Gibbs 4Money' },
-          { title: 'Strach', exactArtist: '', searchQuery: 'Strach Opał Gibbs' },
-          { title: 'Ty masz', exactArtist: '', searchQuery: 'Ty masz Jonatan Gibbs 4Money' },
-          { title: 'Ostatni dzień lata', exactArtist: '', searchQuery: 'Ostatni dzień lata Białas' },
-          { title: 'Pył gwiazd', exactArtist: '', searchQuery: 'Pył gwiazd Opał Gibbs' }
+          { title: 'Nad nami', artist: 'Gibbs, 4Money', searchQuery: 'Nad nami Gibbs' },
+          { title: 'Strach', artist: 'Opał, Gibbs', searchQuery: 'Strach Opał Gibbs' },
+          { title: 'Ty masz', artist: 'Jonatan, Gibbs, 4Money', searchQuery: 'Ty masz Jonatan Gibbs' },
+          { title: 'Ostatni dzień lata', artist: 'Białas', searchQuery: 'Ostatni dzień lata Białas' },
+          { title: 'Pył gwiazd', artist: 'Opał, Gibbs', searchQuery: 'Pył gwiazd Opał Gibbs' }
         ]
       },
       {
         matchNames: ['jargolek'],
         artistHints: ['White 2115', 'Opał', 'Billie Eilish', 'Mata', 'Żabson', 'Quebonafide', 't.A.T.u.', 'Tove Lo'],
         songs: [
-          { title: 'All The Things She Said', exactArtist: 't.A.T.u.', searchQuery: 'All The Things She Said t.A.T.u.' },
-          { title: 'Rap I Chipsy', exactArtist: '', searchQuery: 'Rap I Chipsy White 2115 Żabson Mata' },
-          { title: 'KONTRABANDA', exactArtist: '', searchQuery: 'KONTRABANDA Opał White 2115' },
-          { title: 'Habits (Stay High)', exactArtist: 'Tove Lo', searchQuery: 'Habits Stay High Tove Lo' },
-          { title: 'Plan B', exactArtist: '', searchQuery: 'Plan B Quebonafide Mata' }
+          { title: 'All The Things She Said', artist: 't.A.T.u.', searchQuery: 'All The Things She Said t.A.T.u.' },
+          { title: 'Rap I Chipsy', artist: 'White 2115, Żabson', searchQuery: 'Rap I Chipsy White 2115' },
+          { title: 'KONTRABANDA', artist: 'Opał, White 2115', searchQuery: 'KONTRABANDA Opał' },
+          { title: 'Habits (Stay High)', artist: 'Tove Lo', searchQuery: 'Habits Stay High Tove Lo' },
+          { title: 'Plan B', artist: 'Mata, Quebonafide', searchQuery: 'Plan B Mata' }
         ]
       },
       {
         matchNames: ['cancer', 'canc3r07'],
         artistHints: ['NF', 'Eminem', 'Taco Hemingway', 'sanah', 'Jan-Rapowanie', 'P!nk', 'Opał'],
         songs: [
-          { title: 'HOPE', exactArtist: 'NF', searchQuery: 'HOPE NF' },
-          { title: 'Superman', exactArtist: 'Eminem', searchQuery: 'Superman Eminem' },
-          { title: 'RUNNING', exactArtist: 'NF', searchQuery: 'RUNNING NF' },
-          { title: 'Just Give Me a Reason', exactArtist: 'P!nk', searchQuery: 'Just Give Me a Reason Pink' },
-          { title: 'Imago', exactArtist: '', searchQuery: 'Imago Opał Taco Hemingway' }
+          { title: 'HOPE', artist: 'NF', searchQuery: 'HOPE NF' },
+          { title: 'Superman', artist: 'Eminem', searchQuery: 'Superman Eminem' },
+          { title: 'RUNNING', artist: 'NF', searchQuery: 'RUNNING NF' },
+          { title: 'Just Give Me a Reason', artist: 'P!nk, Nate Ruess', searchQuery: 'Just Give Me a Reason Pink' },
+          { title: 'Imago', artist: 'Opał, Taco Hemingway', searchQuery: 'Imago Opał' }
         ]
       },
       {
         matchNames: ['leryen', 'leryn'],
         artistHints: ['Gibbs', 'Toby Fox', 'Jonatan', 'League of Legends', 'John Michael Howell', 'Warriyo', '4Money'],
         songs: [
-          { title: 'Nad nami', exactArtist: '', searchQuery: 'Nad nami Gibbs 4Money' },
-          { title: 'Undertale', exactArtist: 'Toby Fox', searchQuery: 'Undertale Toby Fox' },
-          { title: 'Missing Piece', exactArtist: 'John Michael Howell', searchQuery: 'Missing Piece John Michael Howell' },
-          { title: 'Mortals Funk Remix', exactArtist: 'Warriyo', searchQuery: 'Mortals Funk Remix Warriyo' },
-          { title: 'FIRESTARTER', exactArtist: '', searchQuery: 'FIRESTARTER League of Legends' }
+          { title: 'Nad nami', artist: 'Gibbs, 4Money', searchQuery: 'Nad nami Gibbs' },
+          { title: 'Undertale', artist: 'Toby Fox', searchQuery: 'Undertale Toby Fox' },
+          { title: 'Missing Piece', artist: 'John Michael Howell', searchQuery: 'Missing Piece John Michael Howell' },
+          { title: 'Mortals Funk Remix', artist: 'Warriyo', searchQuery: 'Mortals Warriyo' },
+          { title: 'FIRESTARTER', artist: 'League of Legends', searchQuery: 'FIRESTARTER League of Legends' }
         ]
       },
       {
         matchNames: ['basa', 'zymonb2003'],
         artistHints: ['Francuz Mordo', 'Kronkel Dom', 'Mata', 'Skolim', 'Khaid', 'Kaz Bałagane', 'Aleshen', 'Vegedream'],
         songs: [
-          { title: 'LAMINE YAMAL', exactArtist: 'Francuz Mordo, Kronkel Dom', searchQuery: 'LAMINE YAMAL Francuz Mordo' },
-          { title: 'CHAMPIONS LEAGUE', exactArtist: 'Kronkel Dom', searchQuery: 'CHAMPIONS LEAGUE Kronkel Dom' },
-          { title: 'KAMIKAZE', exactArtist: 'Mata, Skolim, Khaid', searchQuery: 'KAMIKAZE Mata Skolim' },
-          { title: 'Ja się nie chwalę', exactArtist: 'Kaz Bałagane, Aleshen', searchQuery: 'Ja się nie chwalę Kaz Bałagane' },
-          { title: 'Ramenez la coupe à la maison', exactArtist: 'Vegedream', searchQuery: 'Ramenez la coupe a la maison Vegedream' }
+          { title: 'LAMINE YAMAL', artist: 'Francuz Mordo, Kronkel Dom', searchQuery: 'LAMINE YAMAL Francuz Mordo' },
+          { title: 'CHAMPIONS LEAGUE', artist: 'Kronkel Dom', searchQuery: 'CHAMPIONS LEAGUE Kronkel Dom' },
+          { title: 'KAMIKAZE', artist: 'Mata, Skolim, Khaid', searchQuery: 'KAMIKAZE Mata Skolim' },
+          { title: 'Ja się nie chwalę', artist: 'Kaz Bałagane, Aleshen', searchQuery: 'Ja się nie chwalę Kaz Bałagane' },
+          { title: 'Ramenez la coupe à la maison', artist: 'Vegedream', searchQuery: 'Ramenez la coupe a la maison Vegedream' }
         ]
       }
     ];
@@ -10237,17 +10237,35 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         .trim();
     }
 
-    function scoreItunesCandidate(item, targetTitle, exactArtist = '', artistHints = []) {
-      if (!item || !item.previewUrl) return -999;
-      const candTitle = normalizeMatchStr(item.trackName);
+    function makeLegacyQuestionId(artist, title) {
+      const clean = (s) => String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\(feat\.?[^)]*\)|\[feat\.?[^\]]*\]|feat\.?.*/gi, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const key = `${clean(artist)}::${clean(title)}`;
+      return 'q_' + btoa(unescape(encodeURIComponent(key))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+    }
+
+    function makeTitleQuestionId(title) {
+      const cleanTitle = normalizeMatchStr(title);
+      return 'qt_' + btoa(unescape(encodeURIComponent(cleanTitle))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+    }
+
+    function scoreTrackCandidate(candTitleRaw, candArtistRaw, previewUrl, targetTitle, exactArtist = '', artistHints = []) {
+      if (!previewUrl) return -999;
+      const candTitle = normalizeMatchStr(candTitleRaw);
       const wantTitle = normalizeMatchStr(targetTitle);
       if (!candTitle || !wantTitle) return -999;
 
       let score = 0;
       if (candTitle === wantTitle) {
-        score += 110;
+        score += 115;
       } else if (candTitle.startsWith(wantTitle + ' ') || candTitle.endsWith(' ' + wantTitle) || candTitle.includes(wantTitle)) {
-        score += 65;
+        score += 70;
       } else {
         const wantWords = wantTitle.split(' ').filter(w => w.length >= 2);
         const candWords = new Set(candTitle.split(' '));
@@ -10255,22 +10273,22 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           const matchedWords = wantWords.filter(w => candWords.has(w)).length;
           const ratio = matchedWords / wantWords.length;
           if (ratio < 0.6) return -100;
-          score += Math.round(ratio * 50);
+          score += Math.round(ratio * 55);
         } else {
           return -100;
         }
       }
 
-      const candArtist = normalizeMatchStr(item.artistName);
+      const candArtist = normalizeMatchStr(candArtistRaw);
       const cleanExact = normalizeMatchStr(exactArtist);
       if (cleanExact) {
-        const exactParts = cleanExact.split(' ').filter(w => w.length >= 2);
+        const exactTokens = cleanExact.split(' ').filter(w => w.length >= 2);
         if (candArtist.includes(cleanExact) || cleanExact.includes(candArtist)) {
-          score += 95;
-        } else if (exactParts.some(p => candArtist.includes(p))) {
-          score += 65;
+          score += 100;
+        } else if (exactTokens.some(p => candArtist.includes(p))) {
+          score += 70;
         } else {
-          score -= 25;
+          score -= 20;
         }
       }
 
@@ -10279,74 +10297,117 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           const nh = normalizeMatchStr(h);
           return nh.length >= 2 && (candArtist.includes(nh) || nh.includes(candArtist));
         });
-        if (hintMatch) score += 80;
+        if (hintMatch) score += 75;
       }
 
-      // Kara za karaoke / covery / wersje instrumentalne, jeśli oryginał ich nie ma
       const junkWords = ['karaoke', 'tribute', 'ringtone', 'lullaby', 'music box', '8 bit', '8bit', 'piano version', 'instrumental', 'slowed', 'sped up', 'nightcore', 'cover'];
       junkWords.forEach(jw => {
-        if (candTitle.includes(jw) && !wantTitle.includes(jw)) score -= 85;
-        if (candArtist.includes(jw) && !cleanExact.includes(jw)) score -= 85;
+        if (candTitle.includes(jw) && !wantTitle.includes(jw)) score -= 90;
+        if (candArtist.includes(jw) && !cleanExact.includes(jw)) score -= 90;
       });
 
       return score;
     }
 
-    async function fetchBestItunesTrack(song, artistHints = []) {
+    function queryDeezerJsonp(term) {
+      return new Promise((resolve) => {
+        const cbName = '_dzCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const script = document.createElement('script');
+        let settled = false;
+        const finish = (tracks) => {
+          if (settled) return;
+          settled = true;
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+          resolve(Array.isArray(tracks) ? tracks : []);
+        };
+        const timer = setTimeout(() => finish([]), 6000);
+        window[cbName] = (resp) => {
+          clearTimeout(timer);
+          finish(resp?.data || []);
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          finish([]);
+        };
+        script.src = `https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=8&output=jsonp&callback=${cbName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+
+    async function fetchBestAudioPreviewForSong(song, artistHints = []) {
       const targetTitle = String(song.title || '').trim();
-      const exactArtist = String(song.exactArtist || song.artist || '').trim();
+      const exactArtist = String(song.artist || '').trim();
       if (!targetTitle) return null;
 
-      const queries = [];
-      if (exactArtist) {
-        queries.push({ term: `${targetTitle} ${exactArtist}`, country: 'PL', limit: 8 });
-      }
-      if (Array.isArray(artistHints)) {
-        artistHints.slice(0, 3).forEach(h => {
-          if (h) queries.push({ term: `${targetTitle} ${h}`, country: 'PL', limit: 5 });
+      const primaryArtist = exactArtist.split(',')[0].trim();
+      const searchTerms = [
+        song.searchQuery,
+        primaryArtist ? `${targetTitle} ${primaryArtist}` : '',
+        exactArtist ? `${targetTitle} ${exactArtist}` : '',
+        targetTitle
+      ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+      let bestCandidate = null;
+      let bestScore = 60;
+
+      // 1. Najpierw Deezer JSONP (brak CORS, bardzo wysoka pokrywalność polskiego hip-hopu i remiksów, brak limitu 20/min)
+      for (const term of searchTerms.slice(0, 3)) {
+        const dzResults = await queryDeezerJsonp(term);
+        dzResults.forEach(tr => {
+          if (!tr || !tr.preview) return;
+          const sc = scoreTrackCandidate(tr.title, tr.artist?.name || '', tr.preview, targetTitle, exactArtist, artistHints);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestCandidate = {
+              previewUrl: tr.preview,
+              artworkUrl: tr.album?.cover_medium || tr.album?.cover_small || ''
+            };
+          }
         });
+        if (bestScore >= 165) return bestCandidate;
       }
-      queries.push({ term: targetTitle, country: 'PL', limit: 15 });
-      queries.push({ term: exactArtist ? `${targetTitle} ${exactArtist}` : targetTitle, country: 'US', limit: 10 });
 
-      const seenIds = new Set();
-      const allCandidates = [];
-
-      for (const q of queries) {
+      // 2. Fallback: iTunes Search API (PL oraz US) z lekkim opóźnieniem
+      for (const term of searchTerms.slice(0, 2)) {
         try {
-          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q.term)}&country=${q.country}&media=music&entity=song&limit=${q.limit}`;
+          await sleepMs(250);
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=PL&media=music&entity=song&limit=8`;
           const res = await fetch(url);
-          if (!res.ok) continue;
-          const data = await res.json();
-          (data?.results || []).forEach(item => {
-            if (item && item.previewUrl && !seenIds.has(item.trackId)) {
-              seenIds.add(item.trackId);
-              allCandidates.push(item);
-            }
-          });
-          // Jeśli mamy już bardzo mocne trafienie (>= 150 pkt), nie musimy robić kolejnych zapytań
-          const topNow = allCandidates.reduce((best, it) => Math.max(best, scoreItunesCandidate(it, targetTitle, exactArtist, artistHints)), -999);
-          if (topNow >= 150) break;
+          if (res.ok) {
+            const data = await res.json();
+            (data?.results || []).forEach(item => {
+              if (!item || !item.previewUrl) return;
+              const sc = scoreTrackCandidate(item.trackName, item.artistName, item.previewUrl, targetTitle, exactArtist, artistHints);
+              if (sc > bestScore) {
+                bestScore = sc;
+                bestCandidate = {
+                  previewUrl: item.previewUrl,
+                  artworkUrl: item.artworkUrl100 || item.artworkUrl60 || ''
+                };
+              }
+            });
+          }
         } catch (e) {}
+        if (bestScore >= 150) break;
       }
 
-      let bestItem = null;
-      let bestScore = 60; // Minimalny próg zgodności, aby nie przypisać losowego utworu
-      allCandidates.forEach(item => {
-        const sc = scoreItunesCandidate(item, targetTitle, exactArtist, artistHints);
-        if (sc > bestScore) {
-          bestScore = sc;
-          bestItem = item;
-        }
-      });
-
-      return bestItem;
+      return bestCandidate;
     }
 
     let isHydratingSpotifyAudio = false;
+    let lastAudioHydrateAttemptMs = 0;
 
     async function hydrateSpotifyAudioPreviews(showStatusToast = false, forceRequeryAll = false) {
       if (isHydratingSpotifyAudio) return;
+      const now = Date.now();
+      if (!forceRequeryAll && !showStatusToast && (now - lastAudioHydrateAttemptMs) < 12000) {
+        return;
+      }
+      lastAudioHydrateAttemptMs = now;
+
       const sp = ensureSpotifyWrappedState();
       const tasks = [];
 
@@ -10362,14 +10423,14 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
         for (let r = 1; r <= 5; r++) {
           const s = sub.songs['s' + r];
-          if (s && s.title && (forceRequeryAll || (!s.previewUrl && !s._audioChecked))) {
+          if (s && s.title && (forceRequeryAll || !s.previewUrl)) {
             tasks.push({ pid, slotKey: 's' + r, song: s, hints });
           }
         }
       });
 
       if (tasks.length === 0) {
-        if (showStatusToast) showToast('Wszystkie utwory mają już dopasowane podglądy audio 30s.', 'info');
+        if (showStatusToast) showToast('Wszystkie utwory mają już przypisane podglądy audio 30s.', 'info');
         return;
       }
 
@@ -10378,13 +10439,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
       try {
         for (const t of tasks) {
-          t.song._audioChecked = true;
-          const hit = await fetchBestItunesTrack(t.song, t.hints);
+          const hit = await fetchBestAudioPreviewForSong(t.song, t.hints);
           if (hit && hit.previewUrl) {
             t.song.previewUrl = hit.previewUrl;
-            t.song.artworkUrl = hit.artworkUrl100 || hit.artworkUrl60 || t.song.artworkUrl || '';
-            if (!t.song.exactArtist && hit.artistName) {
-              t.song.artist = hit.artistName;
+            if (hit.artworkUrl) {
+              t.song.artworkUrl = hit.artworkUrl;
             }
             updatedCount++;
           } else if (forceRequeryAll) {
@@ -10399,29 +10458,127 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           }
         }
         if (showStatusToast) {
-          showToast(`Dopasowano właściwe podglądy audio 30s dla ${updatedCount} z ${tasks.length} utworów!`, 'success');
+          showToast(`Pobrano podglądy audio 30s dla ${updatedCount} z ${tasks.length} utworów!`, 'success');
         }
       } finally {
         isHydratingSpotifyAudio = false;
       }
     }
 
+    // Migruje dotychczasowe odpowiedzi graczy (z v39/v40) na stabilne ID po tytule, aby nikt nie stracił zdobytych punktów!
+    function migrateLegacySpotifyQuizAnswers(sp) {
+      if (!sp || !sp.quizAnswers) return false;
+      let changed = false;
+
+      // Mapa wszystkich znanych dawnych i obecnych wariantów ID -> nowe ID oparte o tytuł (qt_...)
+      const legacyIdToNewId = {};
+
+      // 1. Warianty z PRESEEDED_SPOTIFY_WRAPPED_2026 oraz historycznych błędnych nazw wykonawców z v39/v40
+      const legacyAliasesByTitle = {
+        'DOZOBA': ['Miły ATZ, Kosma Król, Misza'],
+        'voltage (see you again)': ['Skrillex, Varg2™, Eurohead, LOAM, swedm®'],
+        'Lights Burn Dimmer': ['Fred again.., Jamie T'],
+        'Cops & Robbers': ['Sammy Virji'],
+        'Say The Word': ['Chase & Status'],
+        'Nad nami': ['Gibbs', 'Gibbs, 4Money'],
+        'Strach': ['Gibbs, Opał', 'Gibbs', 'Opał, Gibbs'],
+        'Ty masz': ['Gibbs, Jonatan', 'Gibbs', 'Jonatan, Gibbs, 4Money'],
+        'Ostatni dzień lata': ['Gibbs, Białas', 'Gibbs', 'Białas'],
+        'Pył gwiazd': ['Gibbs', 'Opał, Gibbs'],
+        'All The Things She Said': ['t.A.T.u.'],
+        'Rap I Chipsy': ['White 2115, Żabson', 'White 2115'],
+        'KONTRABANDA': ['Opał, White 2115', 'White 2115'],
+        'Habits (Stay High)': ['Tove Lo'],
+        'Plan B': ['Mata, Quebonafide', 'White 2115', 'Hauskey'],
+        'HOPE': ['NF'],
+        'Superman': ['Eminem'],
+        'RUNNING': ['NF'],
+        'Just Give Me a Reason': ['P!nk, Nate Ruess', 'P!nk', 'NF'],
+        'Imago': ['Taco Hemingway', 'NF', 'Opał, Taco Hemingway'],
+        'Undertale': ['Toby Fox'],
+        'Missing Piece': ['John Michael Howell'],
+        'Mortals Funk Remix': ['Warriyo'],
+        'FIRESTARTER': ['League of Legends', 'Gibbs'],
+        'LAMINE YAMAL': ['Francuz Mordo, Kronkel Dom'],
+        'CHAMPIONS LEAGUE': ['Kronkel Dom'],
+        'KAMIKAZE': ['Mata, Skolim, Khaid'],
+        'Ja się nie chwalę': ['Kaz Bałagane, Aleshen'],
+        'Ramenez la coupe à la maison': ['Vegedream']
+      };
+
+      Object.entries(legacyAliasesByTitle).forEach(([title, artists]) => {
+        const targetId = makeTitleQuestionId(title);
+        artists.forEach(art => {
+          legacyIdToNewId[makeLegacyQuestionId(art, title)] = targetId;
+        });
+      });
+
+      // 2. Warianty z aktualnych zgłoszeń
+      Object.values(sp.submissions || {}).forEach(sub => {
+        if (!sub || !sub.songs) return;
+        for (let r = 1; r <= 5; r++) {
+          const s = sub.songs['s' + r];
+          if (s && s.title) {
+            const targetId = makeTitleQuestionId(s.title);
+            legacyIdToNewId[makeLegacyQuestionId(s.artist, s.title)] = targetId;
+          }
+        }
+      });
+
+      Object.entries(sp.quizAnswers).forEach(([memberId, ansMap]) => {
+        if (!ansMap || typeof ansMap !== 'object') return;
+        Object.entries(ansMap).forEach(([oldQId, ansObj]) => {
+          if (!ansObj || typeof ansObj !== 'object') return;
+          const mappedId = legacyIdToNewId[oldQId];
+          if (mappedId && mappedId !== oldQId) {
+            if (!ansMap[mappedId] || (!ansMap[mappedId].submitted && ansObj.submitted)) {
+              ansMap[mappedId] = ansObj;
+            }
+            delete ansMap[oldQId];
+            changed = true;
+          }
+        });
+      });
+
+      return changed;
+    }
+
     async function ensurePreseededSpotifyWrapped2026(forceOverwrite = false) {
       const sp = ensureSpotifyWrappedState();
-      const canAutoUpgradeToV40 = !sp.seededV40 && sp.phase !== 'FINISHED' && !sp.rewardsDistributed;
+      const canAutoUpgradeToV41 = !sp.seededV41 && sp.phase !== 'FINISHED' && !sp.rewardsDistributed;
 
-      if (!forceOverwrite && !canAutoUpgradeToV40 && (sp.seededV40 || sp.phase === 'FINISHED' || Object.keys(sp.submissions || {}).length > 0)) {
+      if (!forceOverwrite && !canAutoUpgradeToV41 && (sp.seededV41 || sp.phase === 'FINISHED' || Object.keys(sp.submissions || {}).length > 0)) {
+        const migrated = migrateLegacySpotifyQuizAnswers(sp);
+        if (migrated) await persistState();
         hydrateSpotifyAudioPreviews(false, false);
         return false;
       }
 
       await ensureFreshStateBeforeWrite();
       const freshSp = ensureSpotifyWrappedState();
-      const freshCanUpgrade = !freshSp.seededV40 && freshSp.phase !== 'FINISHED' && !freshSp.rewardsDistributed;
-      if (!forceOverwrite && !freshCanUpgrade && (freshSp.seededV40 || freshSp.phase === 'FINISHED' || Object.keys(freshSp.submissions || {}).length > 0)) {
+      const freshCanUpgrade = !freshSp.seededV41 && freshSp.phase !== 'FINISHED' && !freshSp.rewardsDistributed;
+      if (!forceOverwrite && !freshCanUpgrade && (freshSp.seededV41 || freshSp.phase === 'FINISHED' || Object.keys(freshSp.submissions || {}).length > 0)) {
+        const migrated = migrateLegacySpotifyQuizAnswers(freshSp);
+        if (migrated) await persistState();
         hydrateSpotifyAudioPreviews(false, false);
         return false;
       }
+
+      // Zachowaj już pobrane dobre linki previewUrl/artworkUrl po tytule, jeśli istnieją
+      const cachedMediaByTitle = {};
+      Object.values(freshSp.submissions || {}).forEach(sub => {
+        if (!sub || !sub.songs) return;
+        for (let r = 1; r <= 5; r++) {
+          const s = sub.songs['s' + r];
+          if (s && s.title && s.previewUrl) {
+            const k = normalizeMatchStr(s.title);
+            // Nie przenoś błędnego audio z Plan B (Hauskey)
+            if (k !== 'plan b') {
+              cachedMediaByTitle[k] = { previewUrl: s.previewUrl, artworkUrl: s.artworkUrl || '' };
+            }
+          }
+        }
+      });
 
       const nowStamp = formatNowTimestamp();
       let seededPlayers = 0;
@@ -10431,13 +10588,13 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         if (!mem) return;
         const songsObj = {};
         entry.songs.slice(0, 5).forEach((s, idx) => {
+          const cached = cachedMediaByTitle[normalizeMatchStr(s.title)];
           songsObj['s' + (idx + 1)] = {
             title: s.title,
-            artist: s.exactArtist || (entry.artistHints?.[0] || 'Spotify Wrapped'),
-            exactArtist: s.exactArtist || '',
-            searchQuery: s.searchQuery || s.title,
-            previewUrl: '',
-            artworkUrl: ''
+            artist: s.artist,
+            searchQuery: s.searchQuery || `${s.title} ${s.artist}`,
+            previewUrl: cached?.previewUrl || '',
+            artworkUrl: cached?.artworkUrl || ''
           };
         });
         freshSp.submissions[mem.id] = {
@@ -10449,15 +10606,18 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
       if (seededPlayers > 0) {
         freshSp.phase = 'QUIZ';
-        freshSp.seededV40 = true;
+        freshSp.seededV41 = true;
         if (forceOverwrite) {
           freshSp.quizAnswers = {};
           freshSp.completedQuiz = {};
           freshSp.winnerMemberId = '';
           freshSp.rewardsDistributed = false;
+        } else {
+          // Przelicz i odzyskaj wszystkie odpowiedzi z v39/v40!
+          migrateLegacySpotifyQuizAnswers(freshSp);
         }
         await persistState();
-        hydrateSpotifyAudioPreviews(false, true);
+        hydrateSpotifyAudioPreviews(false, false);
         return true;
       }
       return false;
@@ -10526,19 +10686,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       return c;
     }
 
-    function normalizeTrackKey(artist, title) {
-      const clean = (s) => String(s || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/\(feat\.?[^)]*\)|\[feat\.?[^\]]*\]|feat\.?.*/gi, '')
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      return `${clean(artist)}::${clean(title)}`;
-    }
-
-    // Buduje zdeduplikowaną pulę pytań quizowych (łącząc wspólne utwory kilku graczy w jedno pytanie)
+    // Buduje zdeduplikowaną pulę pytań quizowych (klucz oparty o znormalizowany tytuł, aby ID nigdy nie uciekało)
     function buildSpotifyQuizQuestionsPool() {
       const sp = ensureSpotifyWrappedState();
       const map = new Map();
@@ -10546,12 +10694,12 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       (appState.members || []).forEach(m => {
         const songs = getSpotifyPlayerSongsArray(m.id);
         songs.forEach(s => {
-          const key = normalizeTrackKey(s.artist, s.title);
-          if (!key || key === '::') return;
-          if (!map.has(key)) {
-            map.set(key, {
-              id: 'q_' + btoa(unescape(encodeURIComponent(key))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24),
-              key,
+          const titleKey = normalizeMatchStr(s.title);
+          if (!titleKey) return;
+          if (!map.has(titleKey)) {
+            map.set(titleKey, {
+              id: makeTitleQuestionId(s.title),
+              key: titleKey,
               title: s.title,
               artist: s.artist,
               previewUrl: s.previewUrl || '',
@@ -10559,7 +10707,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
               owners: []
             });
           }
-          const q = map.get(key);
+          const q = map.get(titleKey);
           if (!q.previewUrl && s.previewUrl) q.previewUrl = s.previewUrl;
           if (!q.artworkUrl && s.artworkUrl) q.artworkUrl = s.artworkUrl;
           if (!q.owners.some(o => o.memberId === m.id)) {
@@ -10676,15 +10824,26 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }
 
       try {
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&country=PL&media=music&entity=song&limit=8`);
-        const data = await res.json();
-        const results = Array.isArray(data?.results) ? data.results : [];
+        const dzTracks = await queryDeezerJsonp(query);
+        let results = dzTracks.map(tr => ({
+          trackName: tr.title || '',
+          artistName: tr.artist?.name || '',
+          previewUrl: tr.preview || '',
+          artworkUrl60: tr.album?.cover_small || '',
+          artworkUrl100: tr.album?.cover_medium || ''
+        }));
+
+        if (results.length === 0) {
+          const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&country=PL&media=music&entity=song&limit=8`);
+          const data = await res.json();
+          results = Array.isArray(data?.results) ? data.results : [];
+        }
         spotifySearchCache = results;
 
         if (results.length === 0) {
           box.innerHTML = `
             <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-xs text-zinc-300 flex flex-wrap items-center justify-between gap-2">
-              <span>Brak wyników w iTunes dla "${escapeHtml(query)}". Możesz dodać utwór ręcznie:</span>
+              <span>Brak wyników dla "${escapeHtml(query)}". Możesz dodać utwór ręcznie:</span>
               <button type="button" onclick="addManualSongFromQuery()" class="px-3 py-1 rounded bg-zinc-100 text-zinc-950 font-bold text-xs">
                 + Dodaj ręcznie "${escapeHtml(query)}"
               </button>
@@ -10873,29 +11032,20 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
           return;
         }
 
-        const enriched = await Promise.all(arr.map(async (item, idx) => {
+        const enriched = [];
+        for (let idx = 0; idx < arr.length; idx++) {
+          const item = arr[idx];
           const title = String(item.title || '').trim();
           const artist = String(item.artist || '').trim();
-          let previewUrl = '';
-          let artworkUrl = '';
-          try {
-            const q = `${artist} ${title}`.trim();
-            const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=1`);
-            const j = await r.json();
-            const hit = j?.results?.[0];
-            if (hit) {
-              previewUrl = hit.previewUrl || '';
-              artworkUrl = hit.artworkUrl100 || hit.artworkUrl60 || '';
-            }
-          } catch (e) {}
-          return {
+          const hit = await fetchBestAudioPreviewForSong({ title, artist }, []);
+          enriched.push({
             rank: idx + 1,
             title,
             artist,
-            previewUrl,
-            artworkUrl
-          };
-        }));
+            previewUrl: hit?.previewUrl || '',
+            artworkUrl: hit?.artworkUrl || ''
+          });
+        }
 
         await ensureFreshStateBeforeWrite();
         const sp = ensureSpotifyWrappedState();
@@ -10937,7 +11087,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
           const sp = ensureSpotifyWrappedState();
           sp.phase = 'QUIZ';
           await persistState();
-          hydrateSpotifyAudioPreviews(false);
+          hydrateSpotifyAudioPreviews(false, false);
           renderAll();
           showToast('Faza 2 rozpoczęta! Słuchajcie fragmentów i zgadujcie właścicieli!', 'success');
         }
@@ -11177,7 +11327,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
       }
 
       const sp = ensureSpotifyWrappedState();
-      hydrateSpotifyAudioPreviews(false);
+      hydrateSpotifyAudioPreviews(false, false);
 
       const pill = document.getElementById('spotifyPhasePill');
       const actionBtns = document.getElementById('spotifyPhaseActionButtons');
@@ -11430,7 +11580,12 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
 
             ${nextQ.previewUrl
               ? `<audio controls autoplay src="${escapeHtml(nextQ.previewUrl)}" class="w-full h-10"></audio>`
-              : `<div class="text-xs text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded-lg p-2.5">Trwa ładowanie podglądu audio 30s lub brak próbki dla tego numeru — możesz odsłonić tytuł powyżej, aby zgadnąć właściciela!</div>`
+              : `<div class="text-xs text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span>Ładowanie próbki audio 30s z Deezer/iTunes...</span>
+                  <button type="button" onclick="hydrateSpotifyAudioPreviews(true, false)" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-bold text-[11px]">
+                    Odśwież audio
+                  </button>
+                </div>`
             }
           </div>
 
@@ -11536,7 +11691,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
               <span class="col-span-1 font-mono font-bold text-emerald-400">#${r}</span>
               <input type="text" data-field="title" value="${escapeHtml(s.title || '')}" placeholder="Tytuł piosenki" class="col-span-4 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white" />
               <input type="text" data-field="artist" value="${escapeHtml(s.artist || '')}" placeholder="Wykonawca" class="col-span-4 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white" />
-              <input type="text" data-field="previewUrl" value="${escapeHtml(s.previewUrl || '')}" placeholder="URL audio .m4a (opcjonalnie)" class="col-span-3 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 font-mono text-[10px] text-zinc-400" />
+              <input type="text" data-field="previewUrl" value="${escapeHtml(s.previewUrl || '')}" placeholder="URL audio .m4a/.mp3 (opcjonalnie)" class="col-span-3 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 font-mono text-[10px] text-zinc-400" />
             </div>
           `;
         }).join('');
@@ -11589,7 +11744,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
     }
 
     async function adminHydrateSpotifyAudio() {
-      showToast('Trwa ponowne wyszukiwanie wszystkich utworów w polskim katalogu iTunes...', 'info');
+      showToast('Trwa pobieranie próbek audio 30s z Deezer & iTunes...', 'info');
       await hydrateSpotifyAudioPreviews(true, true);
       populateAdminSpotifyEditor();
     }
@@ -11640,7 +11795,6 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
       const m = (appState.members || []).find(x => x.id === memberId);
       showToast(`Zresetowano podejście gracza ${m ? m.name : ''}.`, 'info');
     }
-
 
     function escapeHtml(str) {
       return String(str || '')
