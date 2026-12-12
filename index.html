@@ -10519,6 +10519,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       // 2. Fallback: Deezer JSONP (gdy utworu nie ma w iTunes)
       let bestDeezer = null;
       let bestDeezerScore = 65;
+      let softFallback = null;
+      let softFallbackScore = 15;
       for (const term of searchTerms.slice(0, 3)) {
         const dzResults = await queryDeezerJsonp(term);
         dzResults.forEach(tr => {
@@ -10531,11 +10533,37 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
               artworkUrl: tr.album?.cover_medium || tr.album?.cover_small || ''
             };
           }
+          if (sc > softFallbackScore) {
+            softFallbackScore = sc;
+            softFallback = {
+              previewUrl: tr.preview,
+              artworkUrl: tr.album?.cover_medium || tr.album?.cover_small || ''
+            };
+          }
         });
         if (bestDeezerScore >= 150) return bestDeezer;
       }
 
-      return bestDeezer;
+      if (bestDeezer) return bestDeezer;
+      if (softFallback) return softFallback;
+
+      // 3. Ostateczny fallback: pierwszy wynik z iTunes dla samego tytułu + głównego artysty
+      try {
+        const simpleTerm = primaryArtist ? `${targetTitle} ${primaryArtist}` : targetTitle;
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(simpleTerm)}&media=music&entity=song&limit=5`);
+        if (res.ok) {
+          const data = await res.json();
+          const firstWithPreview = (data?.results || []).find(it => it && it.previewUrl);
+          if (firstWithPreview) {
+            return {
+              previewUrl: firstWithPreview.previewUrl,
+              artworkUrl: firstWithPreview.artworkUrl100 || firstWithPreview.artworkUrl60 || ''
+            };
+          }
+        }
+      } catch (e) {}
+
+      return null;
     }
 
     let isHydratingSpotifyAudio = false;
@@ -11869,8 +11897,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
                   <button type="button" onclick="handleSpotifyAudioPlaybackError('${safeTitleKey}', true)" title="Odśwież link audio, jeśli odtwarzacz pokazuje 0:00" class="px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] font-semibold shrink-0 transition">↻ Audio</button>
                 </div>`
               : `<div class="text-xs text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <span>Ładowanie próbki audio 30s z iTunes/Deezer...</span>
-                  <button type="button" onclick="hydrateSpotifyAudioPreviews(true, false)" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-bold text-[11px]">
+                  <span>Brak próbki 30s w pamięci — kliknij „Odśwież audio” albo odsłoń tytuł.</span>
+                  <button type="button" onclick="handleSpotifyAudioPlaybackError('${safeTitleKey}', true)" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-bold text-[11px]">
                     Odśwież audio
                   </button>
                 </div>`
