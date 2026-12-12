@@ -6472,6 +6472,32 @@ Zwróć WYŁĄCZNIE czysty JSON:
       sendDiscordWebhookNotification(`Nowy zakład: ${title}`, `Opcje: ${options.map(o => o.label + ' (' + Number(o.odds).toFixed(2) + 'x)').join(' | ')}`, 0xf59e0b);
     }
 
+    function computeAiHouseWagerProfit(stake, baseOdds, hasOddsBoost = false) {
+      const s = Number(stake) || 20;
+      const rawOdds = Number(baseOdds) || 1.65;
+      const effectiveOdds = hasOddsBoost ? Math.round(rawOdds * 1.25 * 100) / 100 : rawOdds;
+      const netMultiplier = Math.max(0.10, effectiveOdds - 1);
+      const netProfit = Math.round(s * netMultiplier * 10) / 10;
+      return { effectiveOdds, netProfit };
+    }
+
+    const marketDraftBoostPreview = {};
+
+    function toggleMarketBoostPreview(marketId, isChecked) {
+      marketDraftBoostPreview[marketId] = Boolean(isChecked);
+      document.querySelectorAll(`button[data-mkt-opt-btn="${marketId}"]`).forEach(btn => {
+        const baseOdds = Number(btn.getAttribute('data-base-odds')) || 1.65;
+        if (isChecked) {
+          const boosted = Math.round(baseOdds * 1.25 * 100) / 100;
+          btn.innerHTML = `<span class="line-through opacity-60 mr-1">${baseOdds.toFixed(2)}x</span><span>${boosted.toFixed(2)}x</span>`;
+          btn.className = 'px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold font-mono transition shrink-0';
+        } else {
+          btn.textContent = `${baseOdds.toFixed(2)}x`;
+          btn.className = 'px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold font-mono transition shrink-0';
+        }
+      });
+    }
+
     async function placeMarketWager(marketId, optionId) {
       const memberSel = document.getElementById(`mktMember_${marketId}`);
       const stakeInp = document.getElementById(`mktStake_${marketId}`);
@@ -6526,10 +6552,12 @@ Zwróć WYŁĄCZNIE czysty JSON:
         mkt.wagers.push(newWager);
       }
 
+      delete marketDraftBoostPreview[marketId];
       await persistState();
       renderAll();
       const member = appState.members.find(x => x.id === memberId);
-      const itemNotes = [appliedFreebet ? 'Freebet 20 PC' : '', appliedBoost ? 'Boost +25%' : ''].filter(Boolean);
+      const boostedOddsTxt = appliedBoost ? ` → kurs ${(Math.round((Number(opt.odds) || 1.65) * 1.25 * 100) / 100).toFixed(2)}x` : '';
+      const itemNotes = [appliedFreebet ? 'Freebet 20 PC' : '', appliedBoost ? `Boost Kursu ×1.25${boostedOddsTxt}` : ''].filter(Boolean);
       showToast(`${member ? member.name: 'Gracz'} postawił ${stake} PC na "${opt.label}"${itemNotes.length ? ' [' + itemNotes.join(' + ') + ']' : ''} (${nowStamp})!`, 'success');
     }
 
@@ -6582,13 +6610,11 @@ Zwróć WYŁĄCZNIE czysty JSON:
 
           if (targetMkt.mode === 'AI_HOUSE') {
             const odds = Number(winOpt.odds) || 1.65;
-            const netMultiplier = Math.max(0.10, odds - 1);
 
             (targetMkt.wagers || []).forEach(w => {
               const s = Number(w.stake) || 20;
               if (w.optionId === winningOptionId) {
-                const boostFactor = w.oddsBoost ? 1.25 : 1.0;
-                const netProfit = Math.round(s * netMultiplier * boostFactor * 10) / 10;
+                const { netProfit } = computeAiHouseWagerProfit(s, odds, Boolean(w.oddsBoost));
                 customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
                 if (!winners.includes(w.memberId)) winners.push(w.memberId);
               } else {
@@ -6755,7 +6781,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
           ? optWagers.reduce((s, w) => s + (Number(w.stake) || 0), 0)
           : optWagers.length * fixedStake;
         const oddsNum = Number(opt.odds) || 1.65;
-        const netMultiplier = Math.max(0.1, oddsNum - 1);
+        const previewBoostActive = isAiHouse && Boolean(marketDraftBoostPreview[mkt.id]);
+        const previewBoostedOdds = Math.round(oddsNum * 1.25 * 100) / 100;
 
         const bettorsHtml = optWagers.length > 0 ? `
           <div class="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
@@ -6763,12 +6790,12 @@ Zwróć WYŁĄCZNIE czysty JSON:
               const mem = getMemberMap().get(w.memberId);
               if (!mem) return '';
               const dispStake = isAiHouse ? w.stake : fixedStake;
-              const boostFactor = (isAiHouse && w.oddsBoost) ? 1.25 : 1.0;
-              const winPreview = isAiHouse ? `+${Math.round(dispStake * netMultiplier * boostFactor * 10) / 10}` : '';
+              const calcWager = isAiHouse ? computeAiHouseWagerProfit(dispStake, oddsNum, Boolean(w.oddsBoost)) : null;
+              const winPreview = calcWager ? `+${calcWager.netProfit}` : '';
               const ts = w.placedAt || mkt.createdAt || '';
               const tags = [];
               if (w.freebet) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40" title="Freebet (bez ryzyka do 20 PC)">FB</span>');
-              if (w.oddsBoost) tags.push('<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Boost Kursu +25%">+25%</span>');
+              if (w.oddsBoost && calcWager) tags.push(`<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Boost Kursu ×1.25 (${oddsNum.toFixed(2)}x → ${calcWager.effectiveOdds.toFixed(2)}x)">Kurs ${calcWager.effectiveOdds.toFixed(2)}x</span>`);
               if (hasArmedAdventItem(w.memberId, 'DOUBLE_WIN')) tags.push(`<span class="text-[9px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold" title="Aktywny mnożnik 2x (${getArmedDoubleWinChargesText(w.memberId)})">2x (${getArmedDoubleWinChargesText(w.memberId)})</span>`);
               return `
                 <span title="${ts ? 'Postawiono: ' + escapeHtml(ts) : ''}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200">
@@ -6785,8 +6812,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
 
         const actionBtn = lockedNow
           ? `<span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">${isAiHouse ? oddsNum.toFixed(2) + 'x' : optSum + ' PC'}</span>`
-          : `<button type="button" onclick="placeMarketWager('${mkt.id}', '${opt.id}')" class="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold font-mono transition shrink-0">
-              ${isAiHouse ? oddsNum.toFixed(2) + 'x' : 'Obstaw ' + fixedStake + ' PC'}
+          : `<button type="button" data-mkt-opt-btn="${mkt.id}" data-base-odds="${oddsNum}" onclick="placeMarketWager('${mkt.id}', '${opt.id}')" class="${previewBoostActive ? 'px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold font-mono transition shrink-0' : 'px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold font-mono transition shrink-0'}">
+              ${isAiHouse ? (previewBoostActive ? `<span class="line-through opacity-60 mr-1">${oddsNum.toFixed(2)}x</span><span>${previewBoostedOdds.toFixed(2)}x</span>` : oddsNum.toFixed(2) + 'x') : 'Obstaw ' + fixedStake + ' PC'}
             </button>`;
 
         return `
@@ -6817,8 +6844,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
           ` : ''}
           ${boostCount > 0 ? `
             <label class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold cursor-pointer">
-              <input type="checkbox" id="mktUseBoost_${mkt.id}" class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
-              <span>Boost Kursu +25% (${boostCount})</span>
+              <input type="checkbox" id="mktUseBoost_${mkt.id}" ${previewBoostActive ? 'checked' : ''} onchange="toggleMarketBoostPreview('${mkt.id}', this.checked)" class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
+              <span>Boost Kursu ×1.25 (${boostCount})</span>
             </label>
           ` : ''}
           ${hasDoubleWinArmed ? `
@@ -9167,12 +9194,10 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
         if (targetMkt.mode === 'AI_HOUSE') {
           const odds = Number(winOpt.odds) || 1.65;
-          const netMultiplier = Math.max(0.10, odds - 1);
           wagers.forEach(w => {
             const s = Number(w.stake) || 20;
             if (w.optionId === winOpt.id) {
-              const boostFactor = w.oddsBoost ? 1.25 : 1.0;
-              const netProfit = Math.round(s * netMultiplier * boostFactor * 10) / 10;
+              const { netProfit } = computeAiHouseWagerProfit(s, odds, Boolean(w.oddsBoost));
               customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
               if (!winners.includes(w.memberId)) winners.push(w.memberId);
             } else {
@@ -9247,24 +9272,24 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         type: 'ODDS_BOOST',
         tag: 'DOPALACZ KURSU',
         name: 'Boost Kursu (+25%)',
-        desc: 'Zwiększa zysk netto z wygranego zakładu vs Krupier AI o +25% (niweluje marżę kasyna).',
+        desc: 'Mnoży sam kurs wybranego zdarzenia vs Krupier AI ×1.25 przed wyliczeniem wygranej (np. kurs 1.60x rośnie do 2.00x — najmocniejszy na niskich i średnich kursach!).',
         consumableInBets: true
       },
       {
         id: 'double_win_2x',
         type: 'DOUBLE_WIN',
         charges: 2,
-        tag: 'MNOŻNIK 2X (2 GRY)',
-        name: 'Podwojenie Wygranej (2x • 2 ładunki)',
-        desc: 'Aktywuj z ekwipunku — działa na 2 najbliższe rozliczone mecze lub zakłady! Wygrywasz = 2x dodatnich PC; przegrywasz = brak podwójnej kary, ale przepada 1 ładunek.',
+        tag: 'MNOŻNIK WYGRANEJ 2X',
+        name: 'Mnożnik Wygranej (2x • 2 gry)',
+        desc: 'Aktywuj z ekwipunku — działa na 2 najbliższe rozliczone mecze IRL/2v2 lub zakłady! Podwaja zdobyty zysk netto (×2 PC); przy porażce nie podwaja straty, ale zużywa 1 ładunek.',
         usableFromInventory: true
       },
       {
         id: 'leader_tax',
         type: 'LEADER_TAX',
-        tag: 'AKCJA SPECJALNA',
+        tag: 'PODATEK OD #1',
         name: 'Podatek od Lidera (5–10 PC)',
-        desc: 'Użyj z ekwipunku, aby zabrać 5–10 PC losowemu graczowi z TOP 3 rankingu i przelać je sobie!',
+        desc: 'Użyj z ekwipunku, aby zabrać 5–10 PC aktualnemu Liderowi rankingu (#1; jeśli sam jesteś #1, podatek płaci Wicelider #2) i przelać je sobie!',
         usableFromInventory: true
       },
       {
@@ -9740,14 +9765,20 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
       if (item.type === 'LEADER_TAX') {
         const sim = runChronologicalSimulation();
-        const top3Others = sim.sortedLeaderboard.slice(0, 3).filter(r => r.member.id !== memberId);
-        if (top3Others.length === 0) {
-          showToast('Brak innych graczy w TOP 3 do opodatkowania!', 'warn');
+        const leaderRow = sim.sortedLeaderboard[0];
+        const isUserLeader = Boolean(leaderRow && leaderRow.member.id === memberId);
+        const targetRow = isUserLeader ? sim.sortedLeaderboard[1] : leaderRow;
+        if (!targetRow) {
+          showToast('Brak innego gracza w rankingu do opodatkowania!', 'warn');
           return;
         }
+        const confirmPrompt = isUserLeader
+          ? `Jesteś aktualnym Liderem (#1)! Użycie karty "Podatek od Lidera" zabierze od 5 do 10 PC Wiceliderowi (${targetRow.member.name}, #2) i przeleje je na Twoje konto. Potwierdzasz?`
+          : `Czy na pewno chcesz użyć karty "Podatek od Lidera"? Zabierze ona od 5 do 10 PC aktualnemu Liderowi rankingu (${targetRow.member.name}, #1) i przeleje je na Twoje konto!`;
+
         askConfirmation(
           'Aktywacja: Podatek od Lidera',
-          `Czy na pewno chcesz użyć karty "Podatek od Lidera"? Wylosuje ona gracza z TOP 3 (${top3Others.map(r => r.member.name).join(', ')}) i zabierze mu od 5 do 10 PC na Twoje konto!`,
+          confirmPrompt,
           async () => {
             await ensureFreshStateBeforeWrite();
             const freshInv = getPlayerInventory(memberId);
@@ -9755,16 +9786,19 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
             if (!freshItem) return;
 
             const freshSim = runChronologicalSimulation();
-            const candidates = freshSim.sortedLeaderboard.slice(0, 3).filter(r => r.member.id !== memberId);
-            if (candidates.length === 0) return;
+            const freshLeader = freshSim.sortedLeaderboard[0];
+            const freshIsUserLeader = Boolean(freshLeader && freshLeader.member.id === memberId);
+            const freshTargetRow = freshIsUserLeader ? freshSim.sortedLeaderboard[1] : freshLeader;
+            if (!freshTargetRow) return;
 
-            const victim = candidates[Math.floor(Math.random() * candidates.length)].member;
+            const victim = freshTargetRow.member;
+            const roleLabel = freshIsUserLeader ? 'wiceliderowi #2' : 'liderowi #1';
             const taxAmount = Math.floor(Math.random() * 6) + 5; // 5..10 PC
             const nowStamp = formatNowTimestamp();
 
             freshItem.used = true;
             freshItem.usedAt = nowStamp;
-            freshItem.usedNote = `Opodatkowano: ${victim.name} (-${taxAmount} PC)`;
+            freshItem.usedNote = `Opodatkowano (${roleLabel}): ${victim.name} (-${taxAmount} PC)`;
 
             appState.events.unshift({
               id: 'ev_tax_' + Date.now(),
@@ -9780,7 +9814,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
                 [victim.id]: -taxAmount,
                 [memberId]: taxAmount
               },
-              comment: `${member.name} użył karty Podatek od Lidera na ${victim.name}: -${taxAmount} PC dla lidera, +${taxAmount} PC dla ${member.name}!`
+              comment: `${member.name} użył karty Podatek od Lidera na ${victim.name} (${roleLabel}): -${taxAmount} PC dla ${victim.name}, +${taxAmount} PC dla ${member.name}!`
             });
 
             if (appState.advent2026 && Array.isArray(appState.advent2026.feed)) {
@@ -9798,10 +9832,10 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
             await persistState();
             renderAll();
-            showToast(`Podatek od Lidera zadziałał! Zabrano ${taxAmount} PC graczowi ${victim.name}!`, 'success');
+            showToast(`Podatek od Lidera zadziałał! Zabrano ${taxAmount} PC graczowi ${victim.name} (${roleLabel})!`, 'success');
             sendDiscordWebhookNotification(
               `Podatek od Lidera!`,
-              `**${member.name}** użył karty **Podatek od Lidera** i pobrał **${taxAmount} PC** od **${victim.name}** (TOP 3)!`,
+              `**${member.name}** użył karty **Podatek od Lidera** i pobrał **${taxAmount} PC** od **${victim.name}** (${roleLabel})!`,
               0xf59e0b
             );
           }
