@@ -11320,7 +11320,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
     // Aktualizuje WYŁĄCZNIE wygląd przycisków wyboru gracza oraz miejsca #1-#5 bez przebudowywania odtwarzacza <audio>!
     function updateSpotifyQuizSelectionUI() {
       document.querySelectorAll('button[data-sp-owner-btn]').forEach(btn => {
-        const oid = btn.getAttribute('data-sp-owner-btn');
+        const oid = String(btn.getAttribute('data-sp-owner-btn') || '');
         const isSel = spotifyDraftSelection.selectedOwnerIds.has(oid);
         btn.className = `px-3 py-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-between gap-2 ${
           isSel
@@ -11343,15 +11343,17 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
     }
 
     function toggleSpotifyQuizOwnerChoice(questionId, ownerId) {
-      if (spotifyDraftSelection.questionId !== questionId) {
-        spotifyDraftSelection.questionId = questionId;
+      const qid = String(questionId || '');
+      const oid = String(ownerId || '');
+      if (spotifyDraftSelection.questionId !== qid) {
+        spotifyDraftSelection.questionId = qid;
         spotifyDraftSelection.selectedOwnerIds = new Set();
         spotifyDraftSelection.guessedRank = 0;
       }
-      if (spotifyDraftSelection.selectedOwnerIds.has(ownerId)) {
-        spotifyDraftSelection.selectedOwnerIds.delete(ownerId);
+      if (spotifyDraftSelection.selectedOwnerIds.has(oid)) {
+        spotifyDraftSelection.selectedOwnerIds.delete(oid);
       } else {
-        spotifyDraftSelection.selectedOwnerIds.add(ownerId);
+        spotifyDraftSelection.selectedOwnerIds.add(oid);
       }
       updateSpotifyQuizSelectionUI();
     }
@@ -11716,12 +11718,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
       if (!stageEl) return;
 
       // Jeśli przed chwilą zatwierdzono odpowiedź, pokaż kartę z rozstrzygnięciem zanim przejdzie dalej
-      if (spotifyLastFeedback && spotifyLastFeedback.memberId === memberId) {
-        const fbKey = `fb|${memberId}|${fb.title}|${answeredCnt}`;
+      if (spotifyLastFeedback && String(spotifyLastFeedback.memberId) === String(memberId)) {
+        const fb = spotifyLastFeedback;
+        const fbKey = `fb|${memberId}|${fb.title || ''}|${answeredCnt}`;
         if (renderedSpotifyStageKey === fbKey) return;
         renderedSpotifyStageKey = fbKey;
-
-        const fb = spotifyLastFeedback;
         const hit = fb.gainedPts > 0;
         stageEl.innerHTML = `
           <div class="py-5 space-y-4">
