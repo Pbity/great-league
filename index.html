@@ -2863,9 +2863,28 @@
           sub.songs = cleanSongs;
         });
       }
+      if (merged.markets && !Array.isArray(merged.markets) && typeof merged.markets === 'object') {
+        merged.markets = Object.values(merged.markets).filter(x => x && typeof x === 'object');
+      }
+      if (merged.bets && !Array.isArray(merged.bets) && typeof merged.bets === 'object') {
+        merged.bets = Object.values(merged.bets).filter(x => x && typeof x === 'object');
+      }
+      merged.members.forEach(m => {
+        if (m && m.id !== undefined && m.id !== null) m.id = String(m.id);
+      });
+      merged.markets = (merged.markets || []).filter(mkt => mkt && typeof mkt === 'object');
       merged.markets.forEach(mkt => {
+        if (mkt.options && !Array.isArray(mkt.options) && typeof mkt.options === 'object') {
+          mkt.options = Object.values(mkt.options);
+        }
         if (!Array.isArray(mkt.options)) mkt.options = [];
+        mkt.options = mkt.options.filter(o => o && typeof o === 'object');
+
+        if (mkt.wagers && !Array.isArray(mkt.wagers) && typeof mkt.wagers === 'object') {
+          mkt.wagers = Object.values(mkt.wagers);
+        }
         if (!Array.isArray(mkt.wagers)) mkt.wagers = [];
+        mkt.wagers = mkt.wagers.filter(w => w && typeof w === 'object');
       });
 
       if (!merged.multipliers || typeof merged.multipliers !== 'object') {
@@ -5654,7 +5673,12 @@ Zwróć WYŁĄCZNIE czysty JSON:
     }
 
     function renderActiveBetsSection(ratingsMap) {
-      renderActiveMarketsSection(ratingsMap);
+      try {
+        renderActiveMarketsSection(ratingsMap);
+      } catch (err) {
+        console.error('Błąd renderActiveMarketsSection:', err);
+        showToast('Błąd renderowania rynków zakładów: ' + err.message, 'error');
+      }
 
       const container = document.getElementById('activeBetsContainer');
       const badge = document.getElementById('activeBetsCountBadge');
@@ -6924,20 +6948,29 @@ Zwróć WYŁĄCZNIE czysty JSON:
       if (sportsWrap) sportsWrap.classList.toggle('hidden', currentBetsCategoryView === 'OUR');
       if (classicWrap) classicWrap.classList.toggle('hidden', currentBetsCategoryView === 'SPORTS' || activeClassicBetsCount === 0);
 
-      const defaultMyId = (appConfig.myMemberId && appState.members.some(m => m.id === appConfig.myMemberId))
-        ? appConfig.myMemberId
-        : (appState.members[0]?.id || '');
+      const defaultMyId = (appConfig.myMemberId && appState.members.some(m => String(m.id) === String(appConfig.myMemberId)))
+        ? String(appConfig.myMemberId)
+        : String(appState.members[0]?.id || '');
+
+      const safeRenderCard = (mkt) => {
+        try {
+          return renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId);
+        } catch (err) {
+          console.error('Błąd renderowania zakładu:', mkt, err);
+          return `<div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-4 text-xs text-rose-200">Błąd wyświetlania zakładu „${escapeHtml(mkt?.title || '')}”: ${escapeHtml(err.message)}</div>`;
+        }
+      };
 
       if (ourMarkets.length === 0) {
         ourContainer.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-zinc-500">Brak aktywnych zakładów ekipy.</div>`;
       } else {
-        ourContainer.innerHTML = ourMarkets.map(mkt => renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId)).join('');
+        ourContainer.innerHTML = ourMarkets.map(safeRenderCard).join('');
       }
 
       if (sportsMarkets.length === 0) {
         sportsContainer.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-zinc-500">Brak aktywnych zakładów sportowych.</div>`;
       } else {
-        sportsContainer.innerHTML = sportsMarkets.map(mkt => renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId)).join('');
+        sportsContainer.innerHTML = sportsMarkets.map(safeRenderCard).join('');
       }
     }
 
@@ -9320,18 +9353,24 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     };
 
     function getAdventActiveMemberId() {
-      if (appConfig.myMemberId && (appState.members || []).some(m => m.id === appConfig.myMemberId)) {
-        return appConfig.myMemberId;
+      const targetId = String(appConfig.myMemberId || '');
+      if (targetId && (appState.members || []).some(m => String(m.id) === targetId)) {
+        return targetId;
       }
-      return appState.members?.[0]?.id || '';
+      return String(appState.members?.[0]?.id || '');
     }
 
     function getPlayerInventory(memberId) {
       if (!appState.inventories || typeof appState.inventories !== 'object' || Array.isArray(appState.inventories)) {
         appState.inventories = {};
       }
-      if (!Array.isArray(appState.inventories[memberId])) {
+      const raw = appState.inventories[memberId];
+      if (raw && !Array.isArray(raw) && typeof raw === 'object') {
+        appState.inventories[memberId] = Object.values(raw).filter(it => it && typeof it === 'object');
+      } else if (!Array.isArray(raw)) {
         appState.inventories[memberId] = [];
+      } else {
+        appState.inventories[memberId] = raw.filter(it => it && typeof it === 'object');
       }
       return appState.inventories[memberId];
     }
