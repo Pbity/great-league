@@ -10610,9 +10610,14 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     // Automatyczne odświeżenie pojedynczego utworu, gdy odtwarzacz <audio> zgłosi błąd odtwarzania (np. wygasły link u innego gracza lub w trybie Incognito)
     const retriedAudioTitles = new Set();
 
-    async function handleSpotifyAudioPlaybackError(titleKey) {
-      if (!titleKey || retriedAudioTitles.has(titleKey)) return;
+    async function handleSpotifyAudioPlaybackError(titleKey, forceManual = false) {
+      if (!titleKey) return;
+      if (!forceManual && retriedAudioTitles.has(titleKey)) return;
       retriedAudioTitles.add(titleKey);
+
+      if (forceManual) {
+        showToast('Odświeżanie próbki audio 30s z iTunes / Deezer...', 'info');
+      }
 
       const sp = ensureSpotifyWrappedState();
       let updated = false;
@@ -10631,7 +10636,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           const s = sub.songs['s' + r];
           if (s && normalizeMatchStr(s.title) === titleKey) {
             const hit = await fetchBestAudioPreviewForSong(s, hints);
-            if (hit && hit.previewUrl && hit.previewUrl !== s.previewUrl) {
+            if (hit && hit.previewUrl) {
               s.previewUrl = hit.previewUrl;
               if (hit.artworkUrl) s.artworkUrl = hit.artworkUrl;
               updated = true;
@@ -10644,6 +10649,9 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         await persistState();
         renderedSpotifyStageKey = '';
         renderSpotifyWrappedTab();
+        if (forceManual) showToast('Odświeżono próbkę audio!', 'success');
+      } else if (forceManual) {
+        showToast('Nie udało się pobrać świeżego linku audio dla tego utworu — użyj przycisku "Odsłoń tytuł".', 'warn');
       }
     }
 
@@ -11814,6 +11822,9 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
       }).join('');
 
       const safeTitleKey = escapeHtml(nextQ.key || normalizeMatchStr(nextQ.title));
+      if (isPreviewUrlMissingOrExpired(nextQ.previewUrl)) {
+        handleSpotifyAudioPlaybackError(nextQ.key || normalizeMatchStr(nextQ.title), false);
+      }
 
       stageEl.innerHTML = `
         <div class="space-y-4">
@@ -11852,8 +11863,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
               </div>
             `}
 
-            ${nextQ.previewUrl
-              ? `<audio controls autoplay src="${escapeHtml(nextQ.previewUrl)}" onerror="handleSpotifyAudioPlaybackError('${safeTitleKey}')" class="w-full h-10"></audio>`
+            ${nextQ.previewUrl && !isPreviewUrlMissingOrExpired(nextQ.previewUrl)
+              ? `<div class="flex items-center gap-2">
+                  <audio controls autoplay src="${escapeHtml(nextQ.previewUrl)}" onerror="handleSpotifyAudioPlaybackError('${safeTitleKey}', false)" class="flex-1 h-10"></audio>
+                  <button type="button" onclick="handleSpotifyAudioPlaybackError('${safeTitleKey}', true)" title="Odśwież link audio, jeśli odtwarzacz pokazuje 0:00" class="px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] font-semibold shrink-0 transition">↻ Audio</button>
+                </div>`
               : `<div class="text-xs text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
                   <span>Ładowanie próbki audio 30s z iTunes/Deezer...</span>
                   <button type="button" onclick="hydrateSpotifyAudioPreviews(true, false)" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-bold text-[11px]">
