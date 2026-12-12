@@ -6782,6 +6782,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
       const draftStakeVal = marketDraftStakes[mkt.id] !== undefined ? marketDraftStakes[mkt.id] : fixedStake;
       const selectedMemberId = marketDraftMembers[mkt.id] || defaultMyId;
       const lockedNow = isItemEffectivelyLocked(mkt);
+      const previewBoostActive = isAiHouse && Boolean(marketDraftBoostPreview[mkt.id]);
 
       const memberOptionsHtml = appState.members.map(m => {
         const elo = Math.round(ratingsMap[m.id] || START_ELO);
@@ -6805,7 +6806,6 @@ Zwróć WYŁĄCZNIE czysty JSON:
           ? optWagers.reduce((s, w) => s + (Number(w.stake) || 0), 0)
           : optWagers.length * fixedStake;
         const oddsNum = Number(opt.odds) || 1.65;
-        const previewBoostActive = isAiHouse && Boolean(marketDraftBoostPreview[mkt.id]);
         const previewBoostedOdds = Math.round(oddsNum * 1.25 * 100) / 100;
 
         const bettorsHtml = optWagers.length > 0 ? `
