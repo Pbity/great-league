@@ -1229,6 +1229,27 @@
               </table>
             </div>
           </div>
+
+          <!-- Historia Meczy Ligi Dwójek (2v2) -->
+          <div class="glass rounded-xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <span>Historia Meczy 2v2 (<span id="matches2v2CountBadge">0</span>)</span>
+                </h3>
+                <p class="text-[11px] text-zinc-400">Pełny zapis meczów 2v2 (bohaterowie, DMG, duety) — zasila również kontekst AI w zakładce Wrapped</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="filter2v2Player" onchange="renderMatches2v2History()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
+                  <option value="ALL">Wszyscy gracze 2v2</option>
+                </select>
+                <select id="filter2v2Season" onchange="renderMatches2v2History()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
+                  <option value="ALL">Wszystkie sezony</option>
+                </select>
+              </div>
+            </div>
+            <div id="matches2v2HistoryContainer" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+          </div>
         </div>
 
         <!-- PRAWA KOLUMNA LIGI 2v2 (5 kolumn): Rekordy + Protokół Markdown -->
@@ -2926,6 +2947,23 @@
         if (!Array.isArray(merged.league2v2.currentSessionMatches)) merged.league2v2.currentSessionMatches = [];
         if (!Array.isArray(merged.league2v2.slides)) merged.league2v2.slides = [];
         if (!Array.isArray(merged.league2v2.history)) merged.league2v2.history = [];
+        if (!Array.isArray(merged.league2v2.matchLog)) {
+          merged.league2v2.matchLog = [];
+          // Backfill z istniejącej historii obecnego sezonu
+          const curS = merged.league2v2.seasonNumber || 1;
+          [...merged.league2v2.history].reverse().forEach((h, i) => {
+            if (h && h.report) {
+              const ts = h.timestamp || new Date().toISOString();
+              merged.league2v2.matchLog.push({
+                id: 'm2v2_bf_' + i + '_' + ts.slice(0, 10),
+                season: curS,
+                timestamp: ts,
+                date: String(ts).slice(0, 10),
+                ...h.report
+              });
+            }
+          });
+        }
         Object.values(merged.league2v2.players).forEach(p => {
           if (!Array.isArray(p.form)) p.form = [];
         });
@@ -4337,9 +4375,19 @@ Zwróć WYŁĄCZNIE czysty JSON:
         }
       });
 
+      const nowIso = new Date().toISOString();
+      const matchId2v2 = 'm2v2_' + Date.now();
       l2v2.lastMatchReport = report;
       l2v2.currentSessionMatches.push(report);
-      l2v2.history.push({ snapshot, report, timestamp: new Date().toISOString() });
+      l2v2.history.push({ id: matchId2v2, snapshot, report, timestamp: nowIso });
+      if (!Array.isArray(l2v2.matchLog)) l2v2.matchLog = [];
+      l2v2.matchLog.unshift({
+        id: matchId2v2,
+        season: l2v2.seasonNumber || 1,
+        timestamp: nowIso,
+        date: nowIso.slice(0, 10),
+        ...report
+      });
 
       closeVerifyPanel2v2();
       await persistState();
@@ -4365,6 +4413,13 @@ Zwróć WYŁĄCZNIE czysty JSON:
           l2v2.records = last.snapshot.records;
           l2v2.lastMatchReport = last.snapshot.lastMatchReport;
           l2v2.currentSessionMatches = last.snapshot.currentSessionMatches;
+          if (Array.isArray(l2v2.matchLog) && l2v2.matchLog.length > 0) {
+            if (last.id) {
+              l2v2.matchLog = l2v2.matchLog.filter(m => m.id !== last.id);
+            } else {
+              l2v2.matchLog.shift();
+            }
+          }
           await persistState();
           renderAll();
           showToast('Cofnięto ostatni mecz 2v2.', 'info');
@@ -4854,6 +4909,90 @@ Zwróć WYŁĄCZNIE czysty JSON:
       `;
 
       document.getElementById('protocolOutput2v2').textContent = generateMarkdownProtocol2v2();
+      renderMatches2v2History();
+    }
+
+    function renderMatches2v2History() {
+      const container = document.getElementById('matches2v2HistoryContainer');
+      const countBadge = document.getElementById('matches2v2CountBadge');
+      const playerSel = document.getElementById('filter2v2Player');
+      const seasonSel = document.getElementById('filter2v2Season');
+      if (!container) return;
+
+      const log = Array.isArray(appState.league2v2?.matchLog) ? appState.league2v2.matchLog : [];
+
+      // Aktualizuj filtry graczy i sezonów
+      if (playerSel) {
+        const curP = playerSel.value || 'ALL';
+        const pSet = new Set(Object.keys(appState.league2v2?.players || {}));
+        log.forEach(m => {
+          [m.w1?.name, m.w2?.name, m.l1?.name, m.l2?.name].filter(Boolean).forEach(n => pSet.add(n));
+        });
+        playerSel.innerHTML = `<option value="ALL">Wszyscy gracze 2v2</option>` +
+          [...pSet].sort().map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        playerSel.value = (curP !== 'ALL' && pSet.has(curP)) ? curP : 'ALL';
+      }
+
+      if (seasonSel) {
+        const curS = seasonSel.value || 'ALL';
+        const sSet = new Set();
+        log.forEach(m => { if (m.season) sSet.add(String(m.season)); });
+        const seasonsSorted = [...sSet].sort((a, b) => Number(b) - Number(a));
+        seasonSel.innerHTML = `<option value="ALL">Wszystkie sezony</option>` +
+          seasonsSorted.map(s => `<option value="${s}">Sezon #${s}</option>`).join('');
+        seasonSel.value = (curS !== 'ALL' && sSet.has(curS)) ? curS : 'ALL';
+      }
+
+      const fPlayer = playerSel?.value || 'ALL';
+      const fSeason = seasonSel?.value || 'ALL';
+
+      const filtered = log.filter(m => {
+        if (fSeason !== 'ALL' && String(m.season || 1) !== fSeason) return false;
+        if (fPlayer !== 'ALL') {
+          const names = [m.w1?.name, m.w2?.name, m.l1?.name, m.l2?.name];
+          if (!names.includes(fPlayer)) return false;
+        }
+        return true;
+      });
+
+      if (countBadge) countBadge.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-zinc-500">Brak zapisanych meczów 2v2 dla wybranych filtrów. Nowe mecze będą pojawiać się tutaj automatycznie.</div>`;
+        return;
+      }
+
+      const fmtDmg = (d) => d ? `${Math.round(Number(d) / 1000)}k` : '0k';
+
+      container.innerHTML = filtered.slice(0, 60).map(m => {
+        const dateTxt = m.date || (m.timestamp ? String(m.timestamp).slice(0, 10) : '');
+        const sTag = m.season ? `S${m.season}` : 'S1';
+        return `
+          <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5 font-mono">
+                <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold">${sTag}</span>
+                <span class="text-zinc-400">${escapeHtml(dateTxt)}</span>
+                ${m.duration ? `<span class="text-zinc-500">• ${escapeHtml(m.duration)}</span>` : ''}
+              </div>
+              <span class="font-mono font-bold text-emerald-400">±${m.delta || 0} ELO</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="bg-emerald-950/25 border border-emerald-500/25 rounded-lg px-2.5 py-1.5 space-y-0.5">
+                <div class="text-[10px] font-bold uppercase text-emerald-400">Wygrani (+${m.delta || 0})</div>
+                <div class="text-white font-semibold truncate">${escapeHtml(m.w1?.name || '?')} <span class="text-zinc-400 font-normal">(${escapeHtml(m.w1?.champ || '-')} · ${fmtDmg(m.w1?.dmg)})</span></div>
+                <div class="text-white font-semibold truncate">${escapeHtml(m.w2?.name || '?')} <span class="text-zinc-400 font-normal">(${escapeHtml(m.w2?.champ || '-')} · ${fmtDmg(m.w2?.dmg)})</span></div>
+              </div>
+              <div class="bg-rose-950/25 border border-rose-500/25 rounded-lg px-2.5 py-1.5 space-y-0.5">
+                <div class="text-[10px] font-bold uppercase text-rose-400">Przegrani (-${m.delta || 0})</div>
+                <div class="text-zinc-200 font-semibold truncate">${escapeHtml(m.l1?.name || '?')} <span class="text-zinc-400 font-normal">(${escapeHtml(m.l1?.champ || '-')} · ${fmtDmg(m.l1?.dmg)})</span></div>
+                <div class="text-zinc-200 font-semibold truncate">${escapeHtml(m.l2?.name || '?')} <span class="text-zinc-400 font-normal">(${escapeHtml(m.l2?.champ || '-')} · ${fmtDmg(m.l2?.dmg)})</span></div>
+              </div>
+            </div>
+            ${m.trivia ? `<div class="text-[11px] text-zinc-400 italic">${escapeHtml(m.trivia)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function generateMarkdownProtocol2v2() {
@@ -5931,6 +6070,74 @@ Zwróć WYŁĄCZNIE czysty JSON:
         .map(ev => formatEventLineForAI(ev))
         .join('\n');
 
+      // Historia meczy 2v2 + agregaty (duety, bohaterowie, średni DMG)
+      const log2v2 = Array.isArray(l2v2.matchLog) ? l2v2.matchLog : [];
+      let history2v2Block = '';
+      if (log2v2.length > 0) {
+        const duo2v2 = {};
+        const champStats = {};
+        const dmgStats = {};
+
+        log2v2.forEach(m => {
+          const wPair = [m.w1?.name, m.w2?.name].filter(Boolean).sort().join(' & ');
+          const lPair = [m.l1?.name, m.l2?.name].filter(Boolean).sort().join(' & ');
+          if (wPair) {
+            if (!duo2v2[wPair]) duo2v2[wPair] = { w: 0, l: 0 };
+            duo2v2[wPair].w += 1;
+          }
+          if (lPair) {
+            if (!duo2v2[lPair]) duo2v2[lPair] = { w: 0, l: 0 };
+            duo2v2[lPair].l += 1;
+          }
+          [[m.w1, true], [m.w2, true], [m.l1, false], [m.l2, false]].forEach(([pl, won]) => {
+            if (!pl || !pl.name) return;
+            if (!dmgStats[pl.name]) dmgStats[pl.name] = { total: 0, games: 0, max: 0, maxChamp: '' };
+            const d = Number(pl.dmg) || 0;
+            dmgStats[pl.name].total += d;
+            dmgStats[pl.name].games += 1;
+            if (d > dmgStats[pl.name].max) {
+              dmgStats[pl.name].max = d;
+              dmgStats[pl.name].maxChamp = pl.champ || '';
+            }
+            if (pl.champ && pl.champ !== '-') {
+              const ck = `${pl.name}:${pl.champ}`;
+              if (!champStats[ck]) champStats[ck] = { player: pl.name, champ: pl.champ, w: 0, l: 0 };
+              if (won) champStats[ck].w += 1; else champStats[ck].l += 1;
+            }
+          });
+        });
+
+        const duoLines = Object.entries(duo2v2)
+          .sort((a, b) => (b[1].w + b[1].l) - (a[1].w + a[1].l))
+          .slice(0, 10)
+          .map(([pair, st]) => `${pair}: ${st.w}W-${st.l}L`)
+          .join('; ');
+
+        const dmgLines = Object.entries(dmgStats)
+          .sort((a, b) => (b[1].total / Math.max(1, b[1].games)) - (a[1].total / Math.max(1, a[1].games)))
+          .map(([name, st]) => `${name}: śr. ${Math.round(st.total / Math.max(1, st.games) / 1000)}k DMG (max ${Math.round(st.max / 1000)}k na ${st.maxChamp || '-'}, ${st.games} gier)`)
+          .join('; ');
+
+        const topChampsLines = Object.values(champStats)
+          .sort((a, b) => (b.w + b.l) - (a.w + a.l))
+          .slice(0, 12)
+          .map(c => `${c.player} na ${c.champ} (${c.w}W-${c.l}L)`)
+          .join('; ');
+
+        const recent2v2Lines = log2v2.slice(0, 30).map(m => {
+          const fmtP = (p) => `${p?.name || '?'}(${p?.champ || '-'}, ${Math.round((Number(p?.dmg) || 0) / 1000)}k)`;
+          return `- [S${m.season || 1} ${m.date || ''} ${m.duration || ''}] WYGRANI (+${m.delta || 0}): ${fmtP(m.w1)} & ${fmtP(m.w2)} vs PRZEGRANI (-${m.delta || 0}): ${fmtP(m.l1)} & ${fmtP(m.l2)}${m.trivia ? ' — ' + m.trivia : ''}`;
+        }).join('\n');
+
+        history2v2Block = `
+=== HISTORIA MECZY LIGI DWÓJEK 2v2 (Łącznie zapisano: ${log2v2.length} meczy, ostatnie 30 poniżej) ===
+Duety 2v2: ${duoLines || 'brak'}
+Średni DMG w 2v2: ${dmgLines || 'brak'}
+Najczęstsze picki bohaterów: ${topChampsLines || 'brak'}
+Ostatnie mecze 2v2:
+${recent2v2Lines}`;
+      }
+
       return `=== TABELA #1: GŁÓWNY RANKING EKIPY (Waluta: PUNKTY CHWAŁY – PC, start od 1000 PC) ===
 ${mainTableLines || 'Brak graczy'}
 Ogólny bilans bezpośrednich pojedynków H2H (wszystkie spotkania + zakłady): ${h2hSummary || 'brak'}
@@ -5940,7 +6147,7 @@ ${historyLines || 'Brak historii wydarzeń i zakładów'}
 
 === TABELA #2: LIGA DWÓJEK 2v2 – SEZON #${l2v2.seasonNumber || 1} (Waluta: SEZONOWE 2v2 ELO, start od 1000 ELO) ===
 ${table2v2Lines || 'Brak graczy 2v2'}
-${records2v2Line}`;
+${records2v2Line}${history2v2Block}`;
     }
 
     async function generateBetsWithAI() {
