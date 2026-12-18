@@ -2012,6 +2012,14 @@
           <input type="text" id="cmTitleInput" placeholder="Np. Kto wykręci najwięcej DMG w tym meczu? / Czy Tomek rzuci powyżej 120 pkt?" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500" />
         </div>
 
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900/80 border border-zinc-800 rounded-lg px-3 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <label for="cmCreatorSelect" class="font-medium text-zinc-300 shrink-0">Twórca zakładu:</label>
+            <select id="cmCreatorSelect" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-amber-500"></select>
+          </div>
+          <span id="cmVerifiedStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded border border-zinc-700 bg-zinc-950 text-zinc-400">Kursy ręczne · bez prowizji</span>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-medium text-indigo-300 mb-1">Dział zakładu</label>
@@ -2022,7 +2030,7 @@
           </div>
           <div>
             <label class="block font-medium text-zinc-300 mb-1">Tryb rozliczania</label>
-            <select id="cmModeSelect" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+            <select id="cmModeSelect" onchange="updateCmVerifiedStatusUI()" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
               <option value="AI_HOUSE">vs Krupier AI (Ujemne EV)</option>
               <option value="PARIMUTUEL">Wspólna Pula (0% marży)</option>
             </select>
@@ -2054,16 +2062,16 @@
             </div>
           </div>
           <div class="grid grid-cols-12 gap-2 items-center">
-            <input type="text" id="cmOpt1Label" value="Tak / Opcja A" placeholder="Opcja 1" class="col-span-8 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
-            <input type="number" id="cmOpt1Odds" value="1.65" step="0.05" min="1.05" max="10" class="col-span-4 bg-zinc-950 border border-rose-500/40 rounded-lg px-2.5 py-2 text-right font-mono text-rose-300" title="Kurs AI (z ujemnym EV)" />
+            <input type="text" id="cmOpt1Label" value="Tak / Opcja A" placeholder="Opcja 1" oninput="updateCmVerifiedStatusUI()" class="col-span-8 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
+            <input type="number" id="cmOpt1Odds" value="1.65" step="0.05" min="1.05" max="10" oninput="updateCmVerifiedStatusUI()" class="col-span-4 bg-zinc-950 border border-rose-500/40 rounded-lg px-2.5 py-2 text-right font-mono text-rose-300" title="Kurs AI (z ujemnym EV)" />
           </div>
           <div class="grid grid-cols-12 gap-2 items-center">
-            <input type="text" id="cmOpt2Label" value="Nie / Opcja B" placeholder="Opcja 2" class="col-span-8 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
-            <input type="number" id="cmOpt2Odds" value="1.65" step="0.05" min="1.05" max="10" class="col-span-4 bg-zinc-950 border border-rose-500/40 rounded-lg px-2.5 py-2 text-right font-mono text-rose-300" title="Kurs AI (z ujemnym EV)" />
+            <input type="text" id="cmOpt2Label" value="Nie / Opcja B" placeholder="Opcja 2" oninput="updateCmVerifiedStatusUI()" class="col-span-8 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
+            <input type="number" id="cmOpt2Odds" value="1.65" step="0.05" min="1.05" max="10" oninput="updateCmVerifiedStatusUI()" class="col-span-4 bg-zinc-950 border border-rose-500/40 rounded-lg px-2.5 py-2 text-right font-mono text-rose-300" title="Kurs AI (z ujemnym EV)" />
           </div>
           <div class="grid grid-cols-12 gap-2 items-center">
-            <input type="text" id="cmOpt3Label" value="" placeholder="Opcja 3 (opcjonalnie, zostaw puste dla 2 opcji)" class="col-span-8 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
-            <input type="number" id="cmOpt3Odds" value="2.35" step="0.05" min="1.05" max="15" class="col-span-4 bg-zinc-950 border border-rose-500/40 rounded-lg px-2.5 py-2 text-right font-mono text-rose-300" title="Kurs AI (z ujemnym EV)" />
+            <input type="text" id="cmOpt3Label" value="" placeholder="Opcja 3 (opcjonalnie, zostaw puste dla 2 opcji)" oninput="updateCmVerifiedStatusUI()" class="col-span-8 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
+            <input type="number" id="cmOpt3Odds" value="2.35" step="0.05" min="1.05" max="15" oninput="updateCmVerifiedStatusUI()" class="col-span-4 bg-zinc-950 border border-rose-500/40 rounded-lg px-2.5 py-2 text-right font-mono text-rose-300" title="Kurs AI (z ujemnym EV)" />
           </div>
         </div>
       </div>
@@ -2203,7 +2211,7 @@
                 Automatyczne Rozliczanie Zakładów (Sport: ESPN/Sieć/Screen • Ekipa: Bot AI)
               </h4>
               <p class="text-[11px] text-zinc-400 mt-0.5">
-                1) <strong>ESPN API</strong> sprawdza za darmo (0 zapytań AI) Ekstraklasę, wszystkie duże ligi i puchary Europy, turnieje międzynarodowe (MŚ, Euro, Liga Narodów, Copa América) oraz NBA/NHL/UFC z ostatnich 5 dni. 2) <strong>Gemini Search</strong> rozlicza 1 zbiorczym zapytaniem pozostałe mecze (Ekstraklasa, KSW, F1, tenis, over/under) używając lokalnego klucza z przeglądarki. 3) Nadal możesz wkleić screen (<code class="text-amber-300 font-mono">Ctrl+V</code>).
+                1) <strong>ESPN API</strong> sprawdza za darmo (0 zapytań AI) Ekstraklasę, wszystkie duże ligi i puchary Europy, turnieje międzynarodowe (MŚ, Euro, Liga Narodów, Copa América) oraz NBA/NHL/UFC z ostatnich 7 dni (2-etapowy fallback lig + ochrona AET/PEN). 2) <strong>Gemini Search</strong> rozlicza 1 zbiorczym zapytaniem pozostałe mecze (Ekstraklasa, KSW, F1, tenis, over/under) używając lokalnego klucza z przeglądarki. 3) Nadal możesz wkleić screen (<code class="text-amber-300 font-mono">Ctrl+V</code>).
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2312,7 +2320,7 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div class="bg-zinc-950/80 border border-rose-500/30 rounded-lg p-2.5">
-              <label class="block text-[11px] text-rose-300 font-semibold">Marża Kasyna AI (%)</label>
+              <label class="block text-[11px] text-rose-300 font-semibold">Marża kasyna AI i bazowa prowizja twórcy (%)</label>
               <input type="number" id="admMultHouseMargin" min="0" max="60" step="1" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono font-bold text-white" />
               <span class="text-[10px] text-zinc-500">Domyślnie: 18% (EV -18%)</span>
             </div>
@@ -2360,6 +2368,51 @@
               <div class="flex gap-1.5 mt-1">
                 <input type="number" id="admCatTripK" class="w-1/2 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-white" title="K-Factor" />
                 <input type="number" id="admCatTripShield" class="w-1/2 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-emerald-300" title="Tarcza" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950/80 border border-amber-500/30 rounded-lg p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Prowizja twórcy zakładu (tylko AI_HOUSE + kursy zweryfikowane)</label>
+              <span class="text-[10px] text-zinc-400">Obrót liczony bez stawki twórcy i bez Freebetów do 20 PC</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10px] text-zinc-300 font-semibold">Min. innych graczy (baza)</label>
+                <input type="number" id="admCreatorSportsMinBettors" min="1" max="20" step="1" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-white" />
+                <span class="text-[10px] text-zinc-500">Domyślnie: 1</span>
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-300 font-semibold">Limit prowizji / zakład (PC)</label>
+                <input type="number" id="admCreatorCommissionCapPc" min="0" max="500" step="1" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-white" />
+                <span class="text-[10px] text-zinc-500">0 = brak limitu</span>
+              </div>
+              <div class="col-span-2 flex items-center pt-3">
+                <label class="inline-flex items-center gap-2 text-xs text-amber-200 cursor-pointer font-semibold">
+                  <input type="checkbox" id="admCreatorOurBonusEnabled" class="rounded bg-zinc-900 border-zinc-700 text-amber-500 focus:ring-0" />
+                  <span>Dodatkowy bonus dla zakładów Ekipy (OUR)</span>
+                </label>
+              </div>
+              <div>
+                <label class="block text-[10px] text-amber-300 font-semibold">Tryb bonusu Ekipy</label>
+                <select id="admCreatorOurBonusMode" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-white">
+                  <option value="EXTRA_PCT">Dodatkowy % od obrotu</option>
+                  <option value="FLAT_PC">Stała kwota w PC</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-300 font-semibold">Bonus % (EXTRA_PCT)</label>
+                <input type="number" id="admCreatorOurBonusPct" min="0" max="50" step="1" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-300 font-semibold">Bonus stały PC (FLAT_PC)</label>
+                <input type="number" id="admCreatorOurBonusFlat" min="0" max="100" step="0.5" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-300 font-semibold">Min. innych graczy (bonus OUR)</label>
+                <input type="number" id="admCreatorOurMinBettors" min="1" max="20" step="1" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 font-mono text-white" />
+                <span class="text-[10px] text-zinc-500">Domyślnie: 3</span>
               </div>
             </div>
           </div>
@@ -2633,6 +2686,13 @@
 
     const DEFAULT_MULTIPLIERS = {
       houseMargin: 18,
+      creatorSportsMinBettors: 1,
+      creatorOurBonusEnabled: true,
+      creatorOurBonusMode: 'EXTRA_PCT',
+      creatorOurBonusPct: 5,
+      creatorOurBonusFlat: 5,
+      creatorOurMinBettors: 3,
+      creatorCommissionCapPc: 0,
       kFactor2v2: 32,
       season2v2TransferPct: 10,
       synergyBonusPct: 10,
@@ -2906,6 +2966,8 @@
         }
         if (!Array.isArray(mkt.wagers)) mkt.wagers = [];
         mkt.wagers = mkt.wagers.filter(w => w && typeof w === 'object');
+        if (typeof mkt.creatorId !== 'string') mkt.creatorId = mkt.creatorId ? String(mkt.creatorId) : '';
+        mkt.verifiedOdds = mkt.verifiedOdds === true;
       });
 
       if (!merged.multipliers || typeof merged.multipliers !== 'object') {
@@ -2919,6 +2981,9 @@
             ...(merged.multipliers.categories || {})
           }
         };
+        if (merged.multipliers.creatorOurBonusMode !== 'FLAT_PC' && merged.multipliers.creatorOurBonusMode !== 'EXTRA_PCT') {
+          merged.multipliers.creatorOurBonusMode = 'EXTRA_PCT';
+        }
       }
       applyMultipliersToRuntime(merged.multipliers);
 
@@ -3399,6 +3464,7 @@
           coops: 0,
           skillEloNet: 0,
           betsEloNet: 0,
+          creatorCommissionNet: 0,
           adventEloNet: 0,
           shieldEloNet: 0,
           season2v2Net: 0,
@@ -3422,8 +3488,8 @@
         eventComputedMap[ev.id] = calc;
         const cat = CATEGORIES[ev.category] || CATEGORIES.IRL_SPORT;
 
-        if ((calc.isSeasonTransfer || calc.isBetTransfer || calc.isAdventTransfer) && ev.customDeltas) {
-          for (const [pid, rawDelta] of Object.entries(ev.customDeltas)) {
+        if ((calc.isSeasonTransfer || calc.isBetTransfer || calc.isAdventTransfer) && (ev.customDeltas || ev.creatorCommission)) {
+          for (const [pid, rawDelta] of Object.entries(ev.customDeltas || {})) {
             const delta = Math.round((Number(rawDelta) || 0) * 10) / 10;
             const st = statsMap[pid];
             if (st !== undefined) {
@@ -3442,6 +3508,18 @@
                 else if (delta < 0) st.form.push('L');
                 else st.form.push('C');
               }
+            }
+          }
+          // Prowizja twórcy zakładu: doliczana osobno do PC i betsEloNet, BEZ zmiany wins/losses/form
+          if (calc.isBetTransfer && ev.creatorCommission && ev.creatorCommission.memberId) {
+            const commPid = String(ev.creatorCommission.memberId);
+            const commSt = statsMap[commPid];
+            const commAmt = Math.round((Number(ev.creatorCommission.amount) || 0) * 10) / 10;
+            if (commSt !== undefined && commAmt > 0) {
+              ratingsMap[commPid] = Math.round((ratingsMap[commPid] + commAmt) * 10) / 10;
+              commSt.elo = ratingsMap[commPid];
+              commSt.betsEloNet = Math.round((commSt.betsEloNet + commAmt) * 10) / 10;
+              commSt.creatorCommissionNet = Math.round(((commSt.creatorCommissionNet || 0) + commAmt) * 10) / 10;
             }
           }
           continue;
@@ -5147,7 +5225,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
       const filtered = appState.events.filter(ev => {
         if (catFilter !== 'ALL' && ev.category !== catFilter) return false;
         const customIds = Object.keys(ev.customDeltas || {});
-        const allInEv = [...(ev.winners || []), ...(ev.losers || []), ...customIds];
+        const commMemberId = ev.creatorCommission?.memberId ? [String(ev.creatorCommission.memberId)] : [];
+        const allInEv = [...(ev.winners || []), ...(ev.losers || []), ...customIds, ...commMemberId];
         if (memFilter !== 'ALL' && !allInEv.includes(memFilter)) return false;
         return true;
       });
@@ -5176,6 +5255,15 @@ Zwróć WYŁĄCZNIE czysty JSON:
             return `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${cls}">${escapeHtml(m.name)}: ${sign}${d.toFixed(1)} PC</span>`;
           }).join('');
 
+          let commBadgeHtml = '';
+          if (ev.creatorCommission && ev.creatorCommission.memberId && Number(ev.creatorCommission.amount) > 0) {
+            const cm = getMemberMap().get(String(ev.creatorCommission.memberId));
+            const cmAmt = Math.round((Number(ev.creatorCommission.amount) || 0) * 10) / 10;
+            const cmName = cm ? cm.name : 'Usunięty gracz';
+            const bonusNote = Number(ev.creatorCommission.crewBonusAmount) > 0 ? ' + bonus Ekipy' : '';
+            commBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/40" title="Obrót innych graczy: ${Number(ev.creatorCommission.turnover || 0).toFixed(0)} PC • Marża bazowa: ${Number(ev.creatorCommission.marginPctUsed || 0)}%${bonusNote}">Twórca (${escapeHtml(cmName)}): +${cmAmt.toFixed(1)} PC (prowizja)</span>`;
+          }
+
           return `
             <div class="bg-zinc-900/80 border border-amber-500/40 rounded-xl p-4 transition">
               <div class="flex items-start justify-between gap-3">
@@ -5190,7 +5278,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
                   <span class="text-xs font-bold text-amber-300">${(ev.mode === 'SPOTIFY_TRANSFER' || ev.category === 'SPOTIFY_WRAPPED_2026') ? 'Spotify Wrapped 2026' : ((ev.mode === 'ADVENT_TRANSFER' || ev.category === 'ADVENT_2026') ? 'Kalendarz Adwentowy 2026' : (ev.mode === 'BET_TRANSFER' || ev.category === 'BET_ELO' ? 'Rozliczenie Zakładu (PC)': 'Transfer Sezonu 2v2 → PC'))}</span>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5 mt-3">${badges}</div>
+              <div class="flex flex-wrap gap-1.5 mt-3">${badges}${commBadgeHtml}</div>
               <div class="mt-3 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-300">
                 <span class="italic">${escapeHtml(ev.comment || '')}</span>
                 <button onclick="deleteEvent('${ev.id}')" class="text-rose-400 hover:text-rose-300 font-semibold ml-3">Cofnij transfer</button>
@@ -6238,21 +6326,29 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
               betType: detectedCat,
               mode: defaultMode,
               defaultStake: Number(item.defaultStake) || 20,
+              creatorId: appConfig.myMemberId || '',
+              verifiedOdds: true,
+              verifiedSource: 'AI',
               detectedStartTime: normTime,
               lockAt: autoLockEnabled ? normTime: '',
               options: applyNegativeEvOdds(item.options)
             };
           });
         } else {
-          // Lokalny generator propozycji, gdy brak klucza API
+          // Lokalny generator propozycji, gdy brak klucza API (niezweryfikowane — bez prowizji twórcy)
           const p1 = appState.members[0]?.name || 'Gracz 1';
           const p2 = appState.members[1]?.name || 'Gracz 2';
           const topic = contextText || 'Dzisiejsze starcie ekipy';
+          const localCreatorId = appConfig.myMemberId || '';
           aiSuggestedMarketsBuffer = [
             {
               title: `${topic} – Kto wypadnie lepiej w głównym starciu?`,
+              betType: inferBetTypeHeuristic({ title: topic }),
               mode: defaultMode,
               defaultStake: 20,
+              creatorId: localCreatorId,
+              verifiedOdds: false,
+              verifiedSource: 'LOCAL',
               options: applyNegativeEvOdds([
                 { label: `Wygra ${p1}`, prob: 0.5 },
                 { label: `Wygra ${p2}`, prob: 0.5 }
@@ -6260,8 +6356,12 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
             },
             {
               title: `${topic} – Linia Over/Under (Czy faworyt przebije oczekiwania?)`,
+              betType: inferBetTypeHeuristic({ title: topic }),
               mode: defaultMode,
               defaultStake: 25,
+              creatorId: localCreatorId,
+              verifiedOdds: false,
+              verifiedSource: 'LOCAL',
               options: applyNegativeEvOdds([
                 { label: 'Powyżej linii (Over – Dominacja)', prob: 0.45 },
                 { label: 'Poniżej linii (Under – Zaskoczenie)', prob: 0.55 }
@@ -6269,8 +6369,12 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
             },
             {
               title: `Zakład specjalny Krupiera AI: Czy dojdzie do dogrywki / tilta?`,
+              betType: inferBetTypeHeuristic({ title: topic }),
               mode: defaultMode,
               defaultStake: 15,
+              creatorId: localCreatorId,
+              verifiedOdds: false,
+              verifiedSource: 'LOCAL',
               options: applyNegativeEvOdds([
                 { label: 'Tak (Będzie gorąco!)', prob: 0.40 },
                 { label: 'Nie (Szybki mecz bez historii)', prob: 0.60 }
@@ -6289,6 +6393,170 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
       }
     }
 
+    // ================= POMOCNICZE FUNKCJE PROWIZJI TWÓRCY I WSPÓLNEGO ROZLICZANIA =================
+    function getDynamicHouseMarginPct() {
+      return Math.min(60, Math.max(0, Number(appState?.multipliers?.houseMargin ?? DEFAULT_MULTIPLIERS.houseMargin)));
+    }
+
+    function getMemberOptionsSelectHtml(selectedId = '', emptyLabel = '— Wybierz twórcę —') {
+      const sel = String(selectedId || '');
+      return `<option value="">${escapeHtml(emptyLabel)}</option>` +
+        (appState.members || []).map(m => `<option value="${escapeHtml(m.id)}" ${String(m.id) === sel ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('');
+    }
+
+    function getWagerRiskStake(w) {
+      const s = Number(w?.stake) || 0;
+      return w?.freebet ? Math.max(0, s - 20) : s;
+    }
+
+    function computeCreatorCommission(mkt) {
+      if (!mkt || mkt.mode !== 'AI_HOUSE' || mkt.verifiedOdds !== true) return null;
+      const creatorId = mkt.creatorId ? String(mkt.creatorId) : '';
+      if (!creatorId) return null;
+      const creatorExists = (appState.members || []).some(m => String(m.id) === creatorId);
+      if (!creatorExists) return null;
+
+      const otherWagers = (mkt.wagers || []).filter(w => w && String(w.memberId) !== creatorId);
+      const otherBettorsCount = new Set(otherWagers.map(w => String(w.memberId))).size;
+      const turnover = Math.round(otherWagers.reduce((sum, w) => sum + getWagerRiskStake(w), 0) * 10) / 10;
+
+      const mult = appState.multipliers || DEFAULT_MULTIPLIERS;
+      const marginPctUsed = getDynamicHouseMarginPct();
+      const betType = getEffectiveBetType(mkt);
+      const minBase = Math.max(1, Number(mult.creatorSportsMinBettors ?? DEFAULT_MULTIPLIERS.creatorSportsMinBettors));
+
+      if (otherBettorsCount < minBase || turnover <= 0) return null;
+
+      const rawBase = turnover * (marginPctUsed / 100);
+      let rawCrewBonus = 0;
+      const ourMin = Math.max(1, Number(mult.creatorOurMinBettors ?? DEFAULT_MULTIPLIERS.creatorOurMinBettors));
+      if (betType === 'OUR' && mult.creatorOurBonusEnabled !== false && otherBettorsCount >= ourMin) {
+        if (mult.creatorOurBonusMode === 'FLAT_PC') {
+          rawCrewBonus = Math.max(0, Number(mult.creatorOurBonusFlat ?? DEFAULT_MULTIPLIERS.creatorOurBonusFlat));
+        } else {
+          const extraPct = Math.max(0, Number(mult.creatorOurBonusPct ?? DEFAULT_MULTIPLIERS.creatorOurBonusPct));
+          rawCrewBonus = turnover * (extraPct / 100);
+        }
+      }
+
+      let amount = Math.round((rawBase + rawCrewBonus) * 10) / 10;
+      const cap = Number(mult.creatorCommissionCapPc ?? 0);
+      if (cap > 0) {
+        amount = Math.min(amount, Math.round(cap * 10) / 10);
+      }
+      if (amount <= 0) return null;
+
+      return {
+        memberId: creatorId,
+        amount,
+        baseAmount: Math.round(rawBase * 10) / 10,
+        crewBonusAmount: Math.round(rawCrewBonus * 10) / 10,
+        turnover,
+        otherBettorsCount,
+        betType,
+        marginPctUsed
+      };
+    }
+
+    function formatCreatorCommissionComment(comm) {
+      if (!comm || !(comm.amount > 0)) return '';
+      const creator = getMemberMap().get(String(comm.memberId));
+      const creatorName = creator ? creator.name : 'Twórca';
+      const bonusTxt = comm.crewBonusAmount > 0 ? ' (w tym bonus Ekipy)' : '';
+      return ` [Prowizja twórcy (${creatorName}): +${comm.amount.toFixed(1)} PC z obrotu ${comm.turnover} PC${bonusTxt}]`;
+    }
+
+    function settleMarketIntoEvent(targetMkt, winOpt, options = {}) {
+      const wagers = targetMkt.wagers || [];
+      const winningWagers = wagers.filter(w => w.optionId === winOpt.id);
+      const losingWagers = wagers.filter(w => w.optionId !== winOpt.id);
+
+      if (targetMkt.mode === 'PARIMUTUEL' && (winningWagers.length === 0 || losingWagers.length === 0)) {
+        if (options.allowUnbalancedParimutuel) {
+          targetMkt.status = 'RESOLVED';
+          targetMkt.winningOptionId = winOpt.id;
+          return { event: null, creatorCommission: null };
+        }
+        return { event: null, creatorCommission: null, error: 'UNBALANCED_PARIMUTUEL' };
+      }
+
+      if (wagers.length === 0) {
+        targetMkt.status = 'RESOLVED';
+        targetMkt.winningOptionId = winOpt.id;
+        return { event: null, creatorCommission: null };
+      }
+
+      const customDeltas = {};
+      const winners = [];
+      const losers = [];
+
+      if (targetMkt.mode === 'AI_HOUSE') {
+        const odds = Number(winOpt.odds) || 1.65;
+        wagers.forEach(w => {
+          const s = Number(w.stake) || 20;
+          if (w.optionId === winOpt.id) {
+            const { netProfit } = computeAiHouseWagerProfit(s, odds, Boolean(w.oddsBoost));
+            customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
+            if (!winners.includes(w.memberId)) winners.push(w.memberId);
+          } else {
+            const lossAmt = w.freebet ? Math.max(0, s - 20) : s;
+            customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - lossAmt;
+            if (lossAmt > 0 && !losers.includes(w.memberId)) losers.push(w.memberId);
+          }
+        });
+      } else {
+        const fixedStake = Math.max(1, Number(targetMkt.defaultStake) || 20);
+        const totalLostPot = losingWagers.length * fixedStake;
+        const gainPerWinner = Math.round((totalLostPot / winningWagers.length) * 10) / 10;
+
+        winningWagers.forEach(w => {
+          customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + gainPerWinner;
+          if (!winners.includes(w.memberId)) winners.push(w.memberId);
+        });
+        losingWagers.forEach(w => {
+          customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - fixedStake;
+          if (!losers.includes(w.memberId)) losers.push(w.memberId);
+        });
+      }
+
+      // Efekt DOUBLE_WIN działa wyłącznie na customDeltas graczy — nie podwaja prowizji twórcy
+      const doubledNames = applyDoubleWinBonusToDeltas(customDeltas, targetMkt.title);
+      const doubleNote = doubledNames.length > 0 ? ` [Mnożnik 2x PC: ${doubledNames.join(', ')}]` : '';
+
+      const comm = computeCreatorCommission(targetMkt);
+      const commNote = formatCreatorCommissionComment(comm);
+
+      const isAuto = Boolean(options.sourceLabel && options.sourceLabel !== 'Ręcznie');
+      const modeDesc = targetMkt.mode === 'AI_HOUSE'
+        ? `Krupier AI (Kurs ${Number(winOpt.odds).toFixed(2)}x, ujemne EV)`
+        : `Wspólna Pula (Stała stawka ${targetMkt.defaultStake || 20} PC)`;
+      const baseComment = isAuto
+        ? `Auto-rozliczenie (${options.sourceLabel}, wynik ${options.matchScore || '?'}). Zwycięska opcja: "${winOpt.label}".`
+        : `Rozstrzygnięto rynek (${modeDesc}). Zwycięska opcja: "${winOpt.label}".`;
+
+      const scoreSuffix = (isAuto && options.matchScore) ? ` (${options.matchScore})` : '';
+      const ev = {
+        id: 'ev_mkt_' + Date.now() + (options.eventIdSuffix || ''),
+        title: `Zakład: ${targetMkt.title} → ${winOpt.label}${scoreSuffix}`,
+        category: 'BET_ELO',
+        mode: 'BET_TRANSFER',
+        date: new Date().toISOString().split('T')[0],
+        duration: 15,
+        aiBonus: 0,
+        winners,
+        losers,
+        customDeltas,
+        ...(comm ? { creatorCommission: comm } : {}),
+        comment: `${baseComment}${doubleNote}${commNote}`
+      };
+
+      appState.events.unshift(ev);
+      targetMkt.status = 'RESOLVED';
+      targetMkt.winningOptionId = winOpt.id;
+
+      return { event: ev, creatorCommission: comm };
+    }
+
     // Edycja wygenerowanych przez AI propozycji zakładów na żywo przed publikacją
     function updateAiSuggestedField(idx, field, val) {
       if (!aiSuggestedMarketsBuffer[idx]) return;
@@ -6299,11 +6567,35 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
       }
     }
 
+    function updateAiSuggestedVerifiedBadge(idx) {
+      const m = aiSuggestedMarketsBuffer[idx];
+      const badge = document.getElementById(`aiSugVerifiedBadge_${idx}`);
+      if (!m || !badge) return;
+      const marginPct = getDynamicHouseMarginPct();
+      if (m.verifiedOdds === true) {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        badge.textContent = `Zweryfikowane · prowizja ${marginPct}%`;
+      } else if (m.verifiedSource === 'LOCAL') {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-700';
+        badge.textContent = 'Fallback lokalny — brak prowizji';
+      } else {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        badge.textContent = 'Zmodyfikowane ręcznie — brak prowizji';
+      }
+    }
+
     function updateAiSuggestedOption(idx, optIdx, field, val) {
       const m = aiSuggestedMarketsBuffer[idx];
       if (!m || !m.options || !m.options[optIdx]) return;
       if (field === 'odds') {
-        m.options[optIdx].odds = Math.max(1.05, Math.round((Number(val) || 1.5) * 100) / 100);
+        const prevOdds = Math.round((Number(m.options[optIdx].odds) || 0) * 100) / 100;
+        const nextOdds = Math.max(1.05, Math.round((Number(val) || 1.5) * 100) / 100);
+        m.options[optIdx].odds = nextOdds;
+        if (Math.abs(nextOdds - prevOdds) > 0.001 && m.verifiedOdds) {
+          m.verifiedOdds = false;
+          m.verifiedSource = 'MANUAL';
+          updateAiSuggestedVerifiedBadge(idx);
+        }
       } else {
         m.options[optIdx].label = String(val || '').trim();
       }
@@ -6312,7 +6604,7 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
     function addAiSuggestedOption(idx) {
       const m = aiSuggestedMarketsBuffer[idx];
       if (!m || !Array.isArray(m.options)) return;
-      const hm = Math.min(60, Math.max(0, Number(appState?.multipliers?.houseMargin ?? 18)));
+      const hm = getDynamicHouseMarginPct();
       const defaultOdds = Math.round((2.5 * ((100 - hm) / 100)) * 100) / 100;
       m.options.push({
         id: 'opt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -6321,6 +6613,11 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
         odds: defaultOdds,
         evPercent: -hm
       });
+      if (m.verifiedOdds) {
+        m.verifiedOdds = false;
+        m.verifiedSource = 'MANUAL';
+        showToast('Dodanie opcji ręcznie zdjęło weryfikację kursów (brak prowizji).', 'info');
+      }
       renderAiSuggestedBets();
     }
 
@@ -6331,6 +6628,11 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
         return;
       }
       m.options.splice(optIdx, 1);
+      if (m.verifiedOdds) {
+        m.verifiedOdds = false;
+        m.verifiedSource = 'MANUAL';
+      }
+      showToast('Usunięcie opcji zdejmuje weryfikację kursów (brak prowizji).', 'info');
       renderAiSuggestedBets();
     }
 
@@ -6363,6 +6665,14 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
           </div>
         `).join('');
 
+        const effectiveCreatorId = m.creatorId !== undefined ? m.creatorId : (appConfig.myMemberId || '');
+        const marginPct = getDynamicHouseMarginPct();
+        const verifiedBadgeHtml = m.verifiedOdds === true
+          ? `<span id="aiSugVerifiedBadge_${idx}" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">Zweryfikowane · prowizja ${marginPct}%</span>`
+          : (m.verifiedSource === 'LOCAL'
+              ? `<span id="aiSugVerifiedBadge_${idx}" class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-700">Fallback lokalny — brak prowizji</span>`
+              : `<span id="aiSugVerifiedBadge_${idx}" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40">Zmodyfikowane ręcznie — brak prowizji</span>`);
+
         return `
           <div class="bg-zinc-900/95 border border-amber-500/40 rounded-xl p-4 flex flex-col justify-between gap-3 shadow-lg">
             <div class="space-y-2.5">
@@ -6378,6 +6688,15 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
                   <input type="number" min="1" max="500" step="5" value="${m.defaultStake}" oninput="updateAiSuggestedField(${idx}, 'defaultStake', this.value)" class="w-16 bg-zinc-950 border border-amber-500/40 rounded px-2 py-0.5 text-right font-mono font-bold text-amber-300 focus:outline-none" />
                   <span class="text-zinc-400 font-mono">PC</span>
                 </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 bg-zinc-950/80 border border-zinc-800 rounded-lg px-2 py-1 text-[11px]">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-zinc-400">Twórca:</span>
+                  <select onchange="updateAiSuggestedField(${idx}, 'creatorId', this.value)" class="bg-zinc-900 border border-zinc-700 rounded px-1.5 py-0.5 text-[11px] text-white font-semibold focus:outline-none">
+                    ${getMemberOptionsSelectHtml(effectiveCreatorId, '— Wybierz twórcę —')}
+                  </select>
+                </div>
+                ${verifiedBadgeHtml}
               </div>
               <div>
                 <input type="text" value="${escapeHtml(m.title)}" oninput="updateAiSuggestedField(${idx}, 'title', this.value)" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-500" placeholder="Pytanie zakładu..." />
@@ -6417,11 +6736,21 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
         return;
       }
 
+      const finalMode = chosenMode || item.mode || 'AI_HOUSE';
+      const creatorId = String((item.creatorId !== undefined ? item.creatorId : (appConfig.myMemberId || '')) || '');
+      const verifiedOdds = finalMode === 'AI_HOUSE' && item.verifiedOdds === true;
+      if (verifiedOdds && !creatorId && (appState.members || []).length > 0) {
+        showToast('Wybierz twórcę zakładu (lub ustaw siebie w „Ja:”), aby przypisać prowizję!', 'warn');
+        return;
+      }
+
       const newMarket = {
         id: 'mkt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         title: item.title || 'Zakład Ekipy',
         betType: item.betType || inferBetTypeHeuristic(item),
-        mode: chosenMode || item.mode || 'AI_HOUSE',
+        mode: finalMode,
+        creatorId,
+        verifiedOdds,
         defaultStake: Math.max(1, Number(item.defaultStake) || 20),
         lockAt: item.lockAt || '',
         options: JSON.parse(JSON.stringify(cleanOpts)),
@@ -6446,14 +6775,26 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
       if (!Array.isArray(appState.markets)) appState.markets = [];
       const defaultMode = document.getElementById('betAiDefaultModeSelect')?.value || 'AI_HOUSE';
 
+      const missingCreator = defaultMode === 'AI_HOUSE' && (appState.members || []).length > 0 && aiSuggestedMarketsBuffer.some(item =>
+        item.verifiedOdds === true && !String((item.creatorId !== undefined ? item.creatorId : (appConfig.myMemberId || '')) || '')
+      );
+      if (missingCreator) {
+        showToast('Wybierz twórcę na kartach zakładów (lub ustaw siebie w „Ja:”), aby przypisać prowizję!', 'warn');
+        return;
+      }
+
       aiSuggestedMarketsBuffer.forEach((item, i) => {
         const cleanOpts = (item.options || []).filter(o => String(o.label || '').trim().length > 0);
         if (cleanOpts.length >= 2) {
+          const creatorId = String((item.creatorId !== undefined ? item.creatorId : (appConfig.myMemberId || '')) || '');
+          const verifiedOdds = defaultMode === 'AI_HOUSE' && item.verifiedOdds === true;
           appState.markets.unshift({
             id: 'mkt_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
             title: item.title || 'Zakład Ekipy',
             betType: item.betType || inferBetTypeHeuristic(item),
             mode: defaultMode,
+            creatorId,
+            verifiedOdds,
             defaultStake: Math.max(1, Number(item.defaultStake) || 20),
             lockAt: item.lockAt || '',
             options: JSON.parse(JSON.stringify(cleanOpts)),
@@ -6477,15 +6818,65 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
       renderAiSuggestedBets();
     }
 
+    // Stan weryfikacji kursów w modalu ręcznym / edycji
+    let cmVerifiedOddsState = { verified: false, oddsSnapshot: [] };
+
+    function captureCustomMarketOddsSnapshot() {
+      return [1, 2, 3].map(i => {
+        const lbl = (document.getElementById(`cmOpt${i}Label`)?.value || '').trim();
+        const rawOdds = Number(document.getElementById(`cmOpt${i}Odds`)?.value);
+        return {
+          slot: i,
+          active: lbl.length > 0,
+          odds: Math.max(1.05, Math.round((isNaN(rawOdds) ? 0 : rawOdds) * 100) / 100)
+        };
+      });
+    }
+
+    function isCustomMarketSnapshotStillValid() {
+      if (!cmVerifiedOddsState.verified || !Array.isArray(cmVerifiedOddsState.oddsSnapshot) || cmVerifiedOddsState.oddsSnapshot.length !== 3) {
+        return false;
+      }
+      const cur = captureCustomMarketOddsSnapshot();
+      for (let i = 0; i < 3; i++) {
+        const snap = cmVerifiedOddsState.oddsSnapshot[i];
+        if (!snap) return false;
+        if (cur[i].active !== snap.active) return false;
+        if (cur[i].active && Math.abs(cur[i].odds - snap.odds) > 0.001) return false;
+      }
+      return true;
+    }
+
+    function updateCmVerifiedStatusUI() {
+      const badge = document.getElementById('cmVerifiedStatusBadge');
+      if (!badge) return;
+      const mode = document.getElementById('cmModeSelect')?.value || 'AI_HOUSE';
+      const marginPct = getDynamicHouseMarginPct();
+      if (mode !== 'AI_HOUSE') {
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded border border-zinc-700 bg-zinc-950 text-zinc-400';
+        badge.textContent = 'Wspólna pula · bez prowizji';
+        return;
+      }
+      if (isCustomMarketSnapshotStillValid()) {
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+        badge.textContent = `Zweryfikowane · prowizja ${marginPct}%`;
+      } else {
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded border border-zinc-700 bg-zinc-950 text-zinc-400';
+        badge.textContent = 'Kursy ręczne · bez prowizji';
+      }
+    }
+
     // Ręczne tworzenie lub Edycja Opublikowanego Rynku z Opcjami (A/B/C)
     function openCustomMarketModal(editMarketId = null, defaultBetType = 'OUR') {
-      const hm = Math.min(60, Math.max(0, Number(appState?.multipliers?.houseMargin ?? 18)));
+      const hm = getDynamicHouseMarginPct();
       const factor = (100 - hm) / 100;
       const evenOdds2Way = (2.0 * factor).toFixed(2);
       const evenOdds3Way = (3.0 * factor).toFixed(2);
 
       const editIdInput = document.getElementById('cmEditMarketId');
       const betTypeSel = document.getElementById('cmBetTypeSelect');
+      const creatorSel = document.getElementById('cmCreatorSelect');
+
       if (editMarketId) {
         const mkt = (appState.markets || []).find(m => m.id === editMarketId);
         if (!mkt) return;
@@ -6502,6 +6893,15 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
         document.getElementById('cmOpt2Odds').value = mkt.options?.[1]?.odds ?? evenOdds2Way;
         document.getElementById('cmOpt3Label').value = mkt.options?.[2]?.label || '';
         document.getElementById('cmOpt3Odds').value = mkt.options?.[2]?.odds ?? evenOdds3Way;
+        if (creatorSel) {
+          creatorSel.innerHTML = getMemberOptionsSelectHtml(mkt.creatorId || '', '— Brak (stary zakład) —');
+          creatorSel.disabled = true; // Edycja nie może przejąć prowizji oryginalnego twórcy
+        }
+        // Zachowaj dotychczasowy status verifiedOdds przy edycji literówki, o ile kursy/opcje nie zostaną zmienione
+        cmVerifiedOddsState = {
+          verified: mkt.mode === 'AI_HOUSE' && mkt.verifiedOdds === true,
+          oddsSnapshot: mkt.verifiedOdds === true ? captureCustomMarketOddsSnapshot() : []
+        };
       } else {
         if (editIdInput) editIdInput.value = '';
         if (betTypeSel) betTypeSel.value = defaultBetType || 'OUR';
@@ -6516,7 +6916,13 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
         document.getElementById('cmOpt2Odds').value = evenOdds2Way;
         document.getElementById('cmOpt3Label').value = '';
         document.getElementById('cmOpt3Odds').value = evenOdds3Way;
+        if (creatorSel) {
+          creatorSel.innerHTML = getMemberOptionsSelectHtml(appConfig.myMemberId || '', '— Wybierz twórcę —');
+          creatorSel.disabled = false;
+        }
+        cmVerifiedOddsState = { verified: false, oddsSnapshot: [] };
       }
+      updateCmVerifiedStatusUI();
       document.getElementById('customMarketModal').classList.remove('hidden');
     }
 
@@ -6546,8 +6952,10 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
       converted.forEach((c, idx) => {
         if (rows[idx]?.oddsEl) rows[idx].oddsEl.value = c.odds.toFixed(2);
       });
-      const hm = Number(appState?.multipliers?.houseMargin ?? 18);
-      showToast(`Przeliczono kursy na naszą marżę kasyna AI (${hm}% / EV -${hm}%)!`, 'success');
+      cmVerifiedOddsState = { verified: true, oddsSnapshot: captureCustomMarketOddsSnapshot() };
+      updateCmVerifiedStatusUI();
+      const hm = getDynamicHouseMarginPct();
+      showToast(`Przeliczono kursy na naszą marżę kasyna AI (${hm}% / EV -${hm}%) — kursy zweryfikowane!`, 'success');
     }
 
     // Szacuje kursy przez AI bezpośrednio w oknie tworzenia/edycji zakładu i nakłada naszą marżę
@@ -6612,8 +7020,10 @@ Zwróć WYŁĄCZNIE czysty JSON:
         converted.forEach((c, i) => {
           if (rows[i]?.oddsEl) rows[i].oddsEl.value = c.odds.toFixed(2);
         });
-        const hm = Number(appState?.multipliers?.houseMargin ?? 18);
-        showToast(`AI oszacowało szanse i nałożyło naszą marżę (${hm}%)!`, 'success');
+        cmVerifiedOddsState = { verified: true, oddsSnapshot: captureCustomMarketOddsSnapshot() };
+        updateCmVerifiedStatusUI();
+        const hm = getDynamicHouseMarginPct();
+        showToast(`AI oszacowało szanse i nałożyło naszą marżę (${hm}%) — kursy zweryfikowane!`, 'success');
       } catch (err) {
         showToast('Błąd wyceny AI: ' + err.message, 'error');
       } finally {
@@ -6649,6 +7059,15 @@ Zwróć WYŁĄCZNIE czysty JSON:
       await ensureFreshStateBeforeWrite();
       if (!Array.isArray(appState.markets)) appState.markets = [];
 
+      const isSnapshotVerified = mode === 'AI_HOUSE' && isCustomMarketSnapshotStillValid();
+      const chosenCreatorId = String(document.getElementById('cmCreatorSelect')?.value || appConfig.myMemberId || '');
+      const marginPctNow = getDynamicHouseMarginPct();
+
+      if (!editId && isSnapshotVerified && !chosenCreatorId && (appState.members || []).length > 0) {
+        showToast('Wybierz twórcę zakładu (albo ustaw siebie w „Ja:”), aby przypisać prowizję!', 'warn');
+        return;
+      }
+
       if (editId) {
         const existingMkt = appState.markets.find(m => m.id === editId);
         if (existingMkt) {
@@ -6657,11 +7076,14 @@ Zwróć WYŁĄCZNIE czysty JSON:
           existingMkt.mode = mode;
           existingMkt.defaultStake = defaultStake;
           existingMkt.lockAt = lockAt;
+          // Zachowaj oryginalnego creatorId — edycja nie może kraść prowizji!
+          if (typeof existingMkt.creatorId !== 'string') existingMkt.creatorId = '';
+          existingMkt.verifiedOdds = isSnapshotVerified;
           existingMkt.options = rawOpts.map((o, idx) => ({
             id: existingMkt.options?.[idx]?.id || ('opt_' + idx + '_' + Math.random().toString(36).slice(2, 5)),
             label: o.label,
             odds: Math.max(1.05, Math.round(o.odds * 100) / 100),
-            evPercent: -(appState?.multipliers?.houseMargin ?? 18)
+            evPercent: -marginPctNow
           }));
           // W trybie PARIMUTUEL wyrównujemy stawki wszystkich dotychczasowych uczestników do stałej stawki rynku
           if (mode === 'PARIMUTUEL' && Array.isArray(existingMkt.wagers)) {
@@ -6679,7 +7101,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
         id: 'opt_' + idx + '_' + Math.random().toString(36).slice(2, 5),
         label: o.label,
         odds: Math.max(1.05, Math.round(o.odds * 100) / 100),
-        evPercent: -(appState?.multipliers?.houseMargin ?? 18)
+        evPercent: -marginPctNow
       }));
 
       appState.markets.unshift({
@@ -6687,6 +7109,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
         title,
         betType,
         mode,
+        creatorId: chosenCreatorId,
+        verifiedOdds: isSnapshotVerified,
         defaultStake,
         lockAt,
         options,
@@ -6827,81 +7251,34 @@ Zwróć WYŁĄCZNIE czysty JSON:
         return;
       }
 
+      const commPreview = computeCreatorCommission(mkt);
+      const commConfirmNote = commPreview && commPreview.amount > 0
+        ? ` Prowizja twórcy (${getMemberMap().get(String(commPreview.memberId))?.name || 'Twórca'}): +${commPreview.amount.toFixed(1)} PC (obrót ${commPreview.turnover} PC${commPreview.crewBonusAmount > 0 ? ', w tym bonus Ekipy' : ''}).`
+        : '';
+
       askConfirmation(
         'Rozliczenie Rynku Zakładów ELO',
-        `Czy potwierdzasz, że wygrała opcja "${winOpt.label}" w zakładzie "${mkt.title}"? Punkty ELO zostaną przeliczone i dopisane do Głównego Rankingu.`,
+        `Czy potwierdzasz, że wygrała opcja "${winOpt.label}" w zakładzie "${mkt.title}"? Punkty PC zostaną przeliczone i dopisane do Głównego Rankingu.${commConfirmNote}`,
         async () => {
           await ensureFreshStateBeforeWrite();
           const targetMkt = (appState.markets || []).find(m => m.id === marketId && m.status === 'ACTIVE');
           if (!targetMkt) return;
+          const freshWinOpt = (targetMkt.options || []).find(o => o.id === winningOptionId);
+          if (!freshWinOpt) return;
 
-          const customDeltas = {};
-          const winners = [];
-          const losers = [];
-
-          if (targetMkt.mode === 'AI_HOUSE') {
-            const odds = Number(winOpt.odds) || 1.65;
-
-            (targetMkt.wagers || []).forEach(w => {
-              const s = Number(w.stake) || 20;
-              if (w.optionId === winningOptionId) {
-                const { netProfit } = computeAiHouseWagerProfit(s, odds, Boolean(w.oddsBoost));
-                customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
-                if (!winners.includes(w.memberId)) winners.push(w.memberId);
-              } else {
-                const lossAmt = w.freebet ? Math.max(0, s - 20) : s;
-                customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - lossAmt;
-                if (lossAmt > 0 && !losers.includes(w.memberId)) losers.push(w.memberId);
-              }
-            });
-          } else {
-            // Tryb PARIMUTUEL (Stała stawka wejścia = targetMkt.defaultStake dla każdego uczestnika!):
-            // Każdy przegrany traci stałą stawkę wejścia (-fixedStake), a cała pula przegranych dzieli się po równo na wygranych!
-            const fixedStake = Math.max(1, Number(targetMkt.defaultStake) || 20);
-            const totalLostPot = losingWagers.length * fixedStake;
-            const gainPerWinner = Math.round((totalLostPot / winningWagers.length) * 10) / 10;
-
-            winningWagers.forEach(w => {
-              customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + gainPerWinner;
-              if (!winners.includes(w.memberId)) winners.push(w.memberId);
-            });
-
-            losingWagers.forEach(w => {
-              customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - fixedStake;
-              if (!losers.includes(w.memberId)) losers.push(w.memberId);
-            });
+          const result = settleMarketIntoEvent(targetMkt, freshWinOpt, { sourceLabel: 'Ręcznie' });
+          if (result.error === 'UNBALANCED_PARIMUTUEL') {
+            showToast('W trybie Wspólnej Puli (Gracze vs Gracze) musi być przynajmniej 1 wygrany i 1 przegrany!', 'warn');
+            return;
           }
-
-          const doubledNames = applyDoubleWinBonusToDeltas(customDeltas, targetMkt.title);
-          const doubleNote = doubledNames.length > 0 ? ` [Mnożnik 2x PC: ${doubledNames.join(', ')}]` : '';
-
-          const modeDesc = targetMkt.mode === 'AI_HOUSE'
-            ? `Krupier AI (Kurs ${winOpt.odds.toFixed(2)}x, ujemne EV)`
-           : `Wspólna Pula (Stała stawka ${targetMkt.defaultStake || 20} ELO)`;
-
-          appState.events.unshift({
-            id: 'ev_mkt_' + Date.now(),
-            title: `Zakład: ${targetMkt.title} → ${winOpt.label}`,
-            category: 'BET_ELO',
-            mode: 'BET_TRANSFER',
-            date: new Date().toISOString().split('T')[0],
-            duration: 15,
-            aiBonus: 0,
-            winners,
-            losers,
-            customDeltas,
-            comment: `Rozstrzygnięto rynek (${modeDesc}). Zwycięska opcja: "${winOpt.label}".${doubleNote}`
-          });
-
-          targetMkt.status = 'RESOLVED';
-          targetMkt.winningOptionId = winningOptionId;
 
           await persistState();
           renderAll();
-          showToast(`Rozliczono zakład "${targetMkt.title}" (Wygrało: ${winOpt.label})!`, 'success');
-          sendDiscordWebhookNotification(`Rozliczono zakład: ${targetMkt.title}`, `Zwycięska opcja: **${winOpt.label}**`, 0x10b981);
+          const commToast = result.creatorCommission ? ` (Twórca: +${result.creatorCommission.amount.toFixed(1)} PC)` : '';
+          showToast(`Rozliczono zakład "${targetMkt.title}" (Wygrało: ${freshWinOpt.label})${commToast}!`, 'success');
+          sendDiscordWebhookNotification(`Rozliczono zakład: ${targetMkt.title}`, `Zwycięska opcja: **${freshWinOpt.label}**${commToast}`, 0x10b981);
         }
-     );
+      );
     }
 
     function cancelMarket(marketId) {
@@ -7107,6 +7484,30 @@ Zwróć WYŁĄCZNIE czysty JSON:
         </div>
       `;
 
+      let creatorMetaHtml = '';
+      if (mkt.creatorId) {
+        const creatorObj = getMemberMap().get(String(mkt.creatorId));
+        if (creatorObj) {
+          const marginPct = getDynamicHouseMarginPct();
+          let statusBadge = '';
+          if (isAiHouse && mkt.verifiedOdds === true) {
+            const commPrev = computeCreatorCommission(mkt);
+            const prevTxt = commPrev ? ` · Prowizja: +${commPrev.amount.toFixed(1)} PC` : '';
+            statusBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Zweryfikowane · prowizja ${marginPct}%${prevTxt}</span>`;
+          } else if (isAiHouse) {
+            statusBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-950 text-zinc-400 border border-zinc-800">Kursy ręczne · bez prowizji</span>`;
+          } else {
+            statusBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-950 text-zinc-400 border border-zinc-800">Wspólna pula · bez prowizji</span>`;
+          }
+          creatorMetaHtml = `
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 -mt-1.5">
+              <span>Dodał: <strong class="text-zinc-200">${escapeHtml(creatorObj.name)}</strong></span>
+              ${statusBadge}
+            </div>
+          `;
+        }
+      }
+
       return `
         <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between gap-3">
           <div class="space-y-3">
@@ -7114,6 +7515,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
               <h4 class="text-sm sm:text-base font-bold text-white leading-snug" title="Dodano: ${escapeHtml(mkt.createdAt || '')}">${escapeHtml(mkt.title)}</h4>
               <div class="flex items-center gap-2 shrink-0 pt-0.5">${metaRight.join('')}</div>
             </div>
+            ${creatorMetaHtml}
             ${controlsHtml}
             <div class="space-y-2">${optionsHtml}</div>
           </div>
@@ -7413,6 +7815,17 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       document.getElementById('adminEditorModal').classList.add('hidden');
     }
 
+    async function toggleMarketVerifiedOdds(marketId) {
+      await ensureFreshStateBeforeWrite();
+      const mkt = (appState.markets || []).find(m => m.id === marketId);
+      if (!mkt) return;
+      mkt.verifiedOdds = !(mkt.verifiedOdds === true);
+      await persistState();
+      populateAdminEditorFields();
+      renderAll();
+      showToast(mkt.verifiedOdds ? 'Oznaczono kursy jako zweryfikowane (prowizja aktywna).' : 'Zdjęto weryfikację kursów (brak prowizji).', 'info');
+    }
+
     async function toggleLockMarket(marketId) {
       await ensureFreshStateBeforeWrite();
       const mkt = (appState.markets || []).find(m => m.id === marketId);
@@ -7503,14 +7916,26 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
           `;
         }).join('');
 
+        const creatorObjAdm = mkt.creatorId ? getMemberMap().get(String(mkt.creatorId)) : null;
+        const commAdm = computeCreatorCommission(mkt);
+        const creatorAdmLine = isAiHouse
+          ? `<div class="flex flex-wrap items-center gap-2 text-[11px] mt-1">
+              <span class="text-zinc-400">Twórca: <strong class="text-zinc-200">${creatorObjAdm ? escapeHtml(creatorObjAdm.name) : 'brak (stary zakład)'}</strong></span>
+              <span class="font-mono px-1.5 py-0.5 rounded border ${mkt.verifiedOdds === true ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-zinc-900 text-zinc-400 border-zinc-700'}">${mkt.verifiedOdds === true ? 'Zweryfikowane' : 'Niezweryfikowane'}</span>
+              <span class="font-mono ${commAdm ? 'text-amber-300 font-bold' : 'text-zinc-500'}">Prowizja: ${commAdm ? '+' + commAdm.amount.toFixed(1) + ' PC (obrót ' + commAdm.turnover + ' PC' + (commAdm.crewBonusAmount > 0 ? ', bonus +' + commAdm.crewBonusAmount.toFixed(1) : '') + ')' : '0.0 PC'}</span>
+            </div>`
+          : `<div class="text-[11px] text-zinc-500 mt-1">Twórca: ${creatorObjAdm ? escapeHtml(creatorObjAdm.name) : 'brak'} • Wspólna pula (bez prowizji)</div>`;
+
         return `
           <div class="bg-zinc-950/90 border border-purple-500/40 rounded-xl p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="text-[10px] font-mono text-zinc-400">${getEffectiveBetType(mkt) === 'SPORTS' ? 'SPORTOWY': 'NASZ'} • Utworzono: ${escapeHtml(mkt.createdAt || '')} ${mkt.lockAt ? '• Auto-blokada: ' + escapeHtml(formatLockAtDisplay(mkt.lockAt)): ''}</span>
                 <h5 class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(mkt.title)}</h5>
+                ${creatorAdmLine}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
+                ${isAiHouse ? `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] text-zinc-200 cursor-pointer" title="Ręcznie przełącz weryfikację kursów dla prowizji twórcy"><input type="checkbox" ${mkt.verifiedOdds === true ? 'checked' : ''} onchange="toggleMarketVerifiedOdds('${mkt.id}')" class="rounded bg-zinc-950 border-zinc-600 text-emerald-500 focus:ring-0" /><span>Weryf.</span></label>` : ''}
                 <button type="button" onclick="toggleLockMarket('${mkt.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${isItemEffectivelyLocked(mkt) ? 'bg-rose-600/30 text-rose-200 border-rose-500/50': 'bg-zinc-800 text-zinc-300 border-zinc-700'}">
                   ${isItemEffectivelyLocked(mkt) ? 'Odblokuj obstawianie': 'Zablokuj obstawianie'}
                 </button>
@@ -7632,7 +8057,14 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
       // 4. Mnożniki Ligi i Marża Kasyna AI
       const mult = appState.multipliers || DEFAULT_MULTIPLIERS;
-      document.getElementById('admMultHouseMargin').value = mult.houseMargin ?? 18;
+      document.getElementById('admMultHouseMargin').value = mult.houseMargin ?? DEFAULT_MULTIPLIERS.houseMargin;
+      document.getElementById('admCreatorSportsMinBettors').value = mult.creatorSportsMinBettors ?? DEFAULT_MULTIPLIERS.creatorSportsMinBettors;
+      document.getElementById('admCreatorOurBonusEnabled').checked = mult.creatorOurBonusEnabled !== false;
+      document.getElementById('admCreatorOurBonusMode').value = mult.creatorOurBonusMode === 'FLAT_PC' ? 'FLAT_PC' : 'EXTRA_PCT';
+      document.getElementById('admCreatorOurBonusPct').value = mult.creatorOurBonusPct ?? DEFAULT_MULTIPLIERS.creatorOurBonusPct;
+      document.getElementById('admCreatorOurBonusFlat').value = mult.creatorOurBonusFlat ?? DEFAULT_MULTIPLIERS.creatorOurBonusFlat;
+      document.getElementById('admCreatorOurMinBettors').value = mult.creatorOurMinBettors ?? DEFAULT_MULTIPLIERS.creatorOurMinBettors;
+      document.getElementById('admCreatorCommissionCapPc').value = mult.creatorCommissionCapPc ?? DEFAULT_MULTIPLIERS.creatorCommissionCapPc;
       document.getElementById('admMultK2v2').value = mult.kFactor2v2 ?? 32;
       document.getElementById('admMultSeasonPct').value = mult.season2v2TransferPct ?? 10;
       document.getElementById('admMultSynergyPct').value = mult.synergyBonusPct ?? 10;
@@ -7729,6 +8161,13 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
       appState.multipliers = {
         houseMargin: newHouseMargin,
+        creatorSportsMinBettors: Math.max(1, Math.round(Number(document.getElementById('admCreatorSportsMinBettors')?.value) || 1)),
+        creatorOurBonusEnabled: Boolean(document.getElementById('admCreatorOurBonusEnabled')?.checked),
+        creatorOurBonusMode: document.getElementById('admCreatorOurBonusMode')?.value === 'FLAT_PC' ? 'FLAT_PC' : 'EXTRA_PCT',
+        creatorOurBonusPct: Math.min(50, Math.max(0, Number(document.getElementById('admCreatorOurBonusPct')?.value) || 0)),
+        creatorOurBonusFlat: Math.max(0, Number(document.getElementById('admCreatorOurBonusFlat')?.value) || 0),
+        creatorOurMinBettors: Math.max(1, Math.round(Number(document.getElementById('admCreatorOurMinBettors')?.value) || 3)),
+        creatorCommissionCapPc: Math.max(0, Number(document.getElementById('admCreatorCommissionCapPc')?.value) || 0),
         kFactor2v2: Math.max(1, Number(document.getElementById('admMultK2v2').value) || 32),
         season2v2TransferPct: Math.max(1, Number(document.getElementById('admMultSeasonPct').value) || 10),
         synergyBonusPct: Math.max(0, Number(document.getElementById('admMultSynergyPct').value) || 0),
@@ -8643,9 +9082,152 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/ł/g, 'l')
+        .replace(/(\d),(\d)/g, '$1.$2')
         .replace(/[^a-z0-9\s.+-]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    const TEAM_STOP_WORDS = new Set([
+      'fc', 'cf', 'sc', 'ac', 'city', 'united', 'real', 'club', 'sport', 'inter',
+      'manchester', 'milan', 'borussia', 'olympique', 'athletic', 'atletico',
+      'sporting', 'wisla', 'dynamo', 'sparta', 'slavia', 'racing', 'union',
+      'stade', 'deportivo', 'gks', 'ks', 'wks', 'mks', 'lks', 'ts', 'cd', 'ud',
+      'sd', 'rc', 'as', 'ss', 'sv', 'tsg', 'vfb', 'vfl', 'fsv', 'rb', 'bk', 'fk'
+    ]);
+
+    const TEAM_ALIASES_ESPN = {
+      // Kluby europejskie TOP 5 + puchary
+      'barcelona': ['barca', 'fcb', 'fc barcelona'],
+      'real madrid': ['real', 'real madryt', 'madrid'],
+      'atletico madrid': ['atletico madrid', 'atletico madryt', 'atleti'],
+      'athletic club': ['athletic bilbao', 'bilbao'],
+      'real sociedad': ['real sociedad', 'sociedad'],
+      'real betis': ['real betis', 'betis'],
+      'malaga': ['malaga'],
+      'racing santander': ['racing santander', 'santander'],
+      'bayern munich': ['bayern', 'bayern monachium'],
+      'borussia dortmund': ['borussia dortmund', 'dortmund', 'bvb'],
+      'borussia monchengladbach': ['borussia monchengladbach', 'monchengladbach', 'gladbach', 'm gladbach', 'mgladbach', 'b m gladbach'],
+      'm gladbach': ['borussia monchengladbach', 'monchengladbach', 'gladbach', 'm gladbach', 'mgladbach', 'b m gladbach'],
+      'rb leipzig': ['leipzig', 'lipsk'],
+      'eintracht frankfurt': ['eintracht frankfurt', 'eintracht fr', 'eintracht', 'frankfurt'],
+      'bayer leverkusen': ['leverkusen', 'bayer leverkusen'],
+      'paris saint germain': ['psg', 'paris saint germain', 'paryz'],
+      'olympique marseille': ['olympique marseille', 'marseille', 'marsylia', 'om'],
+      'olympique lyonnais': ['olympique lyonnais', 'olympique lyon', 'lyon', 'ol'],
+      'as monaco': ['monaco', 'monako'],
+      'brest': ['brest', 'stade brestois'],
+      'troyes': ['troyes'],
+      'angers': ['angers'],
+      'strasbourg': ['strasbourg', 'strasburg'],
+      'nice': ['nice', 'ogc nice', 'nicea'],
+      'lens': ['lens', 'rc lens'],
+      'manchester city': ['manchester city', 'man city', 'mancity', 'm city'],
+      'manchester united': ['manchester united', 'man utd', 'man united', 'm utd'],
+      'chelsea': ['chelsea', 'chelsea london'],
+      'tottenham hotspur': ['tottenham', 'spurs'],
+      'newcastle united': ['newcastle'],
+      'nottingham forest': ['nottingham', 'forest'],
+      'west ham': ['west ham', 'whu'],
+      'aston villa': ['aston villa', 'villa'],
+      'inter milan': ['inter milan', 'inter', 'inter mediolan', 'internazionale'],
+      'internazionale': ['inter milan', 'inter', 'inter mediolan', 'internazionale'],
+      'ac milan': ['ac milan', 'milan'],
+      'juventus': ['juve', 'juventus'],
+      'napoli': ['napoli', 'neapol'],
+      'as roma': ['roma'],
+      'como': ['como', 'como 1907'],
+      'bologna': ['bologna'],
+      // Portugalia / Holandia / Turcja / Belgia / Czechy / Grecja
+      'sporting cp': ['sporting cp', 'sporting lizbona', 'sporting lisbon'],
+      'sl benfica': ['benfica', 'benfika'],
+      'fc porto': ['porto'],
+      'gil vicente': ['gil vicente'],
+      'maritimo': ['maritimo'],
+      'rio ave': ['rio ave'],
+      'ajax': ['ajax', 'ajaks'],
+      'psv eindhoven': ['psv', 'eindhoven'],
+      'galatasaray': ['galatasaray', 'galata'],
+      'fenerbahce': ['fenerbahce', 'fener'],
+      'besiktas': ['besiktas'],
+      'club brugge': ['brugge', 'brugia'],
+      'slavia prague': ['slavia prague', 'slavia praga'],
+      'sparta prague': ['sparta prague', 'sparta praga'],
+      'olympiacos': ['olympiacos', 'olympiakos'],
+      // Polska Ekstraklasa
+      'legia warsaw': ['legia', 'legia warszawa'],
+      'lech poznan': ['lech', 'lech poznan'],
+      'rakow czestochowa': ['rakow', 'rakow czestochowa'],
+      'jagiellonia bialystok': ['jagiellonia', 'jagiellonia bialystok', 'jaga'],
+      'pogon szczecin': ['pogon', 'pogon szczecin'],
+      'gornik zabrze': ['gornik', 'gornik zabrze'],
+      'wisla plock': ['wisla plock', 'plock'],
+      'wisla krakow': ['wisla krakow'],
+      'widzew lodz': ['widzew', 'widzew lodz'],
+      'cracovia': ['cracovia', 'cracovia krakow'],
+      'zaglebie lubin': ['zaglebie', 'zaglebie lubin'],
+      'piast gliwice': ['piast', 'piast gliwice'],
+      'slask wroclaw': ['slask', 'slask wroclaw'],
+      'motor lublin': ['motor', 'motor lublin'],
+      'gks katowice': ['gks katowice', 'katowice'],
+      'radomiak radom': ['radomiak', 'radomiak radom', 'radom'],
+      'korona kielce': ['korona', 'korona kielce'],
+      'lechia gdansk': ['lechia', 'lechia gdansk'],
+      'stal mielec': ['stal mielec', 'stal'],
+      'puszcza niepolomice': ['puszcza', 'puszcza niepolomice'],
+      'arka gdynia': ['arka', 'arka gdynia'],
+      'termalica': ['bruk-bet termalica nieciecza', 'bruk-bet', 'bruk bet', 'termalica', 'nieciecza'],
+      // Reprezentacje (polskie nazwy -> angielskie ESPN)
+      'poland': ['polska', 'polacy'],
+      'germany': ['niemcy'],
+      'spain': ['hiszpania'],
+      'france': ['francja'],
+      'england': ['anglia'],
+      'italy': ['wlochy'],
+      'portugal': ['portugalia'],
+      'netherlands': ['holandia'],
+      'belgium': ['belgia'],
+      'croatia': ['chorwacja'],
+      'switzerland': ['szwajcaria'],
+      'austria': ['austria'],
+      'czechia': ['czechy', 'czech republic'],
+      'czech republic': ['czechy', 'czechia'],
+      'denmark': ['dania'],
+      'sweden': ['szwecja'],
+      'norway': ['norwegia'],
+      'scotland': ['szkocja'],
+      'wales': ['walia'],
+      'ireland': ['irlandia'],
+      'ukraine': ['ukraina'],
+      'turkey': ['turcja', 'turkiye'],
+      'turkiye': ['turcja', 'turkey'],
+      'greece': ['grecja'],
+      'serbia': ['serbia'],
+      'hungary': ['wegry'],
+      'romania': ['rumunia'],
+      'slovakia': ['slowacja'],
+      'slovenia': ['slowenia'],
+      'finland': ['finlandia'],
+      'brazil': ['brazylia'],
+      'argentina': ['argentyna'],
+      'uruguay': ['urugwaj'],
+      'colombia': ['kolumbia'],
+      'united states': ['usa', 'stany zjednoczone'],
+      'mexico': ['meksyk'],
+      'japan': ['japonia'],
+      'morocco': ['maroko'],
+      'south korea': ['korea poludniowa']
+    };
+
+    function escapeRegexChars(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function textContainsTokenBoundary(normText, tok) {
+      if (!normText || !tok) return false;
+      const re = new RegExp(`(?:^|[\\s\\-:/.,()0-9])${escapeRegexChars(tok)}(?:$|[\\s\\-:/.,()0-9])`);
+      return re.test(normText);
     }
 
     function buildTeamTokens(teamObj) {
@@ -8656,136 +9238,75 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         teamObj?.abbreviation
       ].filter(Boolean).map(normalizeSportText);
 
-      const aliases = {
-        // Kluby europejskie
-        'barcelona': ['barca', 'fcb'],
-        'real madrid': ['real', 'real madryt', 'madrid'],
-        'atletico madrid': ['atletico', 'atleti'],
-        'athletic club': ['athletic', 'bilbao', 'athletic bilbao'],
-        'real sociedad': ['sociedad'],
-        'bayern munich': ['bayern', 'bayern monachium'],
-        'borussia dortmund': ['borussia', 'dortmund', 'bvb'],
-        'rb leipzig': ['leipzig', 'lipsk'],
-        'eintracht frankfurt': ['eintracht', 'frankfurt'],
-        'bayer leverkusen': ['leverkusen', 'bayer'],
-        'paris saint germain': ['psg', 'paris', 'paryz'],
-        'olympique marseille': ['marseille', 'marsylia', 'om'],
-        'olympique lyonnais': ['lyon', 'ol'],
-        'as monaco': ['monaco', 'monako'],
-        'manchester city': ['man city', 'city'],
-        'manchester united': ['man utd', 'man united', 'united'],
-        'tottenham hotspur': ['tottenham', 'spurs'],
-        'newcastle united': ['newcastle'],
-        'nottingham forest': ['nottingham', 'forest'],
-        'west ham': ['west ham', 'whu'],
-        'aston villa': ['aston villa', 'villa'],
-        'inter milan': ['inter', 'inter mediolan', 'internazionale'],
-        'ac milan': ['milan', 'ac milan'],
-        'juventus': ['juve', 'juventus'],
-        'napoli': ['napoli', 'neapol'],
-        'as roma': ['roma'],
-        'sporting cp': ['sporting', 'sporting lizbona'],
-        'sl benfica': ['benfica', 'benfika'],
-        'fc porto': ['porto'],
-        'ajax': ['ajax', 'ajaks'],
-        'psv eindhoven': ['psv', 'eindhoven'],
-        'galatasaray': ['galatasaray', 'galata'],
-        'fenerbahce': ['fenerbahce', 'fener'],
-        'besiktas': ['besiktas'],
-        'club brugge': ['brugge', 'brugia'],
-        'slavia prague': ['slavia', 'slavia praga'],
-        'sparta prague': ['sparta', 'sparta praga'],
-        'olympiacos': ['olympiacos', 'olympiakos'],
-        // Polska Ekstraklasa
-        'legia warsaw': ['legia', 'legia warszawa'],
-        'lech poznan': ['lech', 'lech poznan'],
-        'rakow czestochowa': ['rakow', 'rakow czestochowa'],
-        'jagiellonia bialystok': ['jagiellonia', 'jaga'],
-        'pogon szczecin': ['pogon', 'pogon szczecin'],
-        'gornik zabrze': ['gornik', 'gornik zabrze'],
-        'wisla plock': ['wisla plock', 'plock'],
-        'wisla krakow': ['wisla krakow'],
-        'widzew lodz': ['widzew', 'widzew lodz'],
-        'cracovia': ['cracovia', 'cracovia krakow'],
-        'zaglebie lubin': ['zaglebie', 'zaglebie lubin'],
-        'piast gliwice': ['piast', 'piast gliwice'],
-        'slask wroclaw': ['slask', 'slask wroclaw'],
-        'motor lublin': ['motor', 'motor lublin'],
-        'gks katowice': ['katowice', 'gks katowice'],
-        'radomiak radom': ['radomiak', 'radom'],
-        'korona kielce': ['korona', 'korona kielce'],
-        'lechia gdansk': ['lechia', 'lechia gdansk'],
-        'stal mielec': ['stal', 'stal mielec'],
-        'puszcza niepolomice': ['puszcza'],
-        'arka gdynia': ['arka', 'arka gdynia'],
-        'bruk-bet termalica': ['termalica', 'nieciecza'],
-        // Reprezentacje (polskie nazwy -> angielskie ESPN)
-        'poland': ['polska', 'polacy'],
-        'germany': ['niemcy'],
-        'spain': ['hiszpania'],
-        'france': ['francja'],
-        'england': ['anglia'],
-        'italy': ['wlochy'],
-        'portugal': ['portugalia'],
-        'netherlands': ['holandia'],
-        'belgium': ['belgia'],
-        'croatia': ['chorwacja'],
-        'switzerland': ['szwajcaria'],
-        'austria': ['austria'],
-        'czechia': ['czechy', 'czech republic'],
-        'czech republic': ['czechy', 'czechia'],
-        'denmark': ['dania'],
-        'sweden': ['szwecja'],
-        'norway': ['norwegia'],
-        'scotland': ['szkocja'],
-        'wales': ['walia'],
-        'ireland': ['irlandia'],
-        'ukraine': ['ukraina'],
-        'turkey': ['turcja', 'turkiye'],
-        'turkiye': ['turcja', 'turkey'],
-        'greece': ['grecja'],
-        'serbia': ['serbia'],
-        'hungary': ['wegry'],
-        'romania': ['rumunia'],
-        'slovakia': ['slowacja'],
-        'slovenia': ['slowenia'],
-        'finland': ['finlandia'],
-        'brazil': ['brazylia'],
-        'argentina': ['argentyna'],
-        'uruguay': ['urugwaj'],
-        'colombia': ['kolumbia'],
-        'united states': ['usa', 'stany zjednoczone'],
-        'mexico': ['meksyk'],
-        'japan': ['japonia'],
-        'morocco': ['maroko'],
-        'south korea': ['korea poludniowa']
-      };
-
       const tokens = new Set();
       raw.forEach(r => {
-        if (r.length >= 3) tokens.add(r);
+        if (r.length >= 3 && !TEAM_STOP_WORDS.has(r)) tokens.add(r);
         r.split(' ').forEach(w => {
-          if (w.length >= 4 && !['fc', 'cf', 'sc', 'ac', 'city', 'united', 'real', 'club', 'sport', 'inter'].includes(w)) {
+          if (w.length >= 4 && !TEAM_STOP_WORDS.has(w)) {
             tokens.add(w);
           }
         });
-        Object.entries(aliases).forEach(([canon, alList]) => {
+        Object.entries(TEAM_ALIASES_ESPN).forEach(([canon, alList]) => {
           if (r.includes(canon)) alList.forEach(a => tokens.add(a));
         });
       });
-      return Array.from(tokens);
+
+      const joinedRaw = raw.join(' ');
+      const isAcMilan = joinedRaw.includes('ac milan') && !joinedRaw.includes('inter');
+      return {
+        tokens: Array.from(tokens),
+        fullNorm: normalizeSportText(teamObj?.displayName || ''),
+        shortNorm: normalizeSportText(teamObj?.shortDisplayName || ''),
+        isAcMilan
+      };
     }
 
-    function textMatchesAnyToken(normText, tokens) {
-      return tokens.some(tok => {
-        if (tok.length <= 3) {
-          return new RegExp(`(?:^|\s)${tok}(?:$|\s)`).test(normText);
+    function getTeamTokenList(tokensOrMeta) {
+      return Array.isArray(tokensOrMeta) ? tokensOrMeta : (tokensOrMeta?.tokens || []);
+    }
+
+    function scoreTeamMatch(normText, tokensOrMeta) {
+      if (!normText) return 0;
+      const meta = Array.isArray(tokensOrMeta) ? { tokens: tokensOrMeta, fullNorm: '', shortNorm: '', isAcMilan: false } : (tokensOrMeta || {});
+      const tokens = getTeamTokenList(meta);
+      let best = 0;
+
+      const hasInterWithoutAcMilan = meta.isAcMilan &&
+        /\b(inter|internazionale|inter mediolan)\b/.test(normText) &&
+        !textContainsTokenBoundary(normText, 'ac milan');
+
+      if (meta.fullNorm && meta.fullNorm.length >= 3 && textContainsTokenBoundary(normText, meta.fullNorm)) {
+        if (!(meta.isAcMilan && hasInterWithoutAcMilan && meta.fullNorm === 'milan')) {
+          best = Math.max(best, 100 + Math.min(20, meta.fullNorm.length));
         }
-        return normText.includes(tok);
+      }
+      if (meta.shortNorm && meta.shortNorm.length >= 4 && !TEAM_STOP_WORDS.has(meta.shortNorm) && textContainsTokenBoundary(normText, meta.shortNorm)) {
+        if (!(meta.isAcMilan && hasInterWithoutAcMilan && meta.shortNorm === 'milan')) {
+          best = Math.max(best, 85 + Math.min(15, meta.shortNorm.length));
+        }
+      }
+
+      tokens.forEach(tok => {
+        if (!tok) return;
+        if (meta.isAcMilan && tok === 'milan' && hasInterWithoutAcMilan) return;
+        if (!textContainsTokenBoundary(normText, tok)) return;
+        if (tok.includes(' ')) {
+          best = Math.max(best, 75 + Math.min(20, tok.length));
+        } else if (tok.length >= 5) {
+          best = Math.max(best, 40 + Math.min(20, tok.length));
+        } else {
+          best = Math.max(best, 30 + tok.length);
+        }
       });
+
+      return best;
     }
 
-    function formatEspnDateRange(daysBack = 3) {
+    function textMatchesAnyToken(normText, tokensOrMeta) {
+      return scoreTeamMatch(normText, tokensOrMeta) > 0;
+    }
+
+    function formatEspnDateRange(daysBack = 7) {
       const end = new Date();
       const start = new Date();
       start.setDate(start.getDate() - daysBack);
@@ -8793,16 +9314,127 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       return `${fmt(start)}-${fmt(end)}`;
     }
 
+    function parseMarketReferenceDateMs(mkt) {
+      if (mkt?.lockAt) {
+        const dLock = new Date(mkt.lockAt).getTime();
+        if (!isNaN(dLock)) return dLock;
+      }
+      if (mkt?.createdAt) {
+        const s = String(mkt.createdAt).trim();
+        const plMatch = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+        if (plMatch) {
+          const dt = new Date(
+            Number(plMatch[3]),
+            Number(plMatch[2]) - 1,
+            Number(plMatch[1]),
+            Number(plMatch[4] || 0),
+            Number(plMatch[5] || 0),
+            Number(plMatch[6] || 0)
+          ).getTime();
+          if (!isNaN(dt)) return dt;
+        }
+        const dFallback = new Date(s).getTime();
+        if (!isNaN(dFallback)) return dFallback;
+      }
+      return null;
+    }
+
+    function parseEspnEventsToFinishedMatches(leagueCode, events) {
+      const finished = [];
+      (events || []).forEach(ev => {
+        const comp = ev?.competitions?.[0];
+        const statusObj = comp?.status?.type || ev?.status?.type || {};
+        const stateStr = String(statusObj.state || '').toLowerCase();
+        const isCompleted = Boolean(statusObj.completed || stateStr === 'post');
+        if (!isCompleted || !Array.isArray(comp?.competitors) || comp.competitors.length < 2) return;
+
+        const home = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
+        const away = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
+        const homeScore = Number(home.score);
+        const awayScore = Number(away.score);
+        if (isNaN(homeScore) || isNaN(awayScore)) return;
+
+        const statusName = String(statusObj.name || '').toUpperCase();
+        const shortDetail = String(statusObj.shortDetail || statusObj.detail || '').toUpperCase();
+        const isExtraTime = /(?:^|[\s_\-/])(AET|EXTRA|ET)(?:$|[\s_\-/])/.test(statusName) || /(?:^|[\s_\-/])(AET|ET)(?:$|[\s_\-/])/.test(shortDetail);
+        const isPenalties = /(?:^|[\s_\-/])(PEN|PENS|SHOOTOUT|SO)(?:$|[\s_\-/])/.test(statusName) || /(?:^|[\s_\-/])(PEN|PENS|SO)(?:$|[\s_\-/])/.test(shortDetail);
+        const isSoccer = !['NBA', 'NHL', 'UFC'].includes(leagueCode);
+
+        const matchDateStr = comp?.date || ev?.date || '';
+        const matchDateMs = matchDateStr ? new Date(matchDateStr).getTime() : NaN;
+
+        finished.push({
+          league: leagueCode,
+          isSoccer,
+          matchDateMs: isNaN(matchDateMs) ? null : matchDateMs,
+          homeName: home.team?.displayName || home.athlete?.displayName || 'Gospodarz',
+          awayName: away.team?.displayName || away.athlete?.displayName || 'Gość',
+          homeTokens: buildTeamTokens(home.team || { displayName: home.athlete?.displayName }),
+          awayTokens: buildTeamTokens(away.team || { displayName: away.athlete?.displayName }),
+          homeScore,
+          awayScore,
+          homeWinner: Boolean(home.winner),
+          awayWinner: Boolean(away.winner),
+          isExtraTime,
+          isPenalties,
+          statusDetail: shortDetail || statusName
+        });
+      });
+      return finished;
+    }
+
+    function findBestEspnMatchForMarket(mkt, finishedMatches) {
+      const normContext = normalizeSportText(`${mkt.title || ''} ${(mkt.options || []).map(o => o.label).join(' ')}`);
+      const refDateMs = parseMarketReferenceDateMs(mkt);
+
+      let bestMatch = null;
+      let bestPairScore = -1;
+      let bestDateDiff = Infinity;
+
+      finishedMatches.forEach(fm => {
+        const hScore = scoreTeamMatch(normContext, fm.homeTokens);
+        if (hScore <= 0) return;
+        const aScore = scoreTeamMatch(normContext, fm.awayTokens);
+        if (aScore <= 0) return;
+
+        const pairScore = hScore + aScore;
+        const dateDiff = (refDateMs !== null && fm.matchDateMs !== null)
+          ? Math.abs(fm.matchDateMs - refDateMs)
+          : Infinity;
+
+        if (pairScore > bestPairScore || (pairScore === bestPairScore && dateDiff < bestDateDiff)) {
+          bestPairScore = pairScore;
+          bestDateDiff = dateDiff;
+          bestMatch = fm;
+        }
+      });
+
+      return bestMatch;
+    }
+
     function resolveMarketFromEspnMatch(mkt, match) {
       const opts = mkt.options || [];
       if (opts.length < 2) return null;
 
+      const normTitle = normalizeSportText(mkt.title);
+      const normAll = normalizeSportText(mkt.title + ' ' + opts.map(o => o.label).join(' '));
+      const isAdvancementBet = /(awans|to qualify|przejdzie dalej|wygra dwumecz|zdobedzie puchar|zwyciezca pucharu|z dogrywka|z karnymi|metoda zwyciestwa)/.test(normTitle);
+
+      // Ochrona 1X2 w piłce nożnej po dogrywce / karnych (AET / FT-Pens)
+      if (match.isSoccer && (match.isExtraTime || match.isPenalties) && !isAdvancementBet) {
+        return { skipReason: `mecz zakończył się po ${match.isPenalties ? 'karnych' : 'dogrywce'} (${match.statusDetail}) — rozlicz 1X2/O/U ręcznie` };
+      }
+
       const totalGoals = match.homeScore + match.awayScore;
       const bothScored = match.homeScore > 0 && match.awayScore > 0;
-      const winnerSide = match.homeScore > match.awayScore ? 'HOME' : (match.awayScore > match.homeScore ? 'AWAY' : 'DRAW');
+      let winnerSide = match.homeScore > match.awayScore ? 'HOME' : (match.awayScore > match.homeScore ? 'AWAY' : 'DRAW');
+      if (isAdvancementBet && match.isPenalties) {
+        if (match.homeWinner) winnerSide = 'HOME';
+        else if (match.awayWinner) winnerSide = 'AWAY';
+      }
 
-      // 1. Sprawdź zakłady Over / Under (np. "Powyżej 2.5", "Over 2.5", "Poniżej 2.5", "Under 2.5")
-      const overUnderMatch = normalizeSportText(mkt.title + ' ' + opts.map(o => o.label).join(' ')).match(/(?:over|under|powyzej|ponizej)\s*(\d+(?:\.\d+)?)/);
+      // 1. Sprawdź zakłady Over / Under (np. "Powyżej 2,5", "Over 2.5", "Poniżej 2,5")
+      const overUnderMatch = normAll.match(/(?:over|under|powyzej|ponizej)\s*(\d+(?:\.\d+)?)/);
       if (overUnderMatch) {
         const line = parseFloat(overUnderMatch[1]);
         if (!isNaN(line)) {
@@ -8817,7 +9449,6 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       }
 
       // 2. Sprawdź zakłady BTTS ("Obie strzelą")
-      const normTitle = normalizeSportText(mkt.title);
       if (/(btts|obie strzel|obie druzyny strzel)/.test(normTitle)) {
         const matchedOpt = opts.find(o => {
           const lbl = normalizeSportText(o.label);
@@ -8826,7 +9457,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         if (matchedOpt) return matchedOpt;
       }
 
-      // 3. Klasyczne zakłady 1X2 / Zwycięzca
+      // 3. Klasyczne zakłady 1X2 / Zwycięzca / Awans
       if (winnerSide === 'DRAW') {
         const drawOpt = opts.find(o => {
           const lbl = normalizeSportText(o.label);
@@ -8835,12 +9466,22 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         if (drawOpt) return drawOpt;
       }
 
-      const winningTokens = winnerSide === 'HOME' ? match.homeTokens : (winnerSide === 'AWAY' ? match.awayTokens : []);
-      if (winningTokens.length > 0) {
-        const byTeamName = opts.find(o => textMatchesAnyToken(normalizeSportText(o.label), winningTokens));
-        if (byTeamName) return byTeamName;
+      const winningTokens = winnerSide === 'HOME' ? match.homeTokens : (winnerSide === 'AWAY' ? match.awayTokens : null);
+      const losingTokens = winnerSide === 'HOME' ? match.awayTokens : (winnerSide === 'AWAY' ? match.homeTokens : null);
+      if (winningTokens) {
+        let bestOpt = null;
+        let bestOptScore = 0;
+        opts.forEach(o => {
+          const normLbl = normalizeSportText(o.label);
+          const wSc = scoreTeamMatch(normLbl, winningTokens);
+          const lSc = losingTokens ? scoreTeamMatch(normLbl, losingTokens) : 0;
+          if (wSc > 0 && wSc > lSc && wSc > bestOptScore) {
+            bestOptScore = wSc;
+            bestOpt = o;
+          }
+        });
+        if (bestOpt) return bestOpt;
 
-        // Fallback dla opcji opisanych jako "1" / "2"
         const byCode = opts.find(o => {
           const lbl = normalizeSportText(o.label);
           return winnerSide === 'HOME' ? (lbl === '1' || lbl === 'gospodarz') : (lbl === '2' || lbl === 'gosc');
@@ -8851,27 +9492,69 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       return null;
     }
 
+    const LEAGUE_CUP_EXPANSION = {
+      EPL: ['FA_CUP', 'EFL_CUP', 'UCL', 'UEL', 'UECL'],
+      CHAMPIONSHIP: ['FA_CUP', 'EFL_CUP', 'UCL', 'UEL', 'UECL'],
+      LALIGA: ['COPA_REY', 'UCL', 'UEL', 'UECL'],
+      SERIEA: ['COPPA_ITA', 'UCL', 'UEL', 'UECL'],
+      BUNDES: ['DFB_POKAL', 'UCL', 'UEL', 'UECL'],
+      LIGUE1: ['COUPE_FRA', 'UCL', 'UEL', 'UECL'],
+      EKSTRAKLASA: ['UEL', 'UECL'],
+      EREDIVISIE: ['UCL', 'UEL', 'UECL'],
+      LIGA_PORTUGAL: ['UCL', 'UEL', 'UECL'],
+      SUPER_LIG: ['UCL', 'UEL', 'UECL'],
+      PRO_LEAGUE: ['UCL', 'UEL', 'UECL'],
+      SCOTLAND: ['UCL', 'UEL', 'UECL'],
+      AUSTRIA: ['UCL', 'UEL', 'UECL'],
+      SWISS: ['UCL', 'UEL', 'UECL'],
+      GREECE: ['UCL', 'UEL', 'UECL'],
+      CZECH: ['UCL', 'UEL', 'UECL'],
+      WORLD_CUP: ['WC_QUAL_UEFA', 'EURO_QUAL', 'FRIENDLY'],
+      EURO: ['WC_QUAL_UEFA', 'EURO_QUAL', 'FRIENDLY'],
+      NATIONS_LEAGUE: ['WC_QUAL_UEFA', 'EURO_QUAL', 'FRIENDLY']
+    };
+
     function pickRelevantEspnEndpoints(activeSports) {
       const combinedText = normalizeSportText(
         activeSports.map(m => `${m.title || ''} ${(m.options || []).map(o => o.label).join(' ')}`).join(' ')
       );
 
       const hints = [
-        { code: 'EKSTRAKLASA', re: /(ekstraklas|gornik|wisla|legia|lech|rakow|jagielloni|pogon|widzew|cracovi|zaglebi|piast|slask|motor|katowice|radomiak|korona|lechia|stal|puszcza|arka|termalica)/ },
-        { code: 'UCL', re: /(liga mistrzow|champions|ucl)/ },
-        { code: 'UEL', re: /(liga europy|europa league|uel)/ },
-        { code: 'UECL', re: /(konferencji|conference|uecl)/ },
-        { code: 'EPL', re: /(premier league|arsenal|chelsea|liverpool|manchester|tottenham|newcastle|aston villa|everton|west ham|brighton|fulham|brentford|wolves|crystal palace|bournemouth|nottingham|leicester|ipswich|southampton)/ },
-        { code: 'LALIGA', re: /(la liga|laliga|real madryt|real madrid|barcelon|barca|atletico|sevilla|valencia|villarreal|betis|sociedad|bilbao|athletic|girona|celta|getafe|osasuna|mallorca)/ },
+        { code: 'EKSTRAKLASA', re: /(ekstraklas|gornik|wisla|legia|lech|rakow|jagielloni|pogon|widzew|cracovi|zaglebi|piast|slask|motor|katowice|radomiak|korona|lechia|stal mielec|puszcza|arka|termalica|nieciecza|bruk-bet)/ },
+        { code: 'UCL', re: /(liga mistrzow|champions|\bucl\b)/ },
+        { code: 'UEL', re: /(liga europy|europa league|\buel\b)/ },
+        { code: 'UECL', re: /(konferencji|conference|\buecl\b)/ },
+        { code: 'EPL', re: /(premier league|arsenal|chelsea|liverpool|manchester|man city|man utd|tottenham|newcastle|aston villa|everton|west ham|brighton|fulham|brentford|wolves|crystal palace|bournemouth|nottingham|leicester|ipswich|southampton)/ },
+        { code: 'CHAMPIONSHIP', re: /(championship|leeds|burnley|sunderland|sheffield|watford|norwich|coventry|middlesbrough|blackburn|hull)/ },
+        { code: 'LALIGA', re: /(la liga|laliga|real madryt|real madrid|barcelon|barca|atletico|sevilla|valencia|villarreal|betis|sociedad|bilbao|athletic|girona|celta|getafe|osasuna|mallorca|malaga|racing santander|santander)/ },
         { code: 'SERIEA', re: /(serie a|inter|milan|juventus|juve|napoli|roma|lazio|atalanta|fiorentina|bologna|torino|udinese|genoa|parma|cagliari|empoli|verona|lecce|como|venezia)/ },
-        { code: 'BUNDES', re: /(bundeslig|bayern|borussia|dortmund|bvb|leverkusen|leipzig|lipsk|frankfurt|stuttgart|freiburg|wolfsburg|hoffenheim|werder|mainz|augsburg|bochum|heidenheim|st pauli|kiel)/ },
-        { code: 'LIGUE1', re: /(ligue 1|psg|paris|marseille|marsylia|lyon|monaco|lille|nice|lens|rennes|strasbourg|brest|toulouse|nantes|reims|auxerre|angers|le havre|montpellier)/ },
+        { code: 'BUNDES', re: /(bundeslig|bayern|borussia|dortmund|bvb|gladbach|monchengladbach|leverkusen|leipzig|lipsk|frankfurt|stuttgart|freiburg|wolfsburg|hoffenheim|werder|mainz|augsburg|bochum|heidenheim|st pauli|kiel)/ },
+        { code: 'LIGUE1', re: /(ligue 1|psg|paris|marseille|marsylia|lyon|monaco|lille|nice|lens|rennes|strasbourg|brest|troyes|toulouse|nantes|reims|auxerre|angers|le havre|montpellier)/ },
+        { code: 'EREDIVISIE', re: /(eredivisie|ajax|psv|feyenoord|alkmaar|twente|utrecht|heerenveen)/ },
+        { code: 'LIGA_PORTUGAL', re: /(liga portugal|primeira|sporting cp|sporting lizbon|sporting lisbon|benfica|porto|braga|gil vicente|maritimo|rio ave|guimaraes|famalicao|estoril|boavista)/ },
+        { code: 'SUPER_LIG', re: /(super lig|galatasaray|fenerbahce|besiktas|trabzonspor|basaksehir|samsunspor)/ },
+        { code: 'PRO_LEAGUE', re: /(pro league|jupiler|club brugge|anderlecht|union sg|genk|gent|antwerp)/ },
+        { code: 'SCOTLAND', re: /(celtic|rangers|scottish|premiership|hearts|hibernian|aberdeen)/ },
+        { code: 'AUSTRIA', re: /(salzburg|sturm graz|rapid wien|austria wien|lask)/ },
+        { code: 'SWISS', re: /(young boys|basel|zurich|lugano|servette|st gallen)/ },
+        { code: 'GREECE', re: /(olympiacos|olympiakos|panathinaikos|aek athens|paok)/ },
+        { code: 'CZECH', re: /(slavia prague|slavia praga|sparta prague|sparta praga|plzen)/ },
+        { code: 'FA_CUP', re: /(fa cup|puchar anglii)/ },
+        { code: 'EFL_CUP', re: /(efl cup|carabao|puchar ligi angielskiej)/ },
+        { code: 'COPA_REY', re: /(copa del rey|puchar krola|puchar hiszpanii)/ },
+        { code: 'DFB_POKAL', re: /(dfb|pokal|puchar niemiec)/ },
+        { code: 'COPPA_ITA', re: /(coppa italia|puchar wloch)/ },
+        { code: 'COUPE_FRA', re: /(coupe de france|puchar francji)/ },
         { code: 'NBA', re: /(nba|lakers|celtics|warriors|bucks|nuggets|knicks|heat|suns|mavericks|clippers|nets|bulls|sixers|76ers|spurs|thunder|cavaliers|timberwolves)/ },
         { code: 'NHL', re: /(nhl|oilers|panthers|rangers|bruins|maple leafs|avalanche|stars|hurricanes|canucks|devils|penguins|capitals)/ },
         { code: 'UFC', re: /(ufc|mma)/ },
         { code: 'WORLD_CUP', re: /(mundial|world cup|mistrzostwa swiata)/ },
         { code: 'EURO', re: /(euro 20|mistrzostwa europy)/ },
-        { code: 'NATIONS_LEAGUE', re: /(liga narodow|nations league)/ }
+        { code: 'NATIONS_LEAGUE', re: /(liga narodow|nations league|polska|reprezentacj)/ },
+        { code: 'WC_QUAL_UEFA', re: /(eliminacj|kwalifikacj|wcq)/ },
+        { code: 'EURO_QUAL', re: /(eliminacje euro|kwalifikacje euro|euroq)/ },
+        { code: 'COPA_AMERICA', re: /(copa america)/ },
+        { code: 'FRIENDLY', re: /(towarzyski|friendly)/ }
       ];
 
       const matchedCodes = new Set();
@@ -8880,15 +9563,22 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       });
 
       if (matchedCodes.size > 0) {
+        Array.from(matchedCodes).forEach(code => {
+          (LEAGUE_CUP_EXPANSION[code] || []).forEach(exp => matchedCodes.add(exp));
+        });
         return ESPN_LEAGUE_ENDPOINTS.filter(ep => matchedCodes.has(ep.code));
       }
-      // Jeśli nie wykryto konkretnej ligi z tekstu, sprawdź 10 najpopularniejszych zamiast 35 naraz
-      const defaultTop = new Set(['EKSTRAKLASA', 'UCL', 'UEL', 'EPL', 'LALIGA', 'SERIEA', 'BUNDES', 'LIGUE1', 'NATIONS_LEAGUE', 'NBA']);
+
+      const defaultTop = new Set([
+        'EKSTRAKLASA', 'UCL', 'UEL', 'UECL', 'EPL', 'LALIGA', 'SERIEA', 'BUNDES', 'LIGUE1',
+        'LIGA_PORTUGAL', 'EREDIVISIE', 'FA_CUP', 'COPA_REY', 'DFB_POKAL', 'COPPA_ITA', 'COUPE_FRA',
+        'NATIONS_LEAGUE', 'NBA'
+      ]);
       return ESPN_LEAGUE_ENDPOINTS.filter(ep => defaultTop.has(ep.code));
     }
 
     async function fetchEspnLeagueEvents(ep, dateRange) {
-      // Najpierw próba z zakresem dat (ostatnie 5 dni), a jeśli pusty/błąd -> fallback bez parametru dates
+      // Najpierw próba z zakresem dat (domyślnie ostatnie 7 dni), a jeśli pusty/błąd -> fallback bez parametru dates
       try {
         const res = await fetch(`${ep.url}?dates=${dateRange}`);
         if (res.ok) {
@@ -8920,19 +9610,19 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         return;
       }
 
-      const endpointsToQuery = pickRelevantEspnEndpoints(activeSports);
+      const stage1Endpoints = pickRelevantEspnEndpoints(activeSports);
       const statusBox = document.getElementById('sofaSettleStatusBox');
       const btn = document.getElementById('espnSettleBtn');
       if (statusBox) {
         statusBox.classList.remove('hidden');
-        statusBox.textContent = `Pobieranie wyników z ESPN API (${endpointsToQuery.map(e => e.code).join(', ')})...`;
+        statusBox.textContent = `Etap 1/2: Pobieranie wyników z ESPN API (${stage1Endpoints.map(e => e.code).join(', ')})...`;
       }
       if (btn) btn.disabled = true;
 
       try {
-        const dateRange = formatEspnDateRange(5);
-        const results = await Promise.all(
-          endpointsToQuery.map(ep => fetchEspnLeagueEvents(ep, dateRange).then(r => ({ code: ep.code, ...r })))
+        const dateRange = formatEspnDateRange(7);
+        const stage1Results = await Promise.all(
+          stage1Endpoints.map(ep => fetchEspnLeagueEvents(ep, dateRange).then(r => ({ code: ep.code, ...r })))
         );
 
         let okResponses = 0;
@@ -8940,77 +9630,93 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
         let firstErrorMsg = '';
         const finishedMatches = [];
 
-        results.forEach(res => {
+        stage1Results.forEach(res => {
           if (!res.ok) {
             failedResponses++;
             if (!firstErrorMsg && res.error) firstErrorMsg = res.error;
             return;
           }
           okResponses++;
-          res.events.forEach(ev => {
-            const comp = ev.competitions?.[0];
-            const stateStr = String(comp?.status?.type?.state || ev.status?.type?.state || '').toLowerCase();
-            const isCompleted = Boolean(comp?.status?.type?.completed || ev.status?.type?.completed || stateStr === 'post');
-            if (!isCompleted || !Array.isArray(comp?.competitors) || comp.competitors.length < 2) return;
-
-            const home = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
-            const away = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
-            const homeScore = Number(home.score);
-            const awayScore = Number(away.score);
-            if (isNaN(homeScore) || isNaN(awayScore)) return;
-
-            finishedMatches.push({
-              league: res.code,
-              homeName: home.team?.displayName || home.athlete?.displayName || 'Gospodarz',
-              awayName: away.team?.displayName || away.athlete?.displayName || 'Gość',
-              homeTokens: buildTeamTokens(home.team || { displayName: home.athlete?.displayName }),
-              awayTokens: buildTeamTokens(away.team || { displayName: away.athlete?.displayName }),
-              homeScore,
-              awayScore
-            });
-          });
+          finishedMatches.push(...parseEspnEventsToFinishedMatches(res.code, res.events));
         });
 
         if (okResponses === 0 && failedResponses > 0) {
           if (statusBox) {
-            statusBox.textContent = `Nie udało się połączyć z ESPN API (${failedResponses}/${endpointsToQuery.length} błędów: ${firstErrorMsg}). Jeśli masz włączony AdBlock / prywatny DNS / tarczę w przeglądarce, może blokować domenę site.api.espn.com.`;
+            statusBox.textContent = `Nie udało się połączyć z ESPN API (${failedResponses}/${stage1Endpoints.length} błędów: ${firstErrorMsg}). Jeśli masz włączony AdBlock / prywatny DNS / tarczę w przeglądarce, może blokować domenę site.api.espn.com.`;
           }
           showToast('ESPN API zablokowane (AdBlock / DNS / brak sieci).', 'error');
           return;
         }
 
         const matchedResults = [];
-        activeSports.forEach(mkt => {
-          const normContext = normalizeSportText(`${mkt.title || ''} ${(mkt.options || []).map(o => o.label).join(' ')}`);
-          const foundMatch = finishedMatches.find(fm =>
-            textMatchesAnyToken(normContext, fm.homeTokens) && textMatchesAnyToken(normContext, fm.awayTokens)
-          );
-          if (!foundMatch) return;
+        const skippedNotes = [];
+        const matchedIds = new Set();
 
-          const winOpt = resolveMarketFromEspnMatch(mkt, foundMatch);
-          if (winOpt) {
-            matchedResults.push({
-              marketId: mkt.id,
-              winningOptionId: winOpt.id,
-              matchScore: `${foundMatch.homeScore}:${foundMatch.awayScore}`,
-              source: `ESPN ${foundMatch.league}`,
-              reason: `${foundMatch.homeName} ${foundMatch.homeScore}:${foundMatch.awayScore} ${foundMatch.awayName}`
-            });
+        const runMatchingPass = (marketsList) => {
+          marketsList.forEach(mkt => {
+            if (matchedIds.has(mkt.id)) return;
+            const foundMatch = findBestEspnMatchForMarket(mkt, finishedMatches);
+            if (!foundMatch) return;
+
+            const resolution = resolveMarketFromEspnMatch(mkt, foundMatch);
+            if (resolution && resolution.skipReason) {
+              skippedNotes.push(`${mkt.title}: ${resolution.skipReason}`);
+              return;
+            }
+            if (resolution && resolution.id) {
+              matchedIds.add(mkt.id);
+              matchedResults.push({
+                marketId: mkt.id,
+                winningOptionId: resolution.id,
+                matchScore: `${foundMatch.homeScore}:${foundMatch.awayScore}`,
+                source: `ESPN ${foundMatch.league}`,
+                reason: `${foundMatch.homeName} ${foundMatch.homeScore}:${foundMatch.awayScore} ${foundMatch.awayName}`
+              });
+            }
+          });
+        };
+
+        // Etap 1: dopasowanie w zawężonych ligach + przypisanych pucharach
+        runMatchingPass(activeSports);
+
+        // Etap 2 (Fallback): jeśli pozostały nierozliczone zakłady, sprawdź resztę endpointów ESPN
+        const unresolvedAfterStage1 = activeSports.filter(m => !matchedIds.has(m.id));
+        const stage1Codes = new Set(stage1Endpoints.map(e => e.code));
+        const stage2Endpoints = ESPN_LEAGUE_ENDPOINTS.filter(ep => !stage1Codes.has(ep.code));
+        let queriedCount = stage1Endpoints.length;
+
+        if (unresolvedAfterStage1.length > 0 && stage2Endpoints.length > 0) {
+          if (statusBox) {
+            statusBox.textContent = `Etap 2/2 (fallback): Szukanie ${unresolvedAfterStage1.length} pozostałych zakładów w ${stage2Endpoints.length} innych ligach ESPN...`;
           }
-        });
+          const stage2Results = await Promise.all(
+            stage2Endpoints.map(ep => fetchEspnLeagueEvents(ep, dateRange).then(r => ({ code: ep.code, ...r })))
+          );
+          queriedCount += stage2Endpoints.length;
+          stage2Results.forEach(res => {
+            if (!res.ok) {
+              failedResponses++;
+              return;
+            }
+            okResponses++;
+            finishedMatches.push(...parseEspnEventsToFinishedMatches(res.code, res.events));
+          });
+          runMatchingPass(unresolvedAfterStage1);
+        }
 
         pendingSofaSettlements = matchedResults;
         renderSofaSettlementPreview();
 
         const unresolvedCount = activeSports.length - matchedResults.length;
+        const skipInfo = skippedNotes.length > 0 ? ` Pominięte (AET/PEN): ${skippedNotes.join('; ')}.` : '';
         if (matchedResults.length > 0) {
           if (statusBox) {
-            statusBox.textContent = `ESPN API dopasowało ${matchedResults.length} z ${activeSports.length} zakładów sportowych (0 zapytań AI).${unresolvedCount > 0 ? ` Pozostałe (${unresolvedCount}) możesz rozliczyć przez "Screen (Sofa/Flash)".` : ''}`;
+            statusBox.textContent = `ESPN API (okno 7 dni, ${okResponses}/${queriedCount} lig) dopasowało ${matchedResults.length} z ${activeSports.length} zakładów sportowych (0 zapytań AI).${unresolvedCount > 0 ? ` Pozostałe (${unresolvedCount}) możesz sprawdzić przez Gemini Search lub „Screen (Sofa/Flash)”.` : ''}${skipInfo}`;
           }
           showToast(`ESPN API dopasowało ${matchedResults.length} wyników!`, 'success');
         } else {
           if (statusBox) {
-            statusBox.textContent = `ESPN API (${endpointsToQuery.map(e => e.code).join(', ')}) odpowiedziało poprawnie (${okResponses}/${endpointsToQuery.length}), znaleziono ${finishedMatches.length} zakończonych meczów z ostatnich 5 dni, ale żaden nie pasował do otwartych zakładów. Użyj "Screen (Sofa/Flash)" lub rozlicz ręcznie.`;
+            statusBox.textContent = `ESPN API (okno 7 dni, ${okResponses}/${queriedCount} lig) znalazło ${finishedMatches.length} zakończonych meczów, ale żaden nie pasował do otwartych zakładów.${skipInfo} Użyj „Szukaj w sieci” lub „Screen (Sofa/Flash)”.`;
           }
           showToast('ESPN API nie znalazło dopasowań.', 'info');
         }
@@ -9417,72 +10123,15 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         const winOpt = (targetMkt.options || []).find(o => o.id === item.winningOptionId);
         if (!winOpt) return;
 
-        const wagers = targetMkt.wagers || [];
-        const winningWagers = wagers.filter(w => w.optionId === winOpt.id);
-        const losingWagers = wagers.filter(w => w.optionId !== winOpt.id);
-
-        if (targetMkt.mode === 'PARIMUTUEL' && (winningWagers.length === 0 || losingWagers.length === 0)) {
-          targetMkt.status = 'RESOLVED';
-          targetMkt.winningOptionId = winOpt.id;
-          settledCount++;
-          return;
-        }
-
-        const customDeltas = {};
-        const winners = [];
-        const losers = [];
-
-        if (targetMkt.mode === 'AI_HOUSE') {
-          const odds = Number(winOpt.odds) || 1.65;
-          wagers.forEach(w => {
-            const s = Number(w.stake) || 20;
-            if (w.optionId === winOpt.id) {
-              const { netProfit } = computeAiHouseWagerProfit(s, odds, Boolean(w.oddsBoost));
-              customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + netProfit;
-              if (!winners.includes(w.memberId)) winners.push(w.memberId);
-            } else {
-              const lossAmt = w.freebet ? Math.max(0, s - 20) : s;
-              customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - lossAmt;
-              if (lossAmt > 0 && !losers.includes(w.memberId)) losers.push(w.memberId);
-            }
-          });
-        } else {
-          const fixedStake = Math.max(1, Number(targetMkt.defaultStake) || 20);
-          const totalLostPot = losingWagers.length * fixedStake;
-          const gainPerWinner = Math.round((totalLostPot / winningWagers.length) * 10) / 10;
-          winningWagers.forEach(w => {
-            customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) + gainPerWinner;
-            if (!winners.includes(w.memberId)) winners.push(w.memberId);
-          });
-          losingWagers.forEach(w => {
-            customDeltas[w.memberId] = (customDeltas[w.memberId] || 0) - fixedStake;
-            if (!losers.includes(w.memberId)) losers.push(w.memberId);
-          });
-        }
-
-        if (wagers.length > 0) {
-          const doubledNames = applyDoubleWinBonusToDeltas(customDeltas, targetMkt.title);
-          const doubleNote = doubledNames.length > 0 ? ` [Mnożnik 2x PC: ${doubledNames.join(', ')}]` : '';
-          const srcLabel = item.source || 'Sofa/Flashscore';
-          appState.events.unshift({
-            id: 'ev_mkt_' + Date.now() + '_' + idx,
-            title: `Zakład: ${targetMkt.title} → ${winOpt.label} (${item.matchScore || ''})`,
-            category: 'BET_ELO',
-            mode: 'BET_TRANSFER',
-            date: new Date().toISOString().split('T')[0],
-            duration: 15,
-            aiBonus: 0,
-            winners,
-            losers,
-            customDeltas,
-            comment: `Auto-rozliczenie (${srcLabel}, wynik ${item.matchScore || '?'}). Zwycięska opcja: "${winOpt.label}".${doubleNote}`
-          });
-        }
-
-        targetMkt.status = 'RESOLVED';
-        targetMkt.winningOptionId = winOpt.id;
+        const { creatorCommission } = settleMarketIntoEvent(targetMkt, winOpt, {
+          sourceLabel: item.source || 'Sofa/Flashscore',
+          matchScore: item.matchScore || '',
+          eventIdSuffix: '_' + idx,
+          allowUnbalancedParimutuel: true
+        });
         settledCount++;
-        settledTitles.push(`${targetMkt.title} → ${winOpt.label}`);
+        const commSuffix = creatorCommission ? ` (Twórca: +${creatorCommission.amount.toFixed(1)} PC)` : '';
+        settledTitles.push(`${targetMkt.title} → ${winOpt.label}${commSuffix}`);
       });
 
       clearSofaSettlePreview();
