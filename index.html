@@ -1902,6 +1902,17 @@
         </div>
       </div>
 
+      <!-- Nagrody sezonowe: po 3 skrzynki za rekordy sezonu 2v2 -->
+      <div class="bg-zinc-900/90 border border-indigo-500/35 rounded-xl p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+          <div class="text-xs font-extrabold text-indigo-300 uppercase tracking-wider">
+            Nagrody Sezonowe 2v2 — Skrzynki do Ekwipunku (po 3 skrzynki za kategorię)
+          </div>
+          <span class="text-[10px] font-mono text-zinc-400">Dotyczy wyłącznie bieżącego sezonu • Wymaga powiązania nicku powyżej</span>
+        </div>
+        <div id="endSeasonCrateAwardsPreview" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800">
         <p class="text-[11px] text-zinc-400 max-w-md">
           Transfer zapisze się jako oficjalne wydarzenie w Historii Głównego Rankingu (możesz je w każdej chwili usunąć z dziennika, aby cofnąć punkty).
@@ -2261,6 +2272,9 @@
         <button type="button" id="admTabBtn-spotify" onclick="switchAdminTab('spotify')" class="px-3.5 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white flex items-center gap-1.5">
           <span>5. Spotify Wrapped 2026</span>
         </button>
+        <button type="button" id="admTabBtn-inventory" onclick="switchAdminTab('inventory')" class="px-3.5 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white flex items-center gap-1.5">
+          <span>6. Ekwipunek & Testy</span>
+        </button>
       </div>
 
       <!-- ================= ZAKŁADKA ADMINA 1: ZAKŁADY & AUTO-ROZLICZANIE ZE SCREENÓW SOFASCORE / FLASHSCORE ================= -->
@@ -2589,6 +2603,114 @@
         </div>
       </div>
 
+      <!-- ================= ZAKŁADKA ADMINA 6: EKWIPUNEK (PRZYDZIELANIE / ZABIERANIE) & SKRZYNKA LIDERA 00:00 ================= -->
+      <div id="admTab-inventory" class="hidden space-y-4">
+        <!-- Sekcja A: Automatyczna Cotygodniowa Skrzynka Lidera (Poniedziałek 00:00 PL) -->
+        <div class="bg-zinc-900/90 border border-amber-500/35 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5">
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-amber-300 uppercase tracking-wider">Cotygodniowa Skrzynka dla Lidera (#1) — Poniedziałek 00:00 PL</h4>
+              <p class="text-[11px] text-zinc-400">Automatycznie przyznaje 1 Skrzynkę Lidera aktualnemu #1 w Głównym Rankingu PC raz na tydzień po wybiciu Poniedziałku 00:00 czasu polskiego (wyzwalane bezpiecznie przy pierwszym wejściu lub w otwartej karcie, max 1 raz w tygodniu).</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-white bg-zinc-950 px-3 py-1.5 rounded-lg border border-zinc-800 cursor-pointer">
+              <input type="checkbox" id="admDailyLeaderEnabledCheckbox" onchange="adminToggleDailyLeaderCrate(this.checked)" class="rounded bg-zinc-900 border-zinc-700 text-amber-500 focus:ring-0" />
+              <span>Aktywne</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div id="admDailyLeaderStatusInfo" class="text-zinc-300 font-mono text-[11px]">Ładowanie statusu...</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="adminTriggerDailyLeaderCrateNow()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs transition">
+                Test: przyznaj teraz Liderowi
+              </button>
+              <button type="button" onclick="adminResetDailyLeaderDateLock()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-semibold transition" title="Czyści blokadę bieżącego tygodnia, dzięki czemu kolejne sprawdzenie przyzna tygodniową skrzynkę">
+                Resetuj blokadę bieżącego tygodnia
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sekcja B: Przydzielanie i zabieranie przedmiotów (głównie do testów) -->
+        <div class="bg-zinc-900/90 border border-indigo-500/35 rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-indigo-300 uppercase tracking-wider">Zarządzanie Ekwipunkiem Gracza (Przydzielanie & Zabieranie — Testy)</h4>
+              <p class="text-[11px] text-zinc-400">Zmiany w tej sekcji zapisują się natychmiast w Firebase (nie musisz klikać „Zapisz korekty” na dole).</p>
+            </div>
+            <div class="flex items-center gap-2 bg-zinc-950 border border-indigo-500/40 rounded-xl px-3 py-1.5">
+              <span class="text-xs text-zinc-400 font-semibold">Gracz:</span>
+              <select id="admInvMemberSelect" onchange="renderAdminInventoryManager()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-indigo-300 focus:outline-none">
+              </select>
+            </div>
+          </div>
+
+          <!-- 4 kafelki szybkiego przydzielania -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <!-- 1. Przydziel Skrzynkę -->
+            <div class="bg-zinc-950/85 border border-amber-500/30 rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold text-amber-300 uppercase">1. Przydziel Skrzynkę (CRATE)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="admInvCrateTypeSelect" class="flex-1 min-w-[150px] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+                <input type="number" id="admInvCrateQtyInput" value="1" min="1" max="20" class="w-16 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-amber-300" title="Liczba sztuk" />
+                <button type="button" onclick="adminGrantCrateToSelected()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold transition shrink-0">
+                  + Przydziel
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Przydziel Kartę -->
+            <div class="bg-zinc-950/85 border border-sky-500/30 rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold text-sky-300 uppercase">2. Przydziel Kartę / Przedmiot</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="admInvCardTypeSelect" class="flex-1 min-w-[150px] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+                <input type="number" id="admInvCardQtyInput" value="1" min="1" max="10" class="w-16 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300" title="Liczba sztuk" />
+                <button type="button" onclick="adminGrantCardToSelected()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition shrink-0">
+                  + Przydziel
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Przydziel Ramkę -->
+            <div class="bg-zinc-950/85 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold text-emerald-300 uppercase">3. Przydziel Ramkę (FRAME)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="admInvFrameTypeSelect" class="flex-1 min-w-[180px] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+                <button type="button" onclick="adminGrantFrameToSelected()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shrink-0">
+                  + Przydziel
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. Przydziel Ciuch / Skórę -->
+            <div class="bg-zinc-950/85 border border-indigo-500/30 rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold text-indigo-300 uppercase">4. Przydziel Szafę / Awatar (COSMETIC)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="admInvCosmeticTypeSelect" class="flex-1 min-w-[180px] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+                <button type="button" onclick="adminGrantCosmeticToSelected()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition shrink-0">
+                  + Przydziel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aktualny stan Ekwipunku wybranego gracza (Zabieranie) -->
+          <div class="space-y-2 pt-2 border-t border-zinc-800">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="admInvListHeader" class="text-xs font-bold text-white">Przedmioty gracza (0):</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="adminClearUsedInventoryItems()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 font-semibold transition">
+                  Usuń zużyte
+                </button>
+                <button type="button" onclick="adminClearAllInventoryItems()" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-[11px] text-rose-300 border border-rose-800/60 font-semibold transition">
+                  Zabierz WSZYSTKO graczowi
+                </button>
+              </div>
+            </div>
+            <div id="admInvItemsList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800">
         <span class="text-[11px] text-zinc-400">Kliknięcie „Zapisz wszystkie korekty” natychmiast zaktualizuje stan lokalny oraz bazę Firebase u wszystkich graczy.</span>
         <div class="flex items-center gap-2">
@@ -2902,17 +3024,22 @@
       await loadState();
       if (!loadedFromUnverifiedFallback && syncConsecutiveErrors === 0) {
         await ensurePreseededSpotifyWrapped2026(false);
+        await checkAndGrantDailyLeaderCrate({ silent: true });
       }
       initDefaultRoles();
       renderAll();
 
       startSyncPollingLoop();
+      startDailyLeaderMidnightWatcher();
 
       // Natychmiastowe pobranie najnowszego stanu, gdy użytkownik wraca na kartę / odblokowuje telefon (z debounce SYNC_MIN_GAP_MS)
       window.addEventListener('focus', () => pullFromCloudIfNewer(true));
       window.addEventListener('pageshow', () => pullFromCloudIfNewer(true));
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') pullFromCloudIfNewer(true);
+        if (document.visibilityState === 'visible') {
+          pullFromCloudIfNewer(true);
+          checkAndGrantDailyLeaderCrate({ silent: true });
+        }
       });
     });
 
@@ -3180,9 +3307,43 @@
             }
           });
         }
+        if (!merged.league2v2.seasonRecords || typeof merged.league2v2.seasonRecords !== 'object') {
+          merged.league2v2.seasonRecords = {
+            maxElo: { value: 0, player: '' },
+            maxDmg: { value: 0, player: '', champion: '' },
+            maxWinStreak: { value: 0, player: '' }
+          };
+        } else {
+          if (!merged.league2v2.seasonRecords.maxElo) merged.league2v2.seasonRecords.maxElo = { value: 0, player: '' };
+          if (!merged.league2v2.seasonRecords.maxDmg) merged.league2v2.seasonRecords.maxDmg = { value: 0, player: '', champion: '' };
+          if (!merged.league2v2.seasonRecords.maxWinStreak) merged.league2v2.seasonRecords.maxWinStreak = { value: 0, player: '' };
+        }
         Object.values(merged.league2v2.players).forEach(p => {
           if (!Array.isArray(p.form)) p.form = [];
         });
+      }
+      if (!merged.dailyLeaderCrate || typeof merged.dailyLeaderCrate !== 'object') {
+        merged.dailyLeaderCrate = {
+          enabled: true,
+          lastGrantedDate: '',
+          lastGrantedWeek: '',
+          lastWinnerId: '',
+          lastWinnerName: '',
+          lastGrantedAt: '',
+          history: []
+        };
+      } else {
+        if (typeof merged.dailyLeaderCrate.enabled !== 'boolean') merged.dailyLeaderCrate.enabled = true;
+        if (typeof merged.dailyLeaderCrate.lastGrantedDate !== 'string') merged.dailyLeaderCrate.lastGrantedDate = '';
+        if (typeof merged.dailyLeaderCrate.lastGrantedWeek !== 'string') merged.dailyLeaderCrate.lastGrantedWeek = '';
+        if (!merged.dailyLeaderCrate.lastGrantedWeek && /^\d{4}-\d{2}-\d{2}$/.test(merged.dailyLeaderCrate.lastGrantedDate)) {
+          merged.dailyLeaderCrate.lastGrantedWeek = getPolandIsoWeekKey(merged.dailyLeaderCrate.lastGrantedDate);
+        }
+        if (!Array.isArray(merged.dailyLeaderCrate.history)) {
+          merged.dailyLeaderCrate.history = (merged.dailyLeaderCrate.history && typeof merged.dailyLeaderCrate.history === 'object')
+            ? Object.values(merged.dailyLeaderCrate.history).filter(x => x && typeof x === 'object')
+            : [];
+        }
       }
       const parsedLastUpdated = Number(merged.lastUpdated);
       merged.lastUpdated = (merged.lastUpdated !== null && merged.lastUpdated !== '' && Number.isFinite(parsedLastUpdated) && parsedLastUpdated > 0)
@@ -4718,9 +4879,17 @@ Zwróć WYŁĄCZNIE czysty JSON:
 
       await ensureFreshStateBeforeWrite();
       const l2v2 = appState.league2v2;
+      if (!l2v2.seasonRecords || typeof l2v2.seasonRecords !== 'object') {
+        l2v2.seasonRecords = {
+          maxElo: { value: 0, player: '' },
+          maxDmg: { value: 0, player: '', champion: '' },
+          maxWinStreak: { value: 0, player: '' }
+        };
+      }
       const snapshot = JSON.parse(JSON.stringify({
         players: l2v2.players,
         records: l2v2.records,
+        seasonRecords: l2v2.seasonRecords,
         lastMatchReport: l2v2.lastMatchReport,
         currentSessionMatches: l2v2.currentSessionMatches
       }));
@@ -4754,6 +4923,8 @@ Zwróć WYŁĄCZNIE czysty JSON:
         p.streak = p.streak > 0 ? p.streak + 1: 1;
         if (p.elo > l2v2.records.maxElo.value) l2v2.records.maxElo = { value: p.elo, player: p.name };
         if (p.streak > l2v2.records.maxWinStreak.value) l2v2.records.maxWinStreak = { value: p.streak, player: p.name };
+        if (p.elo > (l2v2.seasonRecords.maxElo?.value || 0)) l2v2.seasonRecords.maxElo = { value: p.elo, player: p.name };
+        if (p.streak > (l2v2.seasonRecords.maxWinStreak?.value || 0)) l2v2.seasonRecords.maxWinStreak = { value: p.streak, player: p.name };
       });
 
       [pL1, pL2].forEach(p => {
@@ -4768,6 +4939,9 @@ Zwróć WYŁĄCZNIE czysty JSON:
       [report.w1, report.w2, report.l1, report.l2].forEach(entry => {
         if (entry.dmg > l2v2.records.maxDmg.value) {
           l2v2.records.maxDmg = { value: entry.dmg, player: entry.name, champion: entry.champ };
+        }
+        if (entry.dmg > (l2v2.seasonRecords.maxDmg?.value || 0)) {
+          l2v2.seasonRecords.maxDmg = { value: entry.dmg, player: entry.name, champion: entry.champ };
         }
       });
 
@@ -4807,6 +4981,7 @@ Zwróć WYŁĄCZNIE czysty JSON:
           const last = l2v2.history.pop();
           l2v2.players = last.snapshot.players;
           l2v2.records = last.snapshot.records;
+          if (last.snapshot.seasonRecords) l2v2.seasonRecords = last.snapshot.seasonRecords;
           l2v2.lastMatchReport = last.snapshot.lastMatchReport;
           l2v2.currentSessionMatches = last.snapshot.currentSessionMatches;
           if (Array.isArray(l2v2.matchLog) && l2v2.matchLog.length > 0) {
@@ -4921,6 +5096,176 @@ Zwróć WYŁĄCZNIE czysty JSON:
           </tr>
         `;
       }).join('');
+
+      renderEndSeasonCrateAwardsPreview();
+    }
+
+    function computeCurrentSeason2v2Awards() {
+      const l2v2 = appState.league2v2 || {};
+      const curSeason = Number(l2v2.seasonNumber) || 1;
+      const log = Array.isArray(l2v2.matchLog) ? l2v2.matchLog : [];
+      const seasonMatches = log
+        .filter(m => m && Number(m.season || 1) === curSeason)
+        .slice()
+        .reverse(); // chronologicznie: najstarszy -> najnowszy
+
+      const peakEloByNick = {};
+      const maxDmgByNick = {};
+      const curStreakByNick = {};
+      const maxWinStreakByNick = {};
+
+      seasonMatches.forEach(m => {
+        [m.w1, m.w2].forEach(p => {
+          if (!p || !p.name) return;
+          const n = p.name;
+          const eloVal = Number(p.newElo) || 0;
+          if (eloVal > (peakEloByNick[n] || 0)) peakEloByNick[n] = eloVal;
+          const dmgVal = Number(p.dmg) || 0;
+          if (dmgVal > (maxDmgByNick[n]?.value || 0)) {
+            maxDmgByNick[n] = { value: dmgVal, champion: p.champ || '-' };
+          }
+          curStreakByNick[n] = (curStreakByNick[n] || 0) + 1;
+          if (curStreakByNick[n] > (maxWinStreakByNick[n] || 0)) {
+            maxWinStreakByNick[n] = curStreakByNick[n];
+          }
+        });
+        [m.l1, m.l2].forEach(p => {
+          if (!p || !p.name) return;
+          const n = p.name;
+          const eloVal = Number(p.newElo) || 0;
+          if (eloVal > (peakEloByNick[n] || 0)) peakEloByNick[n] = eloVal;
+          const dmgVal = Number(p.dmg) || 0;
+          if (dmgVal > (maxDmgByNick[n]?.value || 0)) {
+            maxDmgByNick[n] = { value: dmgVal, champion: p.champ || '-' };
+          }
+          curStreakByNick[n] = 0;
+        });
+      });
+
+      // Uzupełnij aktualną tabelą sezonu (dla graczy, którzy rozegrali mecze w tym sezonie)
+      Object.values(l2v2.players || {}).forEach(p => {
+        if (!p || !p.name) return;
+        const games = (Number(p.w) || 0) + (Number(p.l) || 0);
+        if (games <= 0) return;
+        const n = p.name;
+        const curElo = Number(p.elo) || 0;
+        if (curElo > (peakEloByNick[n] || 0)) peakEloByNick[n] = curElo;
+        const curStreak = Number(p.streak) || 0;
+        if (curStreak > (maxWinStreakByNick[n] || 0)) maxWinStreakByNick[n] = curStreak;
+      });
+
+      // Uzupełnij bieżącymi seasonRecords (rejestrowane przy każdym confirmMatch2v2)
+      const sr = l2v2.seasonRecords || {};
+      if (sr.maxElo?.player && Number(sr.maxElo.value) > (peakEloByNick[sr.maxElo.player] || 0)) {
+        peakEloByNick[sr.maxElo.player] = Number(sr.maxElo.value);
+      }
+      if (sr.maxDmg?.player && Number(sr.maxDmg.value) > (maxDmgByNick[sr.maxDmg.player]?.value || 0)) {
+        maxDmgByNick[sr.maxDmg.player] = { value: Number(sr.maxDmg.value), champion: sr.maxDmg.champion || '-' };
+      }
+      if (sr.maxWinStreak?.player && Number(sr.maxWinStreak.value) > (maxWinStreakByNick[sr.maxWinStreak.player] || 0)) {
+        maxWinStreakByNick[sr.maxWinStreak.player] = Number(sr.maxWinStreak.value);
+      }
+
+      // Fallback wyłącznie dla Sezonu #1, gdy mecze były rozegrane przed wprowadzeniem matchLog
+      let usedLegacyS1Fallback = false;
+      if (curSeason === 1 && seasonMatches.length === 0) {
+        const rec = l2v2.records || {};
+        if (rec.maxElo?.player && Number(rec.maxElo.value) > (peakEloByNick[rec.maxElo.player] || 0)) {
+          peakEloByNick[rec.maxElo.player] = Number(rec.maxElo.value);
+          usedLegacyS1Fallback = true;
+        }
+        if (rec.maxDmg?.player && Number(rec.maxDmg.value) > (maxDmgByNick[rec.maxDmg.player]?.value || 0)) {
+          maxDmgByNick[rec.maxDmg.player] = { value: Number(rec.maxDmg.value), champion: rec.maxDmg.champion || '-' };
+          usedLegacyS1Fallback = true;
+        }
+        if (rec.maxWinStreak?.player && Number(rec.maxWinStreak.value) > (maxWinStreakByNick[rec.maxWinStreak.player] || 0)) {
+          maxWinStreakByNick[rec.maxWinStreak.player] = Number(rec.maxWinStreak.value);
+          usedLegacyS1Fallback = true;
+        }
+      }
+
+      const pickBest = (mapObj, getValue, getExtra = () => '') => {
+        let bestVal = 0;
+        Object.values(mapObj).forEach(v => {
+          const num = Number(getValue(v)) || 0;
+          if (num > bestVal) bestVal = num;
+        });
+        if (bestVal <= 0) return { value: 0, winners: [] };
+        const winners = Object.entries(mapObj)
+          .filter(([, v]) => (Number(getValue(v)) || 0) === bestVal)
+          .map(([nick, v]) => ({
+            nick,
+            member: findMemberFor2v2Nick(nick),
+            extra: getExtra(v)
+          }));
+        return { value: bestVal, winners };
+      };
+
+      const streakAward = pickBest(maxWinStreakByNick, v => v);
+      const dmgAward = pickBest(maxDmgByNick, v => v.value, v => v.champion || '');
+      const eloAward = pickBest(peakEloByNick, v => v);
+
+      return {
+        seasonNumber: curSeason,
+        cratesPerAward: 3,
+        usedLegacyS1Fallback,
+        categories: [
+          {
+            key: 'maxWinStreak',
+            title: 'Najdłuższa seria wygranych',
+            accentCls: 'border-emerald-500/35 text-emerald-300',
+            valueText: streakAward.value > 0 ? `${streakAward.value}W` : 'Brak danych',
+            value: streakAward.value,
+            winners: streakAward.winners
+          },
+          {
+            key: 'maxDmg',
+            title: 'Max DMG w sezonie',
+            accentCls: 'border-amber-500/35 text-amber-300',
+            valueText: dmgAward.value > 0 ? `${Math.round(dmgAward.value).toLocaleString('pl-PL')} DMG` : 'Brak danych',
+            value: dmgAward.value,
+            winners: dmgAward.winners
+          },
+          {
+            key: 'maxElo',
+            title: 'Max ELO w sezonie',
+            accentCls: 'border-indigo-500/35 text-indigo-300',
+            valueText: eloAward.value > 0 ? `${Math.round(eloAward.value)} ELO` : 'Brak danych',
+            value: eloAward.value,
+            winners: eloAward.winners
+          }
+        ]
+      };
+    }
+
+    function renderEndSeasonCrateAwardsPreview() {
+      const box = document.getElementById('endSeasonCrateAwardsPreview');
+      if (!box) return;
+      const awards = computeCurrentSeason2v2Awards();
+      box.innerHTML = awards.categories.map(cat => {
+        const winnersHtml = cat.winners.length === 0
+          ? `<div class="text-[11px] text-zinc-500">Brak rozegranych meczów w tym sezonie</div>`
+          : cat.winners.map(w => `
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                <span class="font-mono font-bold text-white">${escapeHtml(w.nick)}${w.extra ? ` <span class="text-zinc-400 font-normal">(${escapeHtml(w.extra)})</span>` : ''}</span>
+                ${w.member
+                  ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-bold">→ ${escapeHtml(w.member.name)} (+3)</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono">Niepowiązany!</span>`
+                }
+              </div>
+            `).join('');
+
+        return `
+          <div class="bg-zinc-950/90 border ${cat.accentCls.split(' ')[0]} rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase ${cat.accentCls.split(' ')[1]}">${escapeHtml(cat.title)}</span>
+              <span class="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">3× Skrzynka</span>
+            </div>
+            <div class="text-sm font-extrabold font-mono text-white">${escapeHtml(cat.valueText)}</div>
+            <div class="space-y-1 pt-1 border-t border-zinc-800/80">${winnersHtml}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     async function confirmEndSeasonTransfer() {
@@ -4944,6 +5289,30 @@ Zwróć WYŁĄCZNIE czysty JSON:
         }
       });
 
+      const finishedSeasonNum = Number(appState.league2v2.seasonNumber) || 1;
+      const nowStamp = formatNowTimestamp();
+      const seasonAwards = computeCurrentSeason2v2Awards();
+      const crateSummaryParts = [];
+      let totalSeasonCratesGranted = 0;
+
+      // Przyznaj po 3 skrzynki za: najdłuższą serię win, max DMG i max ELO w tym sezonie
+      seasonAwards.categories.forEach(cat => {
+        cat.winners.forEach(w => {
+          if (!w.member) return;
+          const pid = w.member.id;
+          const sourceLabel = `Sezon #${finishedSeasonNum} 2v2 — ${cat.title} (${cat.valueText})`;
+          for (let i = 1; i <= 3; i++) {
+            const grantKey = `s2v2_s${finishedSeasonNum}_${cat.key}_${pid}_${i}`;
+            const crate = createCrateInventoryItem('season_2v2_award', sourceLabel, nowStamp, { grantKey });
+            grantInventoryItemToMember(pid, crate);
+            totalSeasonCratesGranted++;
+          }
+          crateSummaryParts.push(`${cat.title}: ${w.member.name} [${cat.valueText}] (+3 skrzynki)`);
+          pushInventoryFeedEntry(pid, w.member.name, `3× Skrzynka 2v2 (${cat.title}: ${cat.valueText})`, 'SEASON_2V2_CRATES');
+        });
+      });
+
+      const crateNote = crateSummaryParts.length > 0 ? ` | Skrzynki sezonowe: ${crateSummaryParts.join('; ')}` : '';
       const seasonEvent = {
         id: 'ev_season_' + Date.now(),
         title,
@@ -4955,13 +5324,13 @@ Zwróć WYŁĄCZNIE czysty JSON:
         winners,
         losers,
         customDeltas,
-        comment: `Oficjalny transfer po zakończeniu Sezonu #${appState.league2v2.seasonNumber} Ligi Dwójek (Przelicznik: ${pct}% od 1000 ELO${perGame > 0 ? ` + ${perGame} pkt/mecz`: ''}).`
+        comment: `Oficjalny transfer po zakończeniu Sezonu #${finishedSeasonNum} Ligi Dwójek (Przelicznik: ${pct}% od 1000 ELO${perGame > 0 ? ` + ${perGame} pkt/mecz`: ''}).${crateNote}`
       };
 
       // 1. Dodaj wydarzenie do Głównego Rankingu
       appState.events.unshift(seasonEvent);
 
-      // 2. Zresetuj tabelę sezonową Ligi Dwójek na nowy sezon
+      // 2. Zresetuj tabelę sezonową i rekordy bieżącego sezonu Ligi Dwójek na nowy sezon
       Object.values(appState.league2v2.players).forEach(p => {
         p.elo = 1000;
         p.w = 0;
@@ -4969,7 +5338,12 @@ Zwróć WYŁĄCZNIE czysty JSON:
         p.streak = 0;
         p.form = [];
       });
-      appState.league2v2.seasonNumber = (appState.league2v2.seasonNumber || 1) + 1;
+      appState.league2v2.seasonNumber = finishedSeasonNum + 1;
+      appState.league2v2.seasonRecords = {
+        maxElo: { value: 0, player: '' },
+        maxDmg: { value: 0, player: '', champion: '' },
+        maxWinStreak: { value: 0, player: '' }
+      };
       appState.league2v2.lastMatchReport = null;
       appState.league2v2.currentSessionMatches = [];
       appState.league2v2.slides = [];
@@ -4978,7 +5352,14 @@ Zwróć WYŁĄCZNIE czysty JSON:
       closeEndSeasonModal();
       await persistState();
       renderAll();
-      showToast(`Sezon zakończony! Punkty zostały przelane do Głównego Rankingu ELO, a Liga 2v2 rozpoczęła Sezon #${appState.league2v2.seasonNumber}.`, 'success');
+      showToast(`Sezon #${finishedSeasonNum} zakończony! Przelano punkty PC, rozdano ${totalSeasonCratesGranted} skrzynek sezonowych i rozpoczęto Sezon #${appState.league2v2.seasonNumber}.`, 'success');
+      if (crateSummaryParts.length > 0) {
+        sendDiscordWebhookNotification(
+          `Koniec Sezonu #${finishedSeasonNum} Ligi 2v2 — Skrzynki rozdane!`,
+          crateSummaryParts.join('\n'),
+          0x6366f1
+        );
+      }
     }
 
     // ================= OBSŁUGA ZRZUTÓW EKRANU (VISION 2v2) =================
@@ -8120,7 +8501,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
     }
 
     function switchAdminTab(tabName) {
-      ['bets', 'points', 'multipliers', 'badges', 'spotify'].forEach(t => {
+      ['bets', 'points', 'multipliers', 'badges', 'spotify', 'inventory'].forEach(t => {
         const panel = document.getElementById(`admTab-${t}`);
         const btn = document.getElementById(`admTabBtn-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tabName);
@@ -8410,6 +8791,299 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
       // 6. Spotify Wrapped 2026
       populateAdminSpotifyEditor();
+
+      // 7. Ekwipunek & Testy + Skrzynka Lidera 00:00
+      populateAdminInventoryControls();
+    }
+
+    function populateAdminInventoryControls() {
+      const memSel = document.getElementById('admInvMemberSelect');
+      if (memSel) {
+        const prevVal = memSel.value || appConfig.myMemberId || appState.members?.[0]?.id || '';
+        memSel.innerHTML = (appState.members || []).map(m =>
+          `<option value="${m.id}" ${m.id === prevVal ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+        ).join('');
+      }
+
+      const crateSel = document.getElementById('admInvCrateTypeSelect');
+      if (crateSel) {
+        crateSel.innerHTML = Object.values(CRATE_DEFINITIONS).map(c =>
+          `<option value="${c.crateId}">${escapeHtml(c.name)}</option>`
+        ).join('');
+      }
+
+      const cardSel = document.getElementById('admInvCardTypeSelect');
+      if (cardSel) {
+        const cardPool = [
+          ...ADVENT_REAL_REWARDS.filter(r => r.type !== 'INSTANT_PC'),
+          ADVENT_TALON_KB
+        ];
+        cardSel.innerHTML = cardPool.map(r =>
+          `<option value="${r.id}">${escapeHtml(r.name)}</option>`
+        ).join('');
+      }
+
+      const frameSel = document.getElementById('admInvFrameTypeSelect');
+      if (frameSel) {
+        frameSel.innerHTML = Object.values(FRAME_DEFINITIONS).map(f =>
+          `<option value="${f.frameKey}">${escapeHtml(f.name)}</option>`
+        ).join('');
+      }
+
+      const cosSel = document.getElementById('admInvCosmeticTypeSelect');
+      if (cosSel) {
+        const bySlot = { skin: [], shirt: [], pants: [] };
+        Object.values(AVATAR_COSMETICS_CATALOG).forEach(c => {
+          if (bySlot[c.slot]) bySlot[c.slot].push(c);
+        });
+        cosSel.innerHTML = ['skin', 'shirt', 'pants'].map(slot =>
+          `<optgroup label="${escapeHtml(AVATAR_SLOT_LABELS[slot])}">` +
+            bySlot[slot].map(c => `<option value="${c.cosmeticKey}">${escapeHtml(c.name)}</option>`).join('') +
+          `</optgroup>`
+        ).join('');
+      }
+
+      renderAdminInventoryManager();
+    }
+
+    function renderAdminInventoryManager() {
+      // Status Cotygodniowej Skrzynki Lidera (Poniedziałek 00:00 PL)
+      const cfg = ensureDailyLeaderCrateState();
+      const cb = document.getElementById('admDailyLeaderEnabledCheckbox');
+      if (cb) cb.checked = cfg.enabled !== false;
+
+      const infoEl = document.getElementById('admDailyLeaderStatusInfo');
+      if (infoEl) {
+        const sim = runChronologicalSimulation();
+        const leaderRow = sim.sortedLeaderboard[0];
+        const curWeek = getPolandIsoWeekKey();
+        const leaderTxt = leaderRow ? `${leaderRow.member.name} (${leaderRow.elo.toFixed(1)} PC)` : 'brak';
+        const lastTxt = cfg.lastGrantedWeek
+          ? `${cfg.lastGrantedWeek} → ${cfg.lastWinnerName || '?'}${cfg.lastGrantedWeek === curWeek ? ' (W TYM TYGODNIU PRZYZNANO)' : ''}`
+          : 'jeszcze nie przyznano';
+        infoEl.innerHTML = `Aktualny #1: <strong class="text-amber-300">${escapeHtml(leaderTxt)}</strong> • Tydzień (PL): <strong>${curWeek}</strong> (Pon 00:00) • Ostatnio: <strong class="text-emerald-300">${escapeHtml(lastTxt)}</strong>`;
+      }
+
+      const memSel = document.getElementById('admInvMemberSelect');
+      const memberId = memSel?.value || appState.members?.[0]?.id || '';
+      const member = (appState.members || []).find(m => m.id === memberId);
+      const listEl = document.getElementById('admInvItemsList');
+      const hdrEl = document.getElementById('admInvListHeader');
+      if (!listEl || !member) return;
+
+      const inv = getPlayerInventory(memberId);
+      const eqFrame = getEquippedFrameForMember(memberId);
+      const loadout = getEquippedAvatarLoadout(memberId);
+      if (hdrEl) hdrEl.textContent = `Przedmioty gracza ${member.name} (${inv.length}):`;
+
+      if (inv.length === 0) {
+        listEl.innerHTML = `<div class="bg-zinc-950/60 border border-zinc-800 rounded-lg p-3 text-center text-zinc-500">Ekwipunek gracza ${escapeHtml(member.name)} jest pusty.</div>`;
+        return;
+      }
+
+      const typeBadgeMeta = (it) => {
+        if (it.used) return { label: 'ZUŻYTY', cls: 'bg-zinc-800 text-zinc-400 border-zinc-700' };
+        if (it.type === 'CRATE') return { label: 'SKRZYNKA', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+        if (it.type === 'FRAME') return { label: 'RAMKA', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+        if (it.type === 'COSMETIC') return { label: 'SZAFA', cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' };
+        return { label: it.type || 'KARTA', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+      };
+
+      listEl.innerHTML = inv.map(it => {
+        const meta = typeBadgeMeta(it);
+        const isEqFrame = it.type === 'FRAME' && eqFrame && eqFrame.id === it.id;
+        const isEqCos = it.type === 'COSMETIC' && loadout[it.slot] && loadout[it.slot].id === it.id;
+        const isArmed2x = it.type === 'DOUBLE_WIN' && !it.used && it.armed;
+        const statusChip = isEqFrame
+          ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">ZAŁOŻONA</span>'
+          : (isEqCos
+            ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300">ZAŁOŻONY</span>'
+            : (isArmed2x ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">AKTYWNY 2x</span>' : ''));
+        return `
+          <div class="bg-zinc-950/85 border ${it.used ? 'border-zinc-800/60 opacity-70' : 'border-zinc-800'} rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${meta.cls}">${escapeHtml(meta.label)}</span>
+              <span class="font-bold text-white truncate ${it.used ? 'line-through text-zinc-400' : ''}">${escapeHtml(it.name || it.type)}</span>
+              ${statusChip}
+              <span class="text-[10px] font-mono text-zinc-500 truncate">${escapeHtml(it.usedNote || it.source || '')}</span>
+            </div>
+            <button type="button" onclick="adminRemoveInventoryItem('${memberId}', '${it.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-[11px] font-bold transition shrink-0">
+              Zabierz
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adminToggleDailyLeaderCrate(enabled) {
+      await ensureFreshStateBeforeWrite();
+      const cfg = ensureDailyLeaderCrateState();
+      cfg.enabled = Boolean(enabled);
+      await persistState();
+      renderAdminInventoryManager();
+      showToast(cfg.enabled ? 'Włączono cotygodniową Skrzynkę Lidera (Poniedziałek 00:00).' : 'Wyłączono cotygodniową Skrzynkę Lidera.', 'info');
+    }
+
+    async function adminTriggerDailyLeaderCrateNow() {
+      await checkAndGrantDailyLeaderCrate({ forceTest: true, silent: false });
+    }
+
+    async function adminResetDailyLeaderDateLock() {
+      await ensureFreshStateBeforeWrite();
+      const cfg = ensureDailyLeaderCrateState();
+      cfg.lastGrantedWeek = '';
+      cfg.lastGrantedDate = '';
+      await persistState();
+      renderAdminInventoryManager();
+      showToast('Zresetowano blokadę bieżącego tygodnia — kolejne sprawdzenie/odświeżenie przyzna tygodniową Skrzynkę Lidera.', 'info');
+    }
+
+    async function adminGrantCrateToSelected() {
+      const memberId = document.getElementById('admInvMemberSelect')?.value;
+      const crateId = document.getElementById('admInvCrateTypeSelect')?.value || 'wrapped_2026';
+      const qty = Math.max(1, Math.min(20, parseInt(document.getElementById('admInvCrateQtyInput')?.value || '1', 10) || 1));
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+
+      await ensureFreshStateBeforeWrite();
+      const nowStamp = formatNowTimestamp();
+      for (let i = 0; i < qty; i++) {
+        grantInventoryItemToMember(memberId, createCrateInventoryItem(crateId, 'Admin (przydzielono)', nowStamp));
+      }
+      await persistState();
+      renderAdminInventoryManager();
+      renderAll();
+      showToast(`Przydzielono ${qty}× ${CRATE_DEFINITIONS[crateId]?.name || 'Skrzynka'} dla ${member.name}!`, 'success');
+    }
+
+    async function adminGrantCardToSelected() {
+      const memberId = document.getElementById('admInvMemberSelect')?.value;
+      const rewardId = document.getElementById('admInvCardTypeSelect')?.value;
+      const qty = Math.max(1, Math.min(10, parseInt(document.getElementById('admInvCardQtyInput')?.value || '1', 10) || 1));
+      const member = (appState.members || []).find(m => m.id === memberId);
+      const rewardDef = [...ADVENT_REAL_REWARDS, ADVENT_TALON_KB].find(r => r.id === rewardId);
+      if (!member || !rewardDef) return;
+
+      await ensureFreshStateBeforeWrite();
+      const nowStamp = formatNowTimestamp();
+      const initCharges = Number(rewardDef.charges) || 0;
+      for (let i = 0; i < qty; i++) {
+        grantInventoryItemToMember(memberId, {
+          id: generateInventoryItemId(),
+          type: rewardDef.type,
+          name: rewardDef.name,
+          desc: rewardDef.desc,
+          ...(initCharges > 0 ? { maxCharges: initCharges, chargesLeft: initCharges, chargeLogs: [] } : {}),
+          source: 'Admin (przydzielono)',
+          obtainedAt: nowStamp,
+          used: false,
+          usedAt: null,
+          usedNote: ''
+        });
+      }
+      await persistState();
+      renderAdminInventoryManager();
+      renderAll();
+      showToast(`Przydzielono ${qty}× ${rewardDef.name} dla ${member.name}!`, 'success');
+    }
+
+    async function adminGrantFrameToSelected() {
+      const memberId = document.getElementById('admInvMemberSelect')?.value;
+      const frameKey = document.getElementById('admInvFrameTypeSelect')?.value;
+      const member = (appState.members || []).find(m => m.id === memberId);
+      const def = FRAME_DEFINITIONS[frameKey];
+      if (!member || !def) return;
+
+      await ensureFreshStateBeforeWrite();
+      const nowStamp = formatNowTimestamp();
+      grantInventoryItemToMember(memberId, createFrameInventoryItem(frameKey, 'Admin (przydzielono)', nowStamp));
+      await persistState();
+      renderAdminInventoryManager();
+      renderAll();
+      showToast(`Przydzielono ramkę „${def.name}” dla ${member.name}!`, 'success');
+    }
+
+    async function adminGrantCosmeticToSelected() {
+      const memberId = document.getElementById('admInvMemberSelect')?.value;
+      const cosKey = document.getElementById('admInvCosmeticTypeSelect')?.value;
+      const member = (appState.members || []).find(m => m.id === memberId);
+      const def = AVATAR_COSMETICS_CATALOG[cosKey];
+      if (!member || !def) return;
+
+      await ensureFreshStateBeforeWrite();
+      const nowStamp = formatNowTimestamp();
+      const item = createCosmeticInventoryItem(cosKey, 'Admin (przydzielono)', nowStamp);
+      if (item) grantInventoryItemToMember(memberId, item);
+      await persistState();
+      renderAdminInventoryManager();
+      renderAll();
+      showToast(`Przydzielono „${def.name}” do szafy gracza ${member.name}!`, 'success');
+    }
+
+    async function adminRemoveInventoryItem(memberId, itemId) {
+      await ensureFreshStateBeforeWrite();
+      const inv = getPlayerInventory(memberId);
+      const idx = inv.findIndex(it => it && it.id === itemId);
+      if (idx === -1) return;
+      const removed = inv[idx];
+      inv.splice(idx, 1);
+
+      if (removed.type === 'FRAME') {
+        const eqMap = ensureEquippedFramesMap();
+        if (eqMap[memberId] === itemId) eqMap[memberId] = '';
+      } else if (removed.type === 'COSMETIC') {
+        const lMap = ensureAvatarLoadoutsMap();
+        if (lMap[memberId] && lMap[memberId][removed.slot] === itemId) {
+          lMap[memberId][removed.slot] = '';
+        }
+      }
+
+      await persistState();
+      renderAdminInventoryManager();
+      renderAll();
+      if (currentProfileMemberId === memberId && !document.getElementById('playerProfileModal')?.classList.contains('hidden')) {
+        renderPlayerProfileModalContent(memberId);
+      }
+      showToast(`Zabrano przedmiot: ${removed.name || removed.type}`, 'info');
+    }
+
+    async function adminClearUsedInventoryItems() {
+      const memberId = document.getElementById('admInvMemberSelect')?.value;
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+      await ensureFreshStateBeforeWrite();
+      const inv = getPlayerInventory(memberId);
+      const before = inv.length;
+      appState.inventories[memberId] = inv.filter(it => it && !it.used);
+      const removedCnt = before - appState.inventories[memberId].length;
+      if (removedCnt === 0) {
+        showToast('Brak zużytych przedmiotów do usunięcia.', 'info');
+        return;
+      }
+      await persistState();
+      renderAdminInventoryManager();
+      renderAll();
+      showToast(`Usunięto ${removedCnt} zużytych wpisów z ekwipunku gracza ${member.name}.`, 'info');
+    }
+
+    function adminClearAllInventoryItems() {
+      const memberId = document.getElementById('admInvMemberSelect')?.value;
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+      askConfirmation(
+        'Czyszczenie całego Ekwipunku gracza',
+        `Czy na pewno chcesz zabrać WSZYSTKIE przedmioty (skrzynki, ramki, szafę i karty) graczowi ${member.name}?`,
+        async () => {
+          await ensureFreshStateBeforeWrite();
+          appState.inventories[memberId] = [];
+          ensureEquippedFramesMap()[memberId] = '';
+          ensureAvatarLoadoutsMap()[memberId] = { skin: '', shirt: '', pants: '' };
+          await persistState();
+          renderAdminInventoryManager();
+          renderAll();
+          showToast(`Wyczyszczono cały Ekwipunek gracza ${member.name}.`, 'info');
+        }
+      );
     }
 
     function adminResetDefaultMultipliers() {
@@ -8572,6 +9246,11 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
             p.streak = 0;
             p.form = [];
           });
+          appState.league2v2.seasonRecords = {
+            maxElo: { value: 0, player: '' },
+            maxDmg: { value: 0, player: '', champion: '' },
+            maxWinStreak: { value: 0, player: '' }
+          };
           appState.league2v2.currentSessionMatches = [];
           appState.league2v2.history = [];
           appState.league2v2.lastMatchReport = null;
@@ -8698,10 +9377,13 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
         const oldFeedIds = new Set(((oldState.advent2026 && Array.isArray(oldState.advent2026.feed)) ? oldState.advent2026.feed : []).map(f => f && f.id));
         const newInvFeed = ((newState.advent2026 && Array.isArray(newState.advent2026.feed)) ? newState.advent2026.feed : [])
-          .filter(f => f && f.id && !oldFeedIds.has(f.id) && (f.action === 'CRATE_OPENED' || f.action === 'FRAME_EQUIPPED' || f.action === 'COSMETIC_EQUIPPED'));
+          .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['CRATE_OPENED', 'FRAME_EQUIPPED', 'COSMETIC_EQUIPPED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES'].includes(f.action));
         if (newInvFeed.length > 0) {
           const fi = newInvFeed[0];
-          const label = fi.action === 'CRATE_OPENED' ? 'otworzył skrzynkę' : (fi.action === 'FRAME_EQUIPPED' ? 'założył ramkę' : 'zmienił wygląd awatara');
+          const label = fi.action === 'CRATE_OPENED' ? 'otworzył skrzynkę'
+            : (fi.action === 'FRAME_EQUIPPED' ? 'założył ramkę'
+              : (fi.action === 'COSMETIC_EQUIPPED' ? 'zmienił wygląd awatara'
+                : 'otrzymał nagrodę'));
           showToast(`${fi.memberName} ${label}: ${fi.rewardName}`, 'info');
         }
       } catch (e) {}
@@ -10642,6 +11324,16 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         crateId: 'advent_bonus',
         name: 'Bonusowa Skrzynka Adwentowa',
         desc: 'Dodatkowa skrzynka z puli kart i bonusów (+10% szansy na kosmetyk awatara).'
+      },
+      leader_weekly: {
+        crateId: 'leader_weekly',
+        name: 'Skrzynka Lidera (Tygodniowa)',
+        desc: 'Cotygodniowa nagroda (Poniedziałek 00:00 PL) dla aktualnego #1 w Głównym Rankingu PC. Losuje kartę zakładów, bonus PC lub ~10% szansy na ciuch/skórę awatara.'
+      },
+      season_2v2_award: {
+        crateId: 'season_2v2_award',
+        name: 'Skrzynka Nagrody Sezonu 2v2',
+        desc: 'Nagroda za rekord sezonu Ligi Dwójek 2v2 (Najdłuższa Seria / Max DMG / Max ELO). Losuje kartę, bonus PC lub ~10% szansy na kosmetyk awatara.'
       }
     };
 
@@ -10662,8 +11354,198 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_8'), weight: 14 },
         { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_15'), weight: 10 }
       ],
-      advent_bonus: ADVENT_REAL_REWARDS.map(r => ({ ...r, weight: r.id === 'instant_pc_15' ? 10 : 18 }))
+      advent_bonus: ADVENT_REAL_REWARDS.map(r => ({ ...r, weight: r.id === 'instant_pc_15' ? 10 : 18 })),
+      leader_weekly: [
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'freebet_20'), weight: 25 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'odds_boost_25'), weight: 25 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'double_win_2x'), weight: 20 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'leader_tax'), weight: 15 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_8'), tag: 'BONUS PC', weight: 15 }
+      ],
+      // Kompatybilność wsteczna dla skrzynek leader_daily wydanych przed v51.5
+      leader_daily: [
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'freebet_20'), weight: 25 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'odds_boost_25'), weight: 25 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'double_win_2x'), weight: 20 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'leader_tax'), weight: 15 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_8'), tag: 'BONUS PC', weight: 15 }
+      ],
+      season_2v2_award: [
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'freebet_20'), weight: 22 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'odds_boost_25'), weight: 22 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'double_win_2x'), weight: 20 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'leader_tax'), weight: 14 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_8'), weight: 12 },
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_15'), weight: 10 }
+      ]
     };
+
+    // ================= COTYGODNIOWA SKRZYNKA DLA LIDERA (#1) — PONIEDZIAŁEK 00:00 PL =================
+    let dailyLeaderWatcherTimerId = null;
+    let isCheckingDailyLeaderCrate = false;
+
+    function getPolandDateString(dateObj = new Date()) {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Europe/Warsaw',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(dateObj);
+      } catch (e) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+      }
+    }
+
+    // Zwraca klucz tygodnia ISO-8601 (Poniedziałek–Niedziela) w strefie Europe/Warsaw, np. "2026-W52"
+    function getPolandIsoWeekKey(dateInput = new Date()) {
+      const dateStr = (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput))
+        ? dateInput
+        : getPolandDateString(dateInput instanceof Date ? dateInput : new Date());
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dayNum = dt.getUTCDay() || 7; // Poniedziałek=1 .. Niedziela=7
+      dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+      return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function ensureDailyLeaderCrateState() {
+      if (!appState.dailyLeaderCrate || typeof appState.dailyLeaderCrate !== 'object') {
+        appState.dailyLeaderCrate = {
+          enabled: true,
+          lastGrantedDate: '',
+          lastGrantedWeek: '',
+          lastWinnerId: '',
+          lastWinnerName: '',
+          lastGrantedAt: '',
+          history: []
+        };
+      }
+      const cfg = appState.dailyLeaderCrate;
+      if (typeof cfg.enabled !== 'boolean') cfg.enabled = true;
+      if (typeof cfg.lastGrantedDate !== 'string') cfg.lastGrantedDate = '';
+      if (typeof cfg.lastGrantedWeek !== 'string') cfg.lastGrantedWeek = '';
+      if (!cfg.lastGrantedWeek && /^\d{4}-\d{2}-\d{2}$/.test(cfg.lastGrantedDate)) {
+        cfg.lastGrantedWeek = getPolandIsoWeekKey(cfg.lastGrantedDate);
+      }
+      if (!Array.isArray(cfg.history)) cfg.history = [];
+      return cfg;
+    }
+
+    async function checkAndGrantDailyLeaderCrate(options = {}) {
+      const forceTest = Boolean(options.forceTest);
+      const silent = options.silent !== false;
+      if (isCheckingDailyLeaderCrate) return false;
+
+      if (!forceTest) {
+        if (loadedFromUnverifiedFallback || syncConsecutiveErrors > 0) return false;
+        if (isSavingState || isPullingState) return false;
+        const localCfg = ensureDailyLeaderCrateState();
+        if (!localCfg.enabled) return false;
+        const weekLocal = getPolandIsoWeekKey();
+        if (localCfg.lastGrantedWeek === weekLocal) return false;
+      }
+
+      if (!Array.isArray(appState.members) || appState.members.length === 0) return false;
+
+      isCheckingDailyLeaderCrate = true;
+      try {
+        await ensureFreshStateBeforeWrite();
+        const cfg = ensureDailyLeaderCrateState();
+        const todayStr = getPolandDateString();
+        const weekKey = getPolandIsoWeekKey(todayStr);
+
+        if (!forceTest) {
+          if (!cfg.enabled) return false;
+          if (cfg.lastGrantedWeek === weekKey) return false;
+          const grantKeyCheck = `leader_weekly_${weekKey}`;
+          const alreadyGrantedThisWeek = (appState.members || []).some(m =>
+            getPlayerInventory(m.id).some(it => it && it.grantKey === grantKeyCheck)
+          );
+          if (alreadyGrantedThisWeek) {
+            cfg.lastGrantedWeek = weekKey;
+            return false;
+          }
+        }
+
+        const sim = runChronologicalSimulation();
+        const leaderRow = sim.sortedLeaderboard[0];
+        if (!leaderRow || !leaderRow.member) return false;
+
+        const leader = leaderRow.member;
+        const nowStamp = formatNowTimestamp();
+        const grantKey = forceTest ? `leader_weekly_test_${Date.now()}` : `leader_weekly_${weekKey}`;
+        const sourceLabel = forceTest
+          ? `Test Skrzynki Lidera (${weekKey})`
+          : `Lider Rankingu #1 (Tydzień ${weekKey})`;
+
+        const crateItem = createCrateInventoryItem('leader_weekly', sourceLabel, nowStamp, { grantKey });
+        grantInventoryItemToMember(leader.id, crateItem);
+
+        if (!forceTest) {
+          cfg.lastGrantedWeek = weekKey;
+          cfg.lastGrantedDate = todayStr;
+        }
+        cfg.lastWinnerId = leader.id;
+        cfg.lastWinnerName = leader.name;
+        cfg.lastGrantedAt = nowStamp;
+        cfg.history.unshift({
+          week: weekKey,
+          date: todayStr,
+          memberId: leader.id,
+          memberName: leader.name,
+          elo: Math.round(leaderRow.elo * 10) / 10,
+          grantedAt: nowStamp,
+          isTest: forceTest
+        });
+        cfg.history = cfg.history.slice(0, 30);
+
+        pushInventoryFeedEntry(
+          leader.id,
+          leader.name,
+          `Tygodniowa Skrzynka Lidera #1 (${weekKey})`,
+          'LEADER_WEEKLY_CRATE'
+        );
+
+        await persistState();
+        renderAll();
+        if (!document.getElementById('adminEditorModal')?.classList.contains('hidden')) {
+          renderAdminInventoryManager();
+        }
+        if (!silent || forceTest) {
+          showToast(`Tygodniowa Skrzynka Lidera (${weekKey}) trafiła do ${leader.name} (#1 • ${leaderRow.elo.toFixed(1)} PC)!`, 'success');
+        }
+        if (!forceTest) {
+          sendDiscordWebhookNotification(
+            `Cotygodniowa Skrzynka Lidera (${weekKey})`,
+            `**${leader.name}** rozpoczyna tydzień na #1 miejscu (${leaderRow.elo.toFixed(1)} PC) i otrzymuje **Skrzynkę Lidera** do Ekwipunku!`,
+            0xf59e0b
+          );
+        }
+        return true;
+      } catch (err) {
+        console.warn('Błąd przyznawania cotygodniowej skrzynki lidera:', err);
+        return false;
+      } finally {
+        isCheckingDailyLeaderCrate = false;
+      }
+    }
+
+    function startDailyLeaderMidnightWatcher() {
+      if (dailyLeaderWatcherTimerId) clearInterval(dailyLeaderWatcherTimerId);
+      dailyLeaderWatcherTimerId = setInterval(() => {
+        if (document.hidden) return;
+        const cfg = ensureDailyLeaderCrateState();
+        if (!cfg.enabled) return;
+        const weekKey = getPolandIsoWeekKey();
+        if (cfg.lastGrantedWeek !== weekKey) {
+          checkAndGrantDailyLeaderCrate({ silent: false });
+        }
+      }, 60000);
+    }
 
     function ensureAvatarLoadoutsMap() {
       if (!appState.avatarLoadouts || typeof appState.avatarLoadouts !== 'object' || Array.isArray(appState.avatarLoadouts)) {
@@ -12231,7 +13113,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
             <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
               <div>
                 <strong class="text-white">${escapeHtml(item.memberName)}</strong>
-                <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'FRAME_EQUIPPED' ? 'założył ramkę:' : (item.action === 'FRAME_UNEQUIPPED' ? 'zdjął ramkę:' : (item.action === 'COSMETIC_EQUIPPED' ? 'założył ciuch:' : `otworzył ${item.day}.12:`))))}</span>
+                <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'FRAME_EQUIPPED' ? 'założył ramkę:' : (item.action === 'FRAME_UNEQUIPPED' ? 'zdjął ramkę:' : (item.action === 'COSMETIC_EQUIPPED' ? 'założył ciuch:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' ? 'otrzymał:' : `otworzył ${item.day}.12:`)))))}</span>
                 <span class="font-semibold ${item.action === 'USED' || item.action === 'CRATE_OPENED' ? 'text-amber-300' : 'text-emerald-300'}">${escapeHtml(item.rewardName)}</span>
               </div>
               <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((item.timestamp || '').slice(0, 16))}</span>
