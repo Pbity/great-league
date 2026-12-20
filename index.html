@@ -432,6 +432,28 @@
       text-shadow: none !important;
     }
 
+    /* ================= KOLEKCJONERSKIE RAMKI AWATARÓW ================= */
+    @keyframes frameAmberPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #f59e0b, 0 0 10px rgba(245, 158, 11, 0.5); }
+      50% { box-shadow: 0 0 0 2px #fde68a, 0 0 18px rgba(251, 191, 36, 0.85); }
+    }
+    @keyframes frameIndigoPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #6366f1, 0 0 10px rgba(99, 102, 241, 0.55); }
+      50% { box-shadow: 0 0 0 2px #a5b4fc, 0 0 18px rgba(99, 102, 241, 0.85); }
+    }
+    @keyframes frameRosePulse {
+      0%, 100% { box-shadow: 0 0 0 2px #f43f5e, 0 0 10px rgba(244, 63, 94, 0.5); }
+      50% { box-shadow: 0 0 0 2px #fda4af, 0 0 18px rgba(244, 63, 94, 0.85); }
+    }
+    @keyframes frameEmeraldPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #10b981, 0 0 10px rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 0 0 2px #6ee7b7, 0 0 18px rgba(52, 211, 153, 0.85); }
+    }
+    .frame-amber { animation: frameAmberPulse 2.8s infinite ease-in-out; border: 2px solid #fbbf24 !important; }
+    .frame-indigo { animation: frameIndigoPulse 2.8s infinite ease-in-out; border: 2px solid #818cf8 !important; }
+    .frame-rose { animation: frameRosePulse 2.8s infinite ease-in-out; border: 2px solid #fb7185 !important; }
+    .frame-emerald { animation: frameEmeraldPulse 2.8s infinite ease-in-out; border: 2px solid #34d399 !important; }
+
     /* ================= MOTYW: HEXTECH (League of Legends) ================= */
     html[data-theme="hextech"] body {
       background: radial-gradient(circle at 50% 0%, #0a253a 0%, #010a13 65%) fixed !important;
@@ -1488,9 +1510,23 @@
         <!-- Lewa kolumna: Przedmioty w ekwipunku (7 kolumn) -->
         <div class="lg:col-span-7 glass rounded-xl p-5 border border-zinc-800 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-            <h3 class="text-base font-bold text-white">Posiadane Przedmioty & Karty</h3>
+            <h3 class="text-base font-bold text-white">Posiadane Skrzynki, Ramki i Karty</h3>
             <button type="button" onclick="switchTab('bets')" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-indigo-300 border border-zinc-700 font-semibold transition">
               Przejdź do Zakładów →
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 bg-zinc-950/80 p-1 rounded-xl border border-zinc-800 text-xs">
+            <button type="button" id="invFilterBtn-ALL" onclick="setInventoryFilter('ALL')" class="px-2.5 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950">
+              Wszystkie (<span id="invFilterCountAll">0</span>)
+            </button>
+            <button type="button" id="invFilterBtn-CRATE" onclick="setInventoryFilter('CRATE')" class="px-2.5 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
+              Skrzynki (<span id="invFilterCountCrates">0</span>)
+            </button>
+            <button type="button" id="invFilterBtn-FRAME" onclick="setInventoryFilter('FRAME')" class="px-2.5 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
+              Ramki (<span id="invFilterCountFrames">0</span>)
+            </button>
+            <button type="button" id="invFilterBtn-ITEMS" onclick="setInventoryFilter('ITEMS')" class="px-2.5 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
+              Karty (<span id="invFilterCountItems">0</span>)
             </button>
           </div>
           <div id="adventInventoryContainer" class="space-y-2.5"></div>
@@ -1712,6 +1748,9 @@
               <h3 class="text-lg font-extrabold text-white">Wyniki Końcowe Spotify Wrapped 2026</h3>
               <p class="text-xs text-zinc-400">Nagrody (Ramka-Słuchawki, PC, Skrzynki oraz Odznaki) zostały przyznane!</p>
             </div>
+            <button type="button" onclick="retroactivelyGrantMissingSpotifyRewards()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs shadow transition shrink-0">
+              Wydaj / doszlij brakujące nagrody do Ekwipunku
+            </button>
           </div>
           <div id="spotifyFinalPodiumList" class="space-y-2"></div>
         </div>
@@ -2511,6 +2550,9 @@
               <button type="button" onclick="adminReloadPreseededSpotify()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700 text-xs font-semibold transition">
                 Wgraj gotowe TOP 5 (6 graczy)
               </button>
+              <button type="button" onclick="retroactivelyGrantMissingSpotifyRewards()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">
+                Wydaj / doszlij brakujące nagrody do Ekwipunku
+              </button>
               <button type="button" onclick="adminResetAllSpotifyQuiz()" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-xs font-semibold transition">
                 Resetuj odpowiedzi quizu
               </button>
@@ -2884,6 +2926,9 @@
       if (!merged.inventories || typeof merged.inventories !== 'object' || Array.isArray(merged.inventories)) {
         merged.inventories = {};
       }
+      if (!merged.equippedFrames || typeof merged.equippedFrames !== 'object' || Array.isArray(merged.equippedFrames)) {
+        merged.equippedFrames = {};
+      }
       if (!merged.advent2026 || typeof merged.advent2026 !== 'object') {
         merged.advent2026 = { year: 2026, players: {}, feed: [] };
       } else {
@@ -2924,6 +2969,32 @@
           }
         });
       }
+      // Normalizacja ekwipunków i aktywnych ramek (wiele ramek na 1 gracza, maks. 1 założona)
+      merged.members.forEach(m => {
+        if (!m || !m.id) return;
+        const pid = String(m.id);
+        const rawInv = merged.inventories[pid];
+        const arr = (rawInv && !Array.isArray(rawInv) && typeof rawInv === 'object')
+          ? Object.values(rawInv).filter(it => it && typeof it === 'object')
+          : (Array.isArray(rawInv) ? rawInv.filter(it => it && typeof it === 'object') : []);
+        merged.inventories[pid] = arr;
+
+        const frames = arr.filter(it => it.type === 'FRAME' && it.id);
+        let activeId = typeof merged.equippedFrames[pid] === 'string' ? merged.equippedFrames[pid] : '';
+        if (activeId && !frames.some(f => f.id === activeId)) {
+          activeId = '';
+        }
+        if (!activeId) {
+          const flagged = frames.find(f => f.equipped === true);
+          if (flagged) activeId = flagged.id;
+        }
+        merged.equippedFrames[pid] = activeId;
+        frames.forEach(f => {
+          f.equipped = (f.id === activeId);
+          f.used = false;
+        });
+      });
+
       if (!merged.spotifyWrapped2026 || typeof merged.spotifyWrapped2026 !== 'object') {
         merged.spotifyWrapped2026 = {
           year: 2026,
@@ -2932,7 +3003,8 @@
           quizAnswers: {},
           completedQuiz: {},
           winnerMemberId: '',
-          rewardsDistributed: false
+          rewardsDistributed: false,
+          rewardsGrantLog: { grantedAt: null, version: 0, entries: [] }
         };
       } else {
         if (!['SUBMISSIONS', 'QUIZ', 'FINISHED'].includes(merged.spotifyWrapped2026.phase)) {
@@ -2946,6 +3018,14 @@
         }
         if (!merged.spotifyWrapped2026.completedQuiz || typeof merged.spotifyWrapped2026.completedQuiz !== 'object') {
           merged.spotifyWrapped2026.completedQuiz = {};
+        }
+        if (!merged.spotifyWrapped2026.rewardsGrantLog || typeof merged.spotifyWrapped2026.rewardsGrantLog !== 'object') {
+          merged.spotifyWrapped2026.rewardsGrantLog = { grantedAt: null, version: 0, entries: [] };
+        } else if (!Array.isArray(merged.spotifyWrapped2026.rewardsGrantLog.entries)) {
+          const rawEntries = merged.spotifyWrapped2026.rewardsGrantLog.entries;
+          merged.spotifyWrapped2026.rewardsGrantLog.entries = (rawEntries && typeof rawEntries === 'object')
+            ? Object.values(rawEntries).filter(e => e && typeof e === 'object')
+            : [];
         }
         // Normalizacja kluczy piosenek na s1..s5 (ochrona przed tablicami z null w Firebase)
         Object.entries(merged.spotifyWrapped2026.submissions).forEach(([pid, sub]) => {
@@ -5355,11 +5435,20 @@ Zwróć WYŁĄCZNIE czysty JSON:
         }).join(' ');
 
         const isAdvent24 = hasCompletedAdvent2026(row.member.id);
-        const isSpotifyWinner = isSpotifyWrappedWinner2026(row.member.id);
-        const avatarFrameCls = [
-          isAdvent24 ? 'advent-gold-avatar' : '',
-          isSpotifyWinner ? 'spotify-headphones-avatar' : ''
-        ].filter(Boolean).join(' ');
+        const frameMeta = getAvatarFrameRenderMeta(row.member.id);
+        const avatarFrameCls = frameMeta ? frameMeta.cssClasses : '';
+        const nameAccentCls = frameMeta
+          ? (frameMeta.accent === 'amber' ? 'decoration-amber-400 text-amber-200'
+            : (frameMeta.accent === 'emerald' ? 'decoration-emerald-400 text-emerald-200'
+              : (frameMeta.accent === 'rose' ? 'decoration-rose-400 text-rose-200'
+                : 'decoration-indigo-400 text-indigo-200')))
+          : (isAdvent24 ? 'decoration-amber-400 text-amber-200' : 'decoration-zinc-700 group-hover:decoration-indigo-400');
+        const frameChipCls = frameMeta
+          ? (frameMeta.accent === 'amber' ? 'bg-amber-400/20 text-amber-300 border-amber-400/60'
+            : (frameMeta.accent === 'emerald' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              : (frameMeta.accent === 'rose' ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
+                : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/50')))
+          : '';
         return `
           <tr class="hover:bg-zinc-800/40 transition ${isAdvent24 ? 'advent-gold-row' : ''}">
             <td class="py-3 px-2 font-bold text-zinc-300">${medal}</td>
@@ -5370,9 +5459,9 @@ Zwróć WYŁĄCZNIE czysty JSON:
                 </span>
                 <div>
                   <div class="font-bold text-white group-hover:text-indigo-300 transition flex flex-wrap items-center gap-1.5">
-                    <span class="underline ${isAdvent24 ? 'decoration-amber-400 text-amber-200' : (isSpotifyWinner ? 'decoration-emerald-400 text-emerald-200' : 'decoration-zinc-700 group-hover:decoration-indigo-400')} underline-offset-2">${escapeHtml(row.member.name)}</span>
-                    ${isAdvent24 ? '<span title="Ukończono 24/24 dni Kalendarza Adwentowego 2026 — Złota Obramówka" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/60 font-mono font-extrabold">24/24</span>' : ''}
-                    ${isSpotifyWinner ? '<span title="1. miejsce w quizie Spotify Wrapped 2026 — Ramka-Słuchawki" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 font-mono font-extrabold">SŁUCHAWKI</span>' : ''}
+                    <span class="underline ${nameAccentCls} underline-offset-2">${escapeHtml(row.member.name)}</span>
+                    ${isAdvent24 && frameMeta?.frameKey !== 'advent_gold_2026' ? '<span title="Ukończono 24/24 dni Kalendarza Adwentowego 2026" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/60 font-mono font-extrabold">24/24</span>' : ''}
+                    ${frameMeta ? `<span title="${escapeHtml(frameMeta.badgeTitle)}" class="text-[10px] px-1.5 py-0.5 rounded border font-mono font-extrabold ${frameChipCls}">${escapeHtml(frameMeta.badgeLabel)}</span>` : ''}
                     ${hasArmedAdventItem(row.member.id, 'DOUBLE_WIN') ? `<span title="Aktywne Podwojenie Wygranej (2x PC) na 2 kolejne gry/zakłady" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-extrabold">2x (${getArmedDoubleWinChargesText(row.member.id)})</span>` : ''}
                     ${getRankTierBadge(row.elo)}
                     ${renderMemberMiniBadgesHtml(row.member.id, simData)}
@@ -5623,9 +5712,13 @@ Zwróć WYŁĄCZNIE czysty JSON:
         const muscleSign = muscleNet >= 0 ? '+': '';
         const betsNet = Math.round((st.betsEloNet || 0) * 10) / 10;
         const betsSign = betsNet >= 0 ? '+': '';
+        const frameMeta = getAvatarFrameRenderMeta(st.member.id);
         return `
           <div class="bg-zinc-950/70 border border-zinc-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="font-bold text-white">${escapeHtml(st.member.name)}</div>
+            <div class="flex items-center gap-2 font-bold text-white">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold text-white shrink-0 ${frameMeta ? frameMeta.cssClasses : ''}" style="background:${st.member.color}" title="${escapeHtml(frameMeta ? frameMeta.badgeTitle : '')}">${escapeHtml(st.member.name.slice(0, 2).toUpperCase())}</span>
+              <span>${escapeHtml(st.member.name)}</span>
+            </div>
             <div class="flex flex-wrap items-center gap-3 font-mono">
               <span class="${muscleNet >= 0 ? 'text-emerald-400': 'text-rose-400'}">Mięśnie (Wyd.+2v2): <strong>${muscleSign}${muscleNet.toFixed(1)}</strong></span>
               <span class="${betsNet >= 0 ? 'text-amber-300': 'text-rose-400'}">Mózg (Zakłady): <strong>${betsSign}${betsNet.toFixed(1)}</strong></span>
@@ -8553,6 +8646,15 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
           showToast(`Nowy wynik: ${ev.title}`, 'info');
           sendLocalBrowserNotification('Nowy wynik w Głównym Rankingu!', `${ev.title} — ${ev.comment || ''}`);
         }
+
+        const oldFeedIds = new Set(((oldState.advent2026 && Array.isArray(oldState.advent2026.feed)) ? oldState.advent2026.feed : []).map(f => f && f.id));
+        const newInvFeed = ((newState.advent2026 && Array.isArray(newState.advent2026.feed)) ? newState.advent2026.feed : [])
+          .filter(f => f && f.id && !oldFeedIds.has(f.id) && (f.action === 'CRATE_OPENED' || f.action === 'FRAME_EQUIPPED'));
+        if (newInvFeed.length > 0) {
+          const fi = newInvFeed[0];
+          const label = fi.action === 'CRATE_OPENED' ? 'otworzył skrzynkę' : 'założył ramkę';
+          showToast(`${fi.memberName} ${label}: ${fi.rewardName}`, 'info');
+        }
       } catch (e) {}
     }
 
@@ -9058,11 +9160,9 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
       if (av) {
         av.style.background = member.color || '#6366f1';
         av.textContent = member.name.slice(0, 2).toUpperCase();
-        const profFrames = [
-          hasCompletedAdvent2026(member.id) ? 'advent-gold-avatar' : '',
-          isSpotifyWrappedWinner2026(member.id) ? 'spotify-headphones-avatar' : ''
-        ].filter(Boolean).join(' ');
-        av.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-base font-extrabold text-white shadow-lg ${profFrames}`;
+        const frameMeta = getAvatarFrameRenderMeta(member.id);
+        av.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-base font-extrabold text-white shadow-lg ${frameMeta ? frameMeta.cssClasses : ''}`;
+        av.title = frameMeta ? frameMeta.badgeTitle : '';
       }
       document.getElementById('profName').textContent = member.name;
       document.getElementById('profRankBadge').innerHTML = getRankTierBadge(row ? row.elo: 1000);
@@ -10389,6 +10489,414 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       usableFromInventory: true
     };
 
+    const FRAME_DEFINITIONS = {
+      headphones_wrapped_2026: {
+        frameKey: 'headphones_wrapped_2026',
+        name: 'Ramka-Słuchawki (Wrapped 2026)',
+        desc: 'Pulsująca ramka-słuchawki dla mistrza quizu Spotify Wrapped 2026.',
+        accent: 'emerald',
+        styleClass: 'spotify-headphones-avatar',
+        badgeLabel: 'SŁUCHAWKI'
+      },
+      headphones_2026: {
+        frameKey: 'headphones_2026',
+        name: 'Ramka-Słuchawki 2026',
+        desc: 'Kolekcjonerska ramka-słuchawki 2026.',
+        accent: 'emerald',
+        styleClass: 'spotify-headphones-avatar',
+        badgeLabel: 'SŁUCHAWKI'
+      },
+      advent_gold_2026: {
+        frameKey: 'advent_gold_2026',
+        name: 'Złota Obramówka Adwent 2026',
+        desc: 'Nagroda za ukończenie Kalendarza Adwentowego 2026 (24/24).',
+        accent: 'amber',
+        styleClass: 'advent-gold-avatar',
+        badgeLabel: '24/24'
+      },
+      season_podium_2026: {
+        frameKey: 'season_podium_2026',
+        name: 'Ramka Złota Korona 2026',
+        desc: 'Złota obramówka awatara za podium sezonowe.',
+        accent: 'amber',
+        styleClass: 'frame-amber',
+        badgeLabel: 'ZŁOTO'
+      },
+      event_month_indigo: {
+        frameKey: 'event_month_indigo',
+        name: 'Ramka Neon Indigo',
+        desc: 'Kolekcjonerska ramka wydarzenia miesięcznego.',
+        accent: 'indigo',
+        styleClass: 'frame-indigo',
+        badgeLabel: 'NEON'
+      },
+      event_month_rose: {
+        frameKey: 'event_month_rose',
+        name: 'Ramka Karmazyn',
+        desc: 'Rzadka karmazynowa ramka awatara z dropu skrzynki.',
+        accent: 'rose',
+        styleClass: 'frame-rose',
+        badgeLabel: 'KARMAZYN'
+      }
+    };
+
+    const CRATE_DEFINITIONS = {
+      wrapped_2026: {
+        crateId: 'wrapped_2026',
+        name: 'Skrzynka Spotify Wrapped 2026',
+        desc: 'Otwórz w Ekwipunku: losuje kartę zakładów (Freebet, Boost +25%, Mnożnik 2x, Podatek od Lidera), bonus +8 PC lub kolekcjonerską ramkę!'
+      },
+      monthly_event: {
+        crateId: 'monthly_event',
+        name: 'Skrzynka Wydarzenia Miesięcznego',
+        desc: 'Bonusowa skrzynka — zawiera kartę specjalną, PC lub rzadką ramkę.'
+      },
+      advent_bonus: {
+        crateId: 'advent_bonus',
+        name: 'Bonusowa Skrzynka Adwentowa',
+        desc: 'Dodatkowa skrzynka z puli Kalendarza Adwentowego 2026.'
+      }
+    };
+
+    const CRATE_REWARD_POOLS = {
+      wrapped_2026: [
+        ...ADVENT_REAL_REWARDS.filter(r => r.type !== 'INSTANT_PC'),
+        { ...ADVENT_REAL_REWARDS.find(r => r.id === 'instant_pc_8'), tag: 'BONUS PC' },
+        {
+          id: 'frame_event_indigo',
+          type: 'FRAME',
+          frameKey: 'event_month_indigo',
+          tag: 'RZADKA RAMKA',
+          name: FRAME_DEFINITIONS.event_month_indigo.name,
+          desc: FRAME_DEFINITIONS.event_month_indigo.desc
+        },
+        {
+          id: 'frame_event_rose',
+          type: 'FRAME',
+          frameKey: 'event_month_rose',
+          tag: 'RZADKA RAMKA',
+          name: FRAME_DEFINITIONS.event_month_rose.name,
+          desc: FRAME_DEFINITIONS.event_month_rose.desc
+        }
+      ],
+      monthly_event: [
+        ...ADVENT_REAL_REWARDS,
+        {
+          id: 'frame_season_podium',
+          type: 'FRAME',
+          frameKey: 'season_podium_2026',
+          tag: 'RZADKA RAMKA',
+          name: FRAME_DEFINITIONS.season_podium_2026.name,
+          desc: FRAME_DEFINITIONS.season_podium_2026.desc
+        }
+      ],
+      advent_bonus: [...ADVENT_REAL_REWARDS]
+    };
+
+    let _invIdSeq = 0;
+    let currentInventoryFilter = 'ALL';
+
+    function generateInventoryItemId() {
+      _invIdSeq += 1;
+      return 'inv_' + Date.now() + '_' + _invIdSeq + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function ensureEquippedFramesMap() {
+      if (!appState.equippedFrames || typeof appState.equippedFrames !== 'object' || Array.isArray(appState.equippedFrames)) {
+        appState.equippedFrames = {};
+      }
+      return appState.equippedFrames;
+    }
+
+    function createCrateInventoryItem(crateId, source, obtainedAt = formatNowTimestamp(), extra = {}) {
+      const def = CRATE_DEFINITIONS[crateId] || CRATE_DEFINITIONS.advent_bonus;
+      return {
+        id: generateInventoryItemId(),
+        type: 'CRATE',
+        crateId: def.crateId,
+        name: extra.name || def.name,
+        desc: extra.desc || def.desc,
+        source: source || 'Event',
+        obtainedAt,
+        used: false,
+        usedAt: null,
+        usedNote: '',
+        ...(extra.grantKey ? { grantKey: extra.grantKey } : {})
+      };
+    }
+
+    function createFrameInventoryItem(frameKey, source, obtainedAt = formatNowTimestamp(), extra = {}) {
+      const def = FRAME_DEFINITIONS[frameKey] || FRAME_DEFINITIONS.season_podium_2026;
+      return {
+        id: generateInventoryItemId(),
+        type: 'FRAME',
+        frameKey: def.frameKey,
+        name: extra.name || def.name,
+        desc: extra.desc || def.desc,
+        styleClass: def.styleClass,
+        accent: def.accent,
+        source: source || 'Event',
+        obtainedAt,
+        equipped: false,
+        equippedAt: null,
+        used: false,
+        ...(extra.grantKey ? { grantKey: extra.grantKey } : {})
+      };
+    }
+
+    function grantInventoryItemToMember(memberId, itemObj) {
+      const inv = getPlayerInventory(memberId);
+      inv.unshift(itemObj);
+      return itemObj;
+    }
+
+    function getMemberFrames(memberId) {
+      return getPlayerInventory(memberId).filter(it => it && it.type === 'FRAME');
+    }
+
+    function getMemberCrates(memberId) {
+      return getPlayerInventory(memberId).filter(it => it && it.type === 'CRATE');
+    }
+
+    function getEquippedFrameForMember(memberId) {
+      if (!memberId) return null;
+      const frames = getMemberFrames(memberId);
+      if (frames.length === 0) return null;
+      const eqMap = ensureEquippedFramesMap();
+      const activeId = typeof eqMap[memberId] === 'string' ? eqMap[memberId] : '';
+      if (activeId) {
+        const found = frames.find(f => f.id === activeId);
+        if (found) return found;
+      }
+      return frames.find(f => f.equipped === true) || null;
+    }
+
+    function getAvatarFrameRenderMeta(memberId) {
+      const equipped = getEquippedFrameForMember(memberId);
+      if (equipped) {
+        const def = FRAME_DEFINITIONS[equipped.frameKey] || {};
+        return {
+          source: 'EQUIPPED',
+          itemId: equipped.id,
+          frameKey: equipped.frameKey,
+          name: equipped.name || def.name || 'Ramka',
+          accent: equipped.accent || def.accent || 'amber',
+          cssClasses: equipped.styleClass || def.styleClass || 'frame-amber',
+          badgeLabel: def.badgeLabel || 'RAMKA',
+          badgeTitle: `Aktywna ramka: ${equipped.name || def.name || 'Ramka'}`
+        };
+      }
+
+      const ownedKeys = new Set(getMemberFrames(memberId).map(f => f.frameKey));
+      // Fallback tylko gdy gracz nie ma jeszcze obiektu FRAME w ekwipunku (aby Zdejmij realnie zdejmowało posiadaną ramkę)
+      if (isSpotifyWrappedWinner2026(memberId) && !ownedKeys.has('headphones_wrapped_2026') && !ownedKeys.has('headphones_2026')) {
+        const def = FRAME_DEFINITIONS.headphones_wrapped_2026;
+        return {
+          source: 'LEGACY_SPOTIFY',
+          itemId: null,
+          frameKey: def.frameKey,
+          name: def.name,
+          accent: def.accent,
+          cssClasses: def.styleClass,
+          badgeLabel: def.badgeLabel,
+          badgeTitle: def.desc
+        };
+      }
+      if (hasCompletedAdvent2026(memberId) && !ownedKeys.has('advent_gold_2026')) {
+        const def = FRAME_DEFINITIONS.advent_gold_2026;
+        return {
+          source: 'LEGACY_ADVENT',
+          itemId: null,
+          frameKey: def.frameKey,
+          name: def.name,
+          accent: def.accent,
+          cssClasses: def.styleClass,
+          badgeLabel: def.badgeLabel,
+          badgeTitle: def.desc
+        };
+      }
+      return null;
+    }
+
+    function pushInventoryFeedEntry(memberId, memberName, rewardName, action) {
+      if (!appState.advent2026 || typeof appState.advent2026 !== 'object') {
+        appState.advent2026 = { year: 2026, players: {}, feed: [] };
+      }
+      if (!Array.isArray(appState.advent2026.feed)) appState.advent2026.feed = [];
+      appState.advent2026.feed.unshift({
+        id: 'af_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        memberId,
+        memberName,
+        day: new Date().getDate(),
+        rewardName,
+        action,
+        timestamp: formatNowTimestamp()
+      });
+      appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+    }
+
+    async function equipFrameForMember(itemId) {
+      const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+
+      await ensureFreshStateBeforeWrite();
+      const frames = getMemberFrames(memberId);
+      const target = frames.find(f => f.id === itemId);
+      if (!target) {
+        showToast('Nie znaleziono tej ramki w Twoim Ekwipunku.', 'warn');
+        return;
+      }
+
+      const nowStamp = formatNowTimestamp();
+      frames.forEach(f => {
+        f.equipped = (f.id === itemId);
+        f.equippedAt = (f.id === itemId) ? nowStamp : null;
+      });
+      ensureEquippedFramesMap()[memberId] = itemId;
+      pushInventoryFeedEntry(memberId, member.name, target.name, 'FRAME_EQUIPPED');
+
+      await persistState();
+      renderAll();
+      showToast(`Założono ramkę „${target.name}”!`, 'success');
+    }
+
+    async function unequipFrameForMember(itemId) {
+      const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+
+      await ensureFreshStateBeforeWrite();
+      const frames = getMemberFrames(memberId);
+      const target = frames.find(f => f.id === itemId);
+      if (!target) return;
+
+      target.equipped = false;
+      target.equippedAt = null;
+      const eqMap = ensureEquippedFramesMap();
+      if (eqMap[memberId] === itemId) eqMap[memberId] = '';
+      pushInventoryFeedEntry(memberId, member.name, target.name, 'FRAME_UNEQUIPPED');
+
+      await persistState();
+      renderAll();
+      showToast(`Zdjęto ramkę „${target.name}”.`, 'info');
+    }
+
+    function showCrateRevealAnimation(crateName, droppedReward) {
+      const modal = document.getElementById('adventRevealModal');
+      const dayBadge = document.getElementById('adventModalDayBadge');
+      const headline = document.getElementById('adventModalHeadline');
+      const tagEl = document.getElementById('adventModalRewardTag');
+      const nameEl = document.getElementById('adventModalRewardName');
+      const descEl = document.getElementById('adventModalRewardDesc');
+      const closeBtn = document.getElementById('adventModalCloseBtn');
+      if (!modal) return;
+      if (adventRevealTimer) clearInterval(adventRevealTimer);
+
+      dayBadge.textContent = String(crateName || 'SKRZYNKA').toUpperCase();
+      headline.textContent = 'Otwieranie skrzynki z Ekwipunku...';
+      closeBtn.disabled = true;
+      closeBtn.classList.add('opacity-50');
+      modal.classList.remove('hidden');
+
+      const previewPool = ADVENT_REAL_REWARDS;
+      let ticks = 0;
+      adventRevealTimer = setInterval(() => {
+        const sample = previewPool[ticks % previewPool.length];
+        tagEl.textContent = 'LOSOWANIE...';
+        nameEl.textContent = sample.name;
+        descEl.textContent = 'Trwa otwieranie skrzynki...';
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(adventRevealTimer);
+          adventRevealTimer = null;
+          headline.textContent = droppedReward.type === 'INSTANT_PC'
+            ? 'Wylosowano bonus PC (dopisano do Rankingu):'
+            : 'Wylosowana nagroda trafiła do Twojego Ekwipunku:';
+          tagEl.textContent = droppedReward.tag || droppedReward.type;
+          nameEl.textContent = droppedReward.name;
+          descEl.textContent = droppedReward.desc || '';
+          closeBtn.disabled = false;
+          closeBtn.classList.remove('opacity-50');
+        }
+      }, 85);
+    }
+
+    async function openCrateFromInventory(itemId) {
+      const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
+      if (!member) return;
+
+      await ensureFreshStateBeforeWrite();
+      const inv = getPlayerInventory(memberId);
+      const crate = inv.find(it => it && it.id === itemId && !it.used && it.type === 'CRATE');
+      if (!crate) {
+        showToast('Ta skrzynka została już otwarta lub nie istnieje.', 'warn');
+        renderAll();
+        return;
+      }
+
+      const pool = CRATE_REWARD_POOLS[crate.crateId] || ADVENT_REAL_REWARDS.filter(r => r.type !== 'INSTANT_PC');
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const nowStamp = formatNowTimestamp();
+
+      // Zużywa wyłącznie ten jeden kliknięty egzemplarz skrzynki
+      crate.used = true;
+      crate.usedAt = nowStamp;
+      crate.usedNote = `Wylosowano: ${picked.name}`;
+
+      if (picked.type === 'INSTANT_PC') {
+        const pts = Number(picked.value) || 8;
+        appState.events.unshift({
+          id: 'ev_crate_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title: `${crate.name}: ${picked.name}`,
+          category: 'ADVENT_2026',
+          mode: 'ADVENT_TRANSFER',
+          date: new Date().toISOString().split('T')[0],
+          duration: 5,
+          aiBonus: 0,
+          winners: [memberId],
+          losers: [],
+          customDeltas: { [memberId]: pts },
+          comment: `${member.name} otworzył skrzynkę „${crate.name}” i wylosował +${pts} PC!`
+        });
+      } else if (picked.type === 'FRAME') {
+        grantInventoryItemToMember(
+          memberId,
+          createFrameInventoryItem(picked.frameKey, `Drop: ${crate.name}`, nowStamp)
+        );
+      } else {
+        const initCharges = Number(picked.charges) || 0;
+        grantInventoryItemToMember(memberId, {
+          id: generateInventoryItemId(),
+          type: picked.type,
+          name: picked.name,
+          desc: picked.desc,
+          ...(initCharges > 0 ? { maxCharges: initCharges, chargesLeft: initCharges, chargeLogs: [] } : {}),
+          source: `Drop: ${crate.name}`,
+          obtainedAt: nowStamp,
+          used: false,
+          usedAt: null,
+          usedNote: ''
+        });
+      }
+
+      pushInventoryFeedEntry(memberId, member.name, `${crate.name} → ${picked.name}`, 'CRATE_OPENED');
+      showCrateRevealAnimation(crate.name, picked);
+      await persistState();
+      renderAll();
+      sendDiscordWebhookNotification(
+        `Otwarta skrzynka w Ekwipunku`,
+        `**${member.name}** otworzył **${crate.name}** i trafił: **${picked.name}**!`,
+        0x6366f1
+      );
+    }
+
+    function setInventoryFilter(filterKey) {
+      currentInventoryFilter = ['ALL', 'CRATE', 'FRAME', 'ITEMS'].includes(filterKey) ? filterKey : 'ALL';
+      renderInventoryTab();
+    }
+
     function getAdventActiveMemberId() {
       const targetId = String(appConfig.myMemberId || '');
       if (targetId && (appState.members || []).some(m => String(m.id) === targetId)) {
@@ -10740,10 +11248,22 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }
 
       const totalOpenedNow = getOpenedAdventDaysCount(memberId);
-      if (totalOpenedNow === 24 && !member.pinnedBadges?.includes('b_advent_2026')) {
-        if (!Array.isArray(member.pinnedBadges)) member.pinnedBadges = [];
-        if (member.pinnedBadges.length < 3) {
-          member.pinnedBadges.push('b_advent_2026');
+      if (totalOpenedNow === 24) {
+        if (!member.pinnedBadges?.includes('b_advent_2026')) {
+          if (!Array.isArray(member.pinnedBadges)) member.pinnedBadges = [];
+          if (member.pinnedBadges.length < 3) {
+            member.pinnedBadges.push('b_advent_2026');
+          }
+        }
+        const curInv = getPlayerInventory(memberId);
+        if (!curInv.some(it => it && it.type === 'FRAME' && it.frameKey === 'advent_gold_2026')) {
+          const goldFrame = createFrameInventoryItem('advent_gold_2026', 'Kalendarz 2026 (24/24)', nowStamp, { grantKey: 'advent_2026_gold_frame' });
+          grantInventoryItemToMember(memberId, goldFrame);
+          if (!getEquippedFrameForMember(memberId)) {
+            goldFrame.equipped = true;
+            goldFrame.equippedAt = nowStamp;
+            ensureEquippedFramesMap()[memberId] = goldFrame.id;
+          }
         }
       }
 
@@ -10974,8 +11494,15 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }
     }
 
+    function renderFramePreviewChipHtml(frame, memberName) {
+      const initials = String(memberName || 'GR').slice(0, 2).toUpperCase();
+      const cls = frame.styleClass || FRAME_DEFINITIONS[frame.frameKey]?.styleClass || 'frame-amber';
+      return `<span class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-extrabold text-white shrink-0 bg-zinc-800 ${cls}">${escapeHtml(initials)}</span>`;
+    }
+
     function renderInventoryTab() {
       const memberId = getAdventActiveMemberId();
+      const member = (appState.members || []).find(m => m.id === memberId);
       const playerSel = document.getElementById('inventoryPlayerSelect');
       if (playerSel) {
         playerSel.innerHTML = (appState.members || []).map(m =>
@@ -10984,70 +11511,154 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       }
 
       const allInv = getPlayerInventory(memberId);
-      const unusedInv = allInv.filter(it => it && !it.used);
-      const usedInv = allInv.filter(it => it && it.used);
+      const unusedCrates = allInv.filter(it => it && it.type === 'CRATE' && !it.used);
+      const frames = allInv.filter(it => it && it.type === 'FRAME');
+      const unusedItems = allInv.filter(it => it && !it.used && it.type !== 'CRATE' && it.type !== 'FRAME');
+      const usedHistory = allInv.filter(it => it && it.used);
+      const equippedFrame = getEquippedFrameForMember(memberId);
 
-      const pill = document.getElementById('inventoryActiveCountPill');
-      if (pill) pill.textContent = `${unusedInv.length} aktywnych`;
+      const countAll = unusedCrates.length + frames.length + unusedItems.length;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('inventoryActiveCountPill', `${countAll} w plecaku`);
+      setTxt('invFilterCountAll', countAll);
+      setTxt('invFilterCountCrates', unusedCrates.length);
+      setTxt('invFilterCountFrames', frames.length);
+      setTxt('invFilterCountItems', unusedItems.length);
+
+      ['ALL', 'CRATE', 'FRAME', 'ITEMS'].forEach(key => {
+        const btn = document.getElementById(`invFilterBtn-${key}`);
+        if (!btn) return;
+        btn.className = key === currentInventoryFilter
+          ? 'px-2.5 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white';
+      });
 
       const invContainer = document.getElementById('adventInventoryContainer');
       if (invContainer) {
-        if (unusedInv.length === 0 && usedInv.length === 0) {
-          invContainer.innerHTML = `<div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-5 text-center text-xs text-zinc-400">Twój ekwipunek jest pusty. Zdobądź skrzynki w Kalendarzu lub innych wydarzeniach ekipy!</div>`;
+        if (countAll === 0 && usedHistory.length === 0) {
+          invContainer.innerHTML = `<div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-5 text-center text-xs text-zinc-400">Twój ekwipunek jest pusty. Zdobądź skrzynki, ramki lub karty w Kalendarzu, Spotify Wrapped i innych wydarzeniach ekipy!</div>`;
         } else {
-          const unusedHtml = unusedInv.map(it => {
-            const isBetItem = it.type === 'FREEBET' || it.type === 'ODDS_BOOST';
-            const isDoubleWin = it.type === 'DOUBLE_WIN';
-            const isArmed = Boolean(isDoubleWin && it.armed);
-            const maxC = Number(it.maxCharges) || 2;
-            const curC = typeof it.chargesLeft === 'number' ? it.chargesLeft : maxC;
-            const partiallySpent = isDoubleWin && isArmed && curC < maxC;
+          const blocks = [];
 
-            let btnLabel = isBetItem ? 'Użyj w zakładach →' : 'Użyj teraz';
-            let btnCls = it.type === 'TALON_KB'
-              ? 'bg-pink-600 hover:bg-pink-500 text-white'
-              : (it.type === 'LEADER_TAX' ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950' : 'bg-zinc-100 hover:bg-white text-zinc-950');
-
-            if (isDoubleWin) {
-              if (partiallySpent) {
-                btnLabel = `W trakcie (${curC}/${maxC} pozostało)`;
-                btnCls = 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 cursor-default';
-              } else {
-                btnLabel = isArmed ? 'Dezaktywuj (2/2)' : `Aktywuj 2x (${curC}/${maxC} gry)`;
-                btnCls = isArmed
-                  ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600'
-                  : 'bg-emerald-600 hover:bg-emerald-500 text-white';
-              }
-            }
-
-            const originBadge = it.source || (it.day ? `${it.day}.12` : 'Event');
-            const logsHtml = (isDoubleWin && Array.isArray(it.chargeLogs) && it.chargeLogs.length > 0)
-              ? `<div class="text-[10px] font-mono text-emerald-300/90 pt-0.5">${escapeHtml(it.chargeLogs.join(' • '))}</div>`
-              : '';
-
-            return `
-              <div class="bg-zinc-950/85 border ${isArmed ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-zinc-800'} rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          // 1. Skrzynki do otwarcia
+          if (currentInventoryFilter === 'ALL' || currentInventoryFilter === 'CRATE') {
+            const crateCards = unusedCrates.map(c => `
+              <div class="bg-zinc-950/85 border border-amber-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div class="space-y-1 flex-1 min-w-[200px]">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">${escapeHtml(originBadge)}</span>
-                    <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(it.name)}</span>
-                    ${isDoubleWin ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-300 border border-emerald-500/30">Ładunki: ${curC}/${maxC}</span>` : ''}
-                    ${isArmed ? `<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">AKTYWNY (${curC}/${maxC})</span>` : ''}
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">SKRZYNKA</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">${escapeHtml(c.source || 'Event')}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(c.name)}</span>
                   </div>
-                  <p class="text-[11px] text-zinc-400">${escapeHtml(it.desc || '')}</p>
-                  ${logsHtml}
+                  <p class="text-[11px] text-zinc-400">${escapeHtml(c.desc || '')}</p>
                 </div>
-                <button type="button" onclick="useAdventInventoryItem('${it.id}')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition shrink-0 ${btnCls}">
-                  ${btnLabel}
+                <button type="button" onclick="openCrateFromInventory('${c.id}')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow transition shrink-0">
+                  Otwórz skrzynkę
                 </button>
               </div>
-            `;
-          }).join('');
+            `).join('');
+            blocks.push(`
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Skrzynki do otwarcia (${unusedCrates.length})</div>
+                ${crateCards || '<div class="text-xs text-zinc-500 bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-2">Brak zamkniętych skrzynek.</div>'}
+              </div>
+            `);
+          }
 
-          const usedHtml = usedInv.length > 0 ? `
+          // 2. Ramki (kolekcja + aktywna)
+          if (currentInventoryFilter === 'ALL' || currentInventoryFilter === 'FRAME') {
+            const frameCards = frames.map(f => {
+              const isEq = Boolean(equippedFrame && equippedFrame.id === f.id);
+              return `
+                <div class="bg-zinc-950/85 border ${isEq ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-zinc-800'} rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 flex-1 min-w-[210px]">
+                    ${renderFramePreviewChipHtml(f, member?.name)}
+                    <div class="space-y-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">Podgląd</span>
+                        <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(f.name)}</span>
+                        ${isEq ? '<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">AKTYWNA</span>' : ''}
+                      </div>
+                      <p class="text-[11px] text-zinc-400">${escapeHtml(f.desc || '')}</p>
+                      <div class="text-[10px] font-mono text-zinc-500">${escapeHtml(f.source || 'Event')}</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="${isEq ? `unequipFrameForMember('${f.id}')` : `equipFrameForMember('${f.id}')`}" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition shrink-0 ${isEq ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                    ${isEq ? 'Zdejmij' : 'Załóż'}
+                  </button>
+                </div>
+              `;
+            }).join('');
+            blocks.push(`
+              <div class="space-y-2 ${blocks.length > 0 ? 'pt-3 border-t border-zinc-800/80' : ''}">
+                <div class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Ramki — kolekcja (${frames.length})${equippedFrame ? ` • Aktywna: ${escapeHtml(equippedFrame.name)}` : ''}</div>
+                ${frameCards || '<div class="text-xs text-zinc-500 bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-2">Brak odblokowanych ramek w Ekwipunku.</div>'}
+              </div>
+            `);
+          }
+
+          // 3. Karty i przedmioty (FREEBET, ODDS_BOOST, DOUBLE_WIN, LEADER_TAX, TALON_KB)
+          if (currentInventoryFilter === 'ALL' || currentInventoryFilter === 'ITEMS') {
+            const itemCards = unusedItems.map(it => {
+              const isBetItem = it.type === 'FREEBET' || it.type === 'ODDS_BOOST';
+              const isDoubleWin = it.type === 'DOUBLE_WIN';
+              const isArmed = Boolean(isDoubleWin && it.armed);
+              const maxC = Number(it.maxCharges) || 2;
+              const curC = typeof it.chargesLeft === 'number' ? it.chargesLeft : maxC;
+              const partiallySpent = isDoubleWin && isArmed && curC < maxC;
+
+              let btnLabel = isBetItem ? 'Użyj w zakładach →' : 'Użyj teraz';
+              let btnCls = it.type === 'TALON_KB'
+                ? 'bg-pink-600 hover:bg-pink-500 text-white'
+                : (it.type === 'LEADER_TAX' ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950' : 'bg-zinc-100 hover:bg-white text-zinc-950');
+
+              if (isDoubleWin) {
+                if (partiallySpent) {
+                  btnLabel = `W trakcie (${curC}/${maxC} pozostało)`;
+                  btnCls = 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 cursor-default';
+                } else {
+                  btnLabel = isArmed ? 'Dezaktywuj (2/2)' : `Aktywuj 2x (${curC}/${maxC} gry)`;
+                  btnCls = isArmed
+                    ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white';
+                }
+              }
+
+              const originBadge = it.source || (it.day ? `${it.day}.12` : 'Event');
+              const logsHtml = (isDoubleWin && Array.isArray(it.chargeLogs) && it.chargeLogs.length > 0)
+                ? `<div class="text-[10px] font-mono text-emerald-300/90 pt-0.5">${escapeHtml(it.chargeLogs.join(' • '))}</div>`
+                : '';
+
+              return `
+                <div class="bg-zinc-950/85 border ${isArmed ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-zinc-800'} rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div class="space-y-1 flex-1 min-w-[200px]">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">${escapeHtml(originBadge)}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(it.name)}</span>
+                      ${isDoubleWin ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-300 border border-emerald-500/30">Ładunki: ${curC}/${maxC}</span>` : ''}
+                      ${isArmed ? `<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">AKTYWNY (${curC}/${maxC})</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-zinc-400">${escapeHtml(it.desc || '')}</p>
+                    ${logsHtml}
+                  </div>
+                  <button type="button" onclick="useAdventInventoryItem('${it.id}')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition shrink-0 ${btnCls}">
+                    ${btnLabel}
+                  </button>
+                </div>
+              `;
+            }).join('');
+            blocks.push(`
+              <div class="space-y-2 ${blocks.length > 0 ? 'pt-3 border-t border-zinc-800/80' : ''}">
+                <div class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">Karty i przedmioty (${unusedItems.length})</div>
+                ${itemCards || '<div class="text-xs text-zinc-500 bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-2">Brak aktywnych kart.</div>'}
+              </div>
+            `);
+          }
+
+          const usedHtml = usedHistory.length > 0 ? `
             <div class="pt-3 border-t border-zinc-800/80 space-y-1.5">
-              <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Wykorzystane przedmioty (${usedInv.length}):</div>
-              ${usedInv.slice(0, 12).map(it => `
+              <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Wykorzystane przedmioty i otwarte skrzynki (${usedHistory.length}):</div>
+              ${usedHistory.slice(0, 15).map(it => `
                 <div class="bg-zinc-950/40 border border-zinc-800/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] text-zinc-500">
                   <span class="line-through">${escapeHtml(it.name)}</span>
                   <span class="font-mono text-[10px]">${escapeHtml(it.usedNote || it.usedAt || '')}</span>
@@ -11056,7 +11667,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
             </div>
           ` : '';
 
-          invContainer.innerHTML = (unusedHtml || `<div class="text-xs text-zinc-400 py-2">Brak niewykorzystanych przedmiotów w plecaku.</div>`) + usedHtml;
+          invContainer.innerHTML = blocks.join('') + usedHtml;
         }
       }
 
@@ -11064,7 +11675,11 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       const crewOverviewEl = document.getElementById('inventoryCrewOverviewList');
       if (crewOverviewEl) {
         crewOverviewEl.innerHTML = (appState.members || []).map(m => {
-          const mInv = getPlayerInventory(m.id).filter(it => it && !it.used);
+          const mAll = getPlayerInventory(m.id);
+          const mInv = mAll.filter(it => it && !it.used);
+          const cratesCnt = mInv.filter(x => x.type === 'CRATE').length;
+          const framesCnt = mAll.filter(x => x && x.type === 'FRAME').length;
+          const eqFrame = getEquippedFrameForMember(m.id);
           const has2x = hasArmedAdventItem(m.id, 'DOUBLE_WIN');
           const fbCnt = mInv.filter(x => x.type === 'FREEBET').length;
           const boostCnt = mInv.filter(x => x.type === 'ODDS_BOOST').length;
@@ -11072,6 +11687,9 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
           const talonCnt = mInv.filter(x => x.type === 'TALON_KB').length;
 
           const chips = [];
+          if (eqFrame) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Ramka: ${escapeHtml(FRAME_DEFINITIONS[eqFrame.frameKey]?.badgeLabel || 'ON')}</span>`);
+          else if (framesCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">Ramki ×${framesCnt}</span>`);
+          if (cratesCnt > 0) chips.push(`<span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Skrzynki ×${cratesCnt}</span>`);
           if (has2x) chips.push(`<span class="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">2x (${getArmedDoubleWinChargesText(m.id)})</span>`);
           if (fbCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">FB ×${fbCnt}</span>`);
           if (boostCnt > 0) chips.push(`<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">+25% ×${boostCnt}</span>`);
@@ -11089,7 +11707,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         }).join('');
       }
 
-      // Prawa kolumna: Ostatnie użycia przedmiotów w ekipie
+      // Prawa kolumna: Ostatnie użycia / otwarcia skrzynek w ekipie
       const usedFeedEl = document.getElementById('inventoryUsedFeedList');
       if (usedFeedEl) {
         const allUsed = [];
@@ -11102,7 +11720,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
         });
         allUsed.sort((a, b) => String(b.usedAt).localeCompare(String(a.usedAt)));
         if (allUsed.length === 0) {
-          usedFeedEl.innerHTML = `<div class="text-zinc-500 text-center py-4">Nikt jeszcze nie zużył żadnego przedmiotu.</div>`;
+          usedFeedEl.innerHTML = `<div class="text-zinc-500 text-center py-4">Nikt jeszcze nie zużył żadnego przedmiotu ani nie otworzył skrzynki.</div>`;
         } else {
           usedFeedEl.innerHTML = allUsed.slice(0, 15).map(u => `
             <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
@@ -11245,8 +11863,8 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
             <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
               <div>
                 <strong class="text-white">${escapeHtml(item.memberName)}</strong>
-                <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : `otworzył ${item.day}.12:`}</span>
-                <span class="font-semibold ${item.action === 'USED' ? 'text-amber-300' : 'text-emerald-300'}">${escapeHtml(item.rewardName)}</span>
+                <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'FRAME_EQUIPPED' ? 'założył ramkę:' : (item.action === 'FRAME_UNEQUIPPED' ? 'zdjął ramkę:' : `otworzył ${item.day}.12:`)))}</span>
+                <span class="font-semibold ${item.action === 'USED' || item.action === 'CRATE_OPENED' ? 'text-amber-300' : 'text-emerald-300'}">${escapeHtml(item.rewardName)}</span>
               </div>
               <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((item.timestamp || '').slice(0, 16))}</span>
             </div>
@@ -11927,6 +12545,14 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
       if (!sp.submissions || typeof sp.submissions !== 'object') sp.submissions = {};
       if (!sp.quizAnswers || typeof sp.quizAnswers !== 'object') sp.quizAnswers = {};
       if (!sp.completedQuiz || typeof sp.completedQuiz !== 'object') sp.completedQuiz = {};
+      if (!sp.rewardsGrantLog || typeof sp.rewardsGrantLog !== 'object') {
+        sp.rewardsGrantLog = { grantedAt: null, version: 0, entries: [] };
+      } else if (!Array.isArray(sp.rewardsGrantLog.entries)) {
+        const rawEntries = sp.rewardsGrantLog.entries;
+        sp.rewardsGrantLog.entries = (rawEntries && typeof rawEntries === 'object')
+          ? Object.values(rawEntries).filter(e => e && typeof e === 'object')
+          : [];
+      }
       return sp;
     }
 
@@ -12551,24 +13177,110 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
       renderAll();
     }
 
-    function grantRandomSpotifyCrateToMember(memberId, labelText, nowStamp) {
-      const itemPool = ADVENT_REAL_REWARDS.filter(r => r.type !== 'INSTANT_PC');
-      const picked = itemPool[Math.floor(Math.random() * itemPool.length)];
-      const inv = getPlayerInventory(memberId);
-      const initCharges = Number(picked.charges) || 0;
-      inv.unshift({
-        id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        type: picked.type,
-        name: picked.name,
-        desc: picked.desc,
-        ...(initCharges > 0 ? { maxCharges: initCharges, chargesLeft: initCharges, chargeLogs: [] } : {}),
-        source: labelText,
-        obtainedAt: nowStamp,
-        used: false,
-        usedAt: null,
-        usedNote: ''
+    function grantMissingSpotifyWrappedRewards(activeBoard, options = {}) {
+      const sp = ensureSpotifyWrappedState();
+      const nowStamp = options.nowStamp || formatNowTimestamp();
+      const grantLogEntries = [];
+      let totalItemsAdded = 0;
+
+      activeBoard.forEach((row, idx) => {
+        const pid = row.member.id;
+        const inv = getPlayerInventory(pid);
+        const itemsAddedForPlayer = [];
+        const sourceLabel = `Spotify Wrapped 2026 (#${idx + 1})`;
+
+        // 2x CRATE (idempotentnie po grantKey lub liczbie skrzynek wrapped_2026 — również już otwartych)
+        [1, 2].forEach(slotNo => {
+          const grantKey = `spotify_wrapped_2026_crate_${slotNo}`;
+          const existingByKey = inv.some(it => it && it.type === 'CRATE' && it.grantKey === grantKey);
+          const existingWrappedCratesCount = inv.filter(it => it && it.type === 'CRATE' && it.crateId === 'wrapped_2026').length;
+          if (!existingByKey && existingWrappedCratesCount < slotNo) {
+            const crateItem = createCrateInventoryItem('wrapped_2026', sourceLabel, nowStamp, { grantKey });
+            grantInventoryItemToMember(pid, crateItem);
+            itemsAddedForPlayer.push(`CRATE:${crateItem.crateId}(#${slotNo})`);
+            totalItemsAdded++;
+          }
+        });
+
+        // #1 miejsce: Ramka-Słuchawki jako niezależny obiekt type: 'FRAME'
+        if (idx === 0) {
+          const frameGrantKey = 'spotify_wrapped_2026_frame_1';
+          const hasFrameAlready = inv.some(it =>
+            it && it.type === 'FRAME' &&
+            (it.grantKey === frameGrantKey || it.frameKey === 'headphones_wrapped_2026')
+          );
+          if (!hasFrameAlready) {
+            const frameItem = createFrameInventoryItem('headphones_wrapped_2026', sourceLabel, nowStamp, { grantKey: frameGrantKey });
+            grantInventoryItemToMember(pid, frameItem);
+            if (!getEquippedFrameForMember(pid)) {
+              frameItem.equipped = true;
+              frameItem.equippedAt = nowStamp;
+              ensureEquippedFramesMap()[pid] = frameItem.id;
+            }
+            itemsAddedForPlayer.push(`FRAME:${frameItem.frameKey}`);
+            totalItemsAdded++;
+          }
+        }
+
+        // Odznaka b_spotify_wrapped_2026 (bez duplikowania)
+        if (row.phase1Done && row.phase2Done) {
+          if (!Array.isArray(row.member.pinnedBadges)) row.member.pinnedBadges = [];
+          if (!row.member.pinnedBadges.includes('b_spotify_wrapped_2026') && row.member.pinnedBadges.length < 3) {
+            row.member.pinnedBadges.push('b_spotify_wrapped_2026');
+          }
+        }
+
+        if (itemsAddedForPlayer.length > 0) {
+          grantLogEntries.push({
+            memberId: pid,
+            memberName: row.member.name,
+            rank: idx + 1,
+            itemsAdded: itemsAddedForPlayer
+          });
+        }
       });
-      return picked.name;
+
+      if (grantLogEntries.length > 0 || !sp.rewardsGrantLog.grantedAt) {
+        sp.rewardsGrantLog.grantedAt = nowStamp;
+        sp.rewardsGrantLog.version = (Number(sp.rewardsGrantLog.version) || 0) + 1;
+        sp.rewardsGrantLog.entries = [...(sp.rewardsGrantLog.entries || []), ...grantLogEntries];
+      }
+
+      // Zdarzenie PC dodajemy tylko, jeśli jeszcze nie istnieje SPOTIFY_TRANSFER
+      let addedPcEvent = false;
+      const hasPcEvent = (appState.events || []).some(ev =>
+        ev && (ev.category === 'SPOTIFY_WRAPPED_2026' || ev.mode === 'SPOTIFY_TRANSFER')
+      );
+      if (options.createPcEventIfMissing && !hasPcEvent && activeBoard.length > 0) {
+        const pcRewardsByPlace = getSpotifyPodiumPcRewards();
+        const customDeltas = {};
+        const winners = [];
+        const summaryLines = activeBoard.map((row, idx) => {
+          if (idx < 3) {
+            customDeltas[row.member.id] = pcRewardsByPlace[idx];
+            winners.push(row.member.id);
+            return `#${idx + 1} ${row.member.name} (${row.totalScore} pkt): +${pcRewardsByPlace[idx]} PC + 2 skrzynki${idx === 0 ? ' + Ramka-Słuchawki' : ''}`;
+          }
+          return `#${idx + 1} ${row.member.name} (${row.totalScore} pkt): 2 skrzynki`;
+        });
+
+        appState.events.unshift({
+          id: 'ev_spotify_2026_' + Date.now(),
+          title: `Finał Spotify Wrapped 2026 (Mistrz: ${activeBoard[0].member.name})`,
+          category: 'SPOTIFY_WRAPPED_2026',
+          mode: 'SPOTIFY_TRANSFER',
+          date: new Date().toISOString().split('T')[0],
+          duration: 30,
+          aiBonus: 0,
+          winners,
+          losers: [],
+          customDeltas,
+          comment: summaryLines.join(' | ')
+        });
+        addedPcEvent = true;
+      }
+
+      return { totalItemsAdded, grantLogEntries, addedPcEvent };
     }
 
     function finalizeSpotifyWrappedGame() {
@@ -12585,70 +13297,61 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
         async () => {
           await ensureFreshStateBeforeWrite();
           const sp = ensureSpotifyWrappedState();
-          if (sp.rewardsDistributed) {
+          const freshBoard = computeSpotifyQuizLeaderboard().filter(r => r.participated);
+          if (freshBoard.length === 0) return;
+
+          if (sp.rewardsDistributed && sp.rewardsGrantLog?.entries?.length > 0) {
             sp.phase = 'FINISHED';
             await persistState();
             renderAll();
             return;
           }
 
-          const freshBoard = computeSpotifyQuizLeaderboard().filter(r => r.participated);
-          if (freshBoard.length === 0) return;
-
-          const nowStamp = formatNowTimestamp();
-          const pcRewardsByPlace = getSpotifyPodiumPcRewards();
-          const customDeltas = {};
-          const winners = [];
-          const summaryLines = [];
-
-          freshBoard.forEach((row, idx) => {
-            const pid = row.member.id;
-            const c1 = grantRandomSpotifyCrateToMember(pid, `Spotify Wrapped 2026 (#${idx + 1})`, nowStamp);
-            const c2 = grantRandomSpotifyCrateToMember(pid, `Spotify Wrapped 2026 (#${idx + 1})`, nowStamp);
-
-            if (idx < 3) {
-              const pcBonus = pcRewardsByPlace[idx];
-              customDeltas[pid] = pcBonus;
-              winners.push(pid);
-              summaryLines.push(`#${idx + 1} ${row.member.name} (${row.totalScore} pkt): +${pcBonus} PC + 2 skrzynki [${c1}, ${c2}]${idx === 0 ? ' + Ramka-Słuchawki' : ''}`);
-            } else {
-              summaryLines.push(`#${idx + 1} ${row.member.name} (${row.totalScore} pkt): 2 skrzynki [${c1}, ${c2}]`);
-            }
-
-            if (row.phase1Done && row.phase2Done && !row.member.pinnedBadges?.includes('b_spotify_wrapped_2026')) {
-              if (!Array.isArray(row.member.pinnedBadges)) row.member.pinnedBadges = [];
-              if (row.member.pinnedBadges.length < 3) {
-                row.member.pinnedBadges.push('b_spotify_wrapped_2026');
-              }
-            }
-          });
-
+          const res = grantMissingSpotifyWrappedRewards(freshBoard, { createPcEventIfMissing: true });
           sp.winnerMemberId = freshBoard[0].member.id;
           sp.rewardsDistributed = true;
           sp.phase = 'FINISHED';
 
-          appState.events.unshift({
-            id: 'ev_spotify_2026_' + Date.now(),
-            title: `Finał Spotify Wrapped 2026 (Mistrz: ${freshBoard[0].member.name})`,
-            category: 'SPOTIFY_WRAPPED_2026',
-            mode: 'SPOTIFY_TRANSFER',
-            date: new Date().toISOString().split('T')[0],
-            duration: 30,
-            aiBonus: 0,
-            winners,
-            losers: [],
-            customDeltas,
-            comment: summaryLines.join(' | ')
-          });
+          await persistState();
+          renderAll();
+          showToast(`Zakończono Spotify Wrapped 2026! Mistrz: ${freshBoard[0].member.name} (wydano ${res.totalItemsAdded} nagród do Ekwipunku).`, 'success');
+          sendDiscordWebhookNotification(
+            `Finał Spotify Wrapped 2026!`,
+            `Mistrz: **${freshBoard[0].member.name}**. Wydano ${res.totalItemsAdded} skrzynek i ramek do Ekwipunku!`,
+            0x1db954
+          );
+        }
+      );
+    }
+
+    function retroactivelyGrantMissingSpotifyRewards() {
+      const board = computeSpotifyQuizLeaderboard().filter(r => r.participated);
+      if (board.length === 0) {
+        showToast('Brak uczestników w rankingu Spotify Wrapped 2026.', 'warn');
+        return;
+      }
+
+      askConfirmation(
+        'Wydanie / dosłanie brakujących nagród Wrapped 2026',
+        `Sprawdzę wszystkich uczestników (${board.length} os.) i dopiszę do Ekwipunku brakujące skrzynki (2× CRATE) oraz Ramkę-Słuchawki dla #1 (${board[0].member.name}). Już przyznane nagrody nie zostaną zduplikowane. Kontynuować?`,
+        async () => {
+          await ensureFreshStateBeforeWrite();
+          const sp = ensureSpotifyWrappedState();
+          const freshBoard = computeSpotifyQuizLeaderboard().filter(r => r.participated);
+          if (freshBoard.length === 0) return;
+
+          const res = grantMissingSpotifyWrappedRewards(freshBoard, { createPcEventIfMissing: true });
+          if (!sp.winnerMemberId) sp.winnerMemberId = freshBoard[0].member.id;
+          sp.rewardsDistributed = true;
+
+          if (res.totalItemsAdded === 0 && !res.addedPcEvent) {
+            showToast('Wszyscy uczestnicy mają już komplet nagród w Ekwipunku (0 brakujących przedmiotów).', 'info');
+            return;
+          }
 
           await persistState();
           renderAll();
-          showToast(`Zakończono Spotify Wrapped 2026! Mistrz: ${freshBoard[0].member.name} otrzymał Ramkę-Słuchawki!`, 'success');
-          sendDiscordWebhookNotification(
-            `Finał Spotify Wrapped 2026!`,
-            summaryLines.join('\n'),
-            0x1db954
-          );
+          showToast(`Dosłano ${res.totalItemsAdded} brakujących nagród do Ekwipunku!`, 'success');
         }
       );
     }
@@ -12987,10 +13690,12 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
           const badgeReward = idx === 0
             ? `Ramka-Słuchawki + ${pc1} PC + 2 Skrzynki`
             : (idx === 1 ? `+${pc2} PC + 2 Skrzynki` : (idx === 2 ? `+${pc3} PC + 2 Skrzynki` : (r.participated ? '2 Skrzynki' : 'Brak udziału')));
+          const frameMeta = getAvatarFrameRenderMeta(r.member.id);
           return `
             <div class="bg-zinc-950/80 border ${idx === 0 ? 'border-emerald-400/60' : 'border-zinc-800'} rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2.5">
                 <span class="font-mono font-extrabold text-sm ${idx === 0 ? 'text-emerald-300' : 'text-zinc-400'}">#${idx + 1}</span>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold text-white shrink-0 ${frameMeta ? frameMeta.cssClasses : ''}" style="background:${r.member.color}" title="${escapeHtml(frameMeta ? frameMeta.badgeTitle : '')}">${escapeHtml(r.member.name.slice(0, 2).toUpperCase())}</span>
                 <span class="font-bold text-white text-sm">${escapeHtml(r.member.name)}</span>
                 <span class="font-mono text-emerald-300 font-bold">(${r.totalScore.toFixed(1)} pkt)</span>
               </div>
@@ -13136,6 +13841,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablicę od 1 do 5 obiektów):
           sp.completedQuiz = {};
           sp.winnerMemberId = '';
           sp.rewardsDistributed = false;
+          sp.rewardsGrantLog = { grantedAt: null, version: 0, entries: [] };
           sp.phase = 'QUIZ';
           spotifyLastFeedback = null;
           renderedSpotifyStageKey = '';
