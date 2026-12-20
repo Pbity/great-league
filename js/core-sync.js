@@ -227,7 +227,7 @@ const DEFAULT_STATE = {
 
 let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
 let participantRoles = {};
-let appConfig = { geminiKey: '', firebaseUrl: '', discordWebhookUrl: '', notificationsEnabled: false, model: 'gemini-3.5-flash-lite', myMemberId: '', theme: 'dark' };
+let appConfig = { geminiKey: '', firebaseUrl: '', discordWebhookUrl: '', notificationsEnabled: false, model: 'gemini-3.5-flash-lite', myMemberId: '', theme: 'dark', wrappedAiMode: 'CONCISE' };
 
 const SYNC_POLL_INTERVAL_MS = 12000;
 const SYNC_WIDGET_POLL_INTERVAL_MS = 60000;
@@ -383,8 +383,33 @@ function ensureCompleteStateStructure(rawState) {
       : (Array.isArray(rawInv) ? rawInv.filter(it => it && typeof it === 'object') : []);
     merged.inventories[pid] = arr;
 
-    const frames = arr.filter(it => it.type === 'FRAME' && it.id);
+    // Migracja starego duplikatu headphones_2026 -> headphones_wrapped_2026 oraz aktualizacja stylów znanych ramek
     let activeId = typeof merged.equippedFrames[pid] === 'string' ? merged.equippedFrames[pid] : '';
+    const hasWrappedHeadphones = arr.some(it => it.type === 'FRAME' && it.frameKey === 'headphones_wrapped_2026');
+    const keptArr = [];
+    arr.forEach(it => {
+      if (it.type === 'FRAME' && it.frameKey === 'headphones_2026') {
+        if (hasWrappedHeadphones) {
+          const primary = arr.find(x => x.type === 'FRAME' && x.frameKey === 'headphones_wrapped_2026');
+          if (activeId === it.id && primary) activeId = primary.id;
+          return;
+        }
+        it.frameKey = 'headphones_wrapped_2026';
+      }
+      if (it.type === 'FRAME' && typeof FRAME_DEFINITIONS !== 'undefined' && FRAME_DEFINITIONS[it.frameKey]) {
+        const def = FRAME_DEFINITIONS[it.frameKey];
+        it.styleClass = def.styleClass;
+        it.accent = def.accent;
+        if (['headphones_wrapped_2026', 'advent_gold_2026', 'season_podium_2026'].includes(it.frameKey)) {
+          it.name = def.name;
+          it.desc = def.desc;
+        }
+      }
+      keptArr.push(it);
+    });
+    merged.inventories[pid] = keptArr;
+
+    const frames = keptArr.filter(it => it.type === 'FRAME' && it.id);
     if (activeId && !frames.some(f => f.id === activeId)) {
       activeId = '';
     }
@@ -620,6 +645,7 @@ function setAppTheme(themeId) {
   localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
   applyAppTheme(found.id);
   showToast(`Zmieniono motyw na: ${found.name}`, 'success');
+  if (typeof trackThemeEasterEgg === 'function') trackThemeEasterEgg(found.id);
 }
 
 function cycleAppTheme() {
@@ -714,6 +740,9 @@ function setMyIdentity(memberId) {
   localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
   renderMyIdentitySelectors();
   renderAll();
+  if (typeof currentProfileMemberId !== 'undefined' && currentProfileMemberId && !document.getElementById('playerProfileModal')?.classList.contains('hidden')) {
+    renderPlayerProfileModalContent(currentProfileMemberId);
+  }
   const m = appState.members.find(x => x.id === memberId);
   if (m) showToast(`Ustawiono Twój profil na tym urządzeniu: ${m.name}`, 'success');
 }
@@ -1388,13 +1417,14 @@ function checkStateDiffAndNotify(oldState, newState) {
 
     const oldFeedIds = new Set(((oldState.advent2026 && Array.isArray(oldState.advent2026.feed)) ? oldState.advent2026.feed : []).map(f => f && f.id));
     const newInvFeed = ((newState.advent2026 && Array.isArray(newState.advent2026.feed)) ? newState.advent2026.feed : [])
-      .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['CRATE_OPENED', 'FRAME_EQUIPPED', 'COSMETIC_EQUIPPED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES'].includes(f.action));
+      .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['CRATE_OPENED', 'FRAME_EQUIPPED', 'COSMETIC_EQUIPPED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES', 'EASTER_EGG_FRAME'].includes(f.action));
     if (newInvFeed.length > 0) {
       const fi = newInvFeed[0];
       const label = fi.action === 'CRATE_OPENED' ? 'otworzył skrzynkę'
         : (fi.action === 'FRAME_EQUIPPED' ? 'założył ramkę'
           : (fi.action === 'COSMETIC_EQUIPPED' ? 'zmienił wygląd awatara'
-            : 'otrzymał nagrodę'));
+            : (fi.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret'
+              : 'otrzymał nagrodę')));
       showToast(`${fi.memberName} ${label}: ${fi.rewardName}`, 'info');
     }
   } catch (e) {}

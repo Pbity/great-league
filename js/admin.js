@@ -365,7 +365,7 @@ function populateAdminInventoryControls() {
 
   const frameSel = document.getElementById('admInvFrameTypeSelect');
   if (frameSel) {
-    frameSel.innerHTML = Object.values(FRAME_DEFINITIONS).map(f =>
+    frameSel.innerHTML = Object.values(FRAME_DEFINITIONS).filter(f => !f.secret).map(f =>
       `<option value="${f.frameKey}">${escapeHtml(f.name)}</option>`
     ).join('');
   }
@@ -844,14 +844,12 @@ function adminResetBadgeThresholds() {
 
 
 function adminSwapMistakenCrateFrames() {
-  const eventFrameKeys = new Set(['headphones_wrapped_2026', 'headphones_2026', 'advent_gold_2026']);
   const hits = [];
   (appState.members || []).forEach(m => {
     const inv = getPlayerInventory(m.id);
     inv.forEach(it => {
       if (!it || it.type !== 'FRAME') return;
-      const isCrateDrop = String(it.source || '').startsWith('Drop:') ||
-        (!eventFrameKeys.has(it.frameKey) && ['event_month_indigo', 'event_month_rose', 'season_podium_2026'].includes(it.frameKey));
+      const isCrateDrop = String(it.source || '').startsWith('Drop:');
       if (isCrateDrop) {
         hits.push({ memberId: m.id, memberName: m.name, itemId: it.id, frameName: it.name });
       }

@@ -1,5 +1,6 @@
 // ================= STATYSTYKI / WRAPPED =================
 function renderWrappedStats(stats) {
+  renderWrappedAiModeUI();
   if (stats.length > 0) {
     const skillSorted = [...stats].sort((a, b) => (b.skillEloNet + b.season2v2Net) - (a.skillEloNet + a.season2v2Net));
     const grindSorted = [...stats].sort((a, b) => b.shieldEloNet - a.shieldEloNet);
@@ -104,15 +105,133 @@ function renderWrappedStats(stats) {
 
 
 
-// ================= CUSTOMOWE PROMPTY W WRAPPED =================
-function setWrappedQuickPrompt(text) {
+// ================= ASYSTENT AI WRAPPED (TRYBY ROZMOWY + HISTORIA W SESJI) =================
+const WRAPPED_AI_MODES = {
+  CONCISE: {
+    label: 'Konkret / Fakty',
+    badgeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    desc: 'Krótka, rzeczowa odpowiedź z liczbami, bez lania wody.',
+    placeholder: 'Zadaj konkretne pytanie, np. Ile meczy 2v2 wygrał Cancer z Jargolkiem? (Ctrl+Enter wysyła)',
+    temperature: 0.15,
+    systemInstruction: 'Odpowiadaj po polsku MAKSYMALNIE konkretnie, zwięźle i na temat (1–5 zdań albo krótka lista wypunktowana). ZERO kwiecistych wstępów, ZERO żartów na siłę i lania wody. Podawaj wyłącznie twarde fakty i liczby z przekazanych danych. Jeśli jakichś danych brakuje w bazie, napisz to wprost w 1 zdaniu.'
+  },
+  ANALYST: {
+    label: 'Analityk',
+    badgeCls: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+    desc: 'Rzeczowa analiza statystyk, trendów, H2H i bilansu PC/2v2.',
+    placeholder: 'Zapytaj o porównanie lub analizę, np. Porównaj formę i źródła PC u TOP 3 graczy...',
+    temperature: 0.3,
+    systemInstruction: 'Jesteś obiektywnym analitykiem danych sportowych i statystyk. Odpowiadaj po polsku w ustrukturyzowanej, rzeczowej formie (krótkie sekcje/punkty). Porównuj bilanse W-L, WR%, rozbicie na Mięśnie / Mózg (Zakłady) / Tarczę IRL oraz historię 2v2. Bez teatralnego tonu i bez silenia się na komedię.'
+  },
+  COMMENTATOR: {
+    label: 'Komentator (barwny)',
+    badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    desc: 'Barwny komentarz sportowy, emocje i luźny humor.',
+    placeholder: 'Poproś o barwne podsumowanie, np. Opisz ostatni miesiąc ekipy jak finał Ligi Mistrzów...',
+    temperature: 0.75,
+    systemInstruction: 'Jesteś błyskotliwym komentatorem sportowym "cwELO Wrapped 2026". Odpowiadaj po polsku z energią, humorem i barwnym stylem komentatorskim, ale zawsze opierając się na prawdziwych imionach, ksywkach i liczbach z przekazanych tabel.'
+  },
+  ROAST: {
+    label: 'Roast / Szydera',
+    badgeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    desc: 'Złośliwy, kumpelski roast oparty na wtopach i liczbach z bazy.',
+    placeholder: 'Kogo albo co zroastować? Np. Zroastuj największych sponsorów kasyna AI...',
+    temperature: 0.85,
+    systemInstruction: 'Robisz celny, kumpelski roast ekipy na podstawie prawdziwych liczb z bazy (wtopy w zakładach, serie porażek, ratowanie się Tarczą IRL, niskie WR%, słaby DMG w 2v2). Odpowiadaj po polsku, ostro ale z dystansem i bez powtarzania ogólników — każda docinka musi opierać się na konkretnym fakcie z danych.'
+  }
+};
+
+let wrappedChatHistory = [];
+
+function getActiveWrappedAiMode() {
+  const saved = String(appConfig.wrappedAiMode || 'CONCISE');
+  return WRAPPED_AI_MODES[saved] ? saved : 'CONCISE';
+}
+
+function renderWrappedAiModeUI() {
+  const activeMode = getActiveWrappedAiMode();
+  const modeCfg = WRAPPED_AI_MODES[activeMode];
+  Object.keys(WRAPPED_AI_MODES).forEach(k => {
+    const btn = document.getElementById(`wrappedModeBtn-${k}`);
+    if (!btn) return;
+    btn.className = k === activeMode
+      ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-100 text-zinc-950 transition'
+      : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition';
+  });
+  const descEl = document.getElementById('wrappedModeDescText');
+  if (descEl) descEl.textContent = modeCfg.desc;
   const input = document.getElementById('wrappedCustomPromptInput');
-  if (input) input.value = text;
+  if (input) input.placeholder = modeCfg.placeholder;
+  const clearBtn = document.getElementById('wrappedClearChatBtn');
+  if (clearBtn) clearBtn.classList.toggle('hidden', wrappedChatHistory.length === 0);
+}
+
+function setWrappedAiMode(modeKey) {
+  if (!WRAPPED_AI_MODES[modeKey]) return;
+  appConfig.wrappedAiMode = modeKey;
+  localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
+  renderWrappedAiModeUI();
+}
+
+function setWrappedQuickPrompt(text, optionalMode = null) {
+  if (optionalMode && WRAPPED_AI_MODES[optionalMode]) {
+    setWrappedAiMode(optionalMode);
+  }
+  const input = document.getElementById('wrappedCustomPromptInput');
+  if (input) {
+    input.value = text;
+    input.focus();
+  }
+}
+
+function clearWrappedChatHistory() {
+  wrappedChatHistory = [];
+  const resultBox = document.getElementById('wrappedCustomResultBox');
+  if (resultBox) {
+    resultBox.innerHTML = '';
+    resultBox.classList.add('hidden');
+  }
+  renderWrappedAiModeUI();
+}
+
+function renderWrappedChatHistoryBox(pendingQuestion = null) {
+  const resultBox = document.getElementById('wrappedCustomResultBox');
+  if (!resultBox) return;
+  if (wrappedChatHistory.length === 0 && !pendingQuestion) {
+    resultBox.classList.add('hidden');
+    resultBox.innerHTML = '';
+    renderWrappedAiModeUI();
+    return;
+  }
+
+  resultBox.classList.remove('hidden');
+  const turnsHtml = wrappedChatHistory.map(turn => {
+    const modeCfg = WRAPPED_AI_MODES[turn.mode] || WRAPPED_AI_MODES.CONCISE;
+    return `
+      <div class="bg-zinc-950/90 border border-indigo-500/35 rounded-xl p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-2">
+          <div class="text-xs font-bold text-indigo-300">Ty: <span class="text-white font-semibold">${escapeHtml(turn.question)}</span></div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${modeCfg.badgeCls}">${escapeHtml(modeCfg.label)}</span>
+        </div>
+        <div class="text-xs sm:text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(turn.answer)}</div>
+      </div>
+    `;
+  }).join('');
+
+  const pendingHtml = pendingQuestion ? `
+    <div class="bg-zinc-950/80 border border-zinc-700 rounded-xl p-3.5 space-y-1.5">
+      <div class="text-xs font-bold text-indigo-300">Ty: <span class="text-white font-semibold">${escapeHtml(pendingQuestion)}</span></div>
+      <div class="text-xs text-zinc-400 italic">Analizowanie bazy danych cwELO...</div>
+    </div>
+  ` : '';
+
+  resultBox.innerHTML = turnsHtml + pendingHtml;
+  resultBox.scrollTop = resultBox.scrollHeight;
+  renderWrappedAiModeUI();
 }
 
 async function runCustomWrappedPrompt() {
   const promptInput = document.getElementById('wrappedCustomPromptInput');
-  const resultBox = document.getElementById('wrappedCustomResultBox');
   const btn = document.getElementById('wrappedAiBtn');
   const userQuestion = (promptInput?.value || '').trim();
 
@@ -121,55 +240,87 @@ async function runCustomWrappedPrompt() {
     return;
   }
 
-  resultBox.classList.remove('hidden');
-  resultBox.textContent = 'Analizowanie całej historii ELO, zakładów i Ligi Dwójek 2v2...';
+  const modeKey = getActiveWrappedAiMode();
+  const modeCfg = WRAPPED_AI_MODES[modeKey];
+  renderWrappedChatHistoryBox(userQuestion);
+
   const origBtn = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = 'Generowanie...';
+  btn.innerHTML = 'Myślę...';
 
   try {
     const { sortedLeaderboard } = runChronologicalSimulation();
-    const fullTablesContext = buildFullTablesContextForAI(typeof contextText !== "undefined" ? contextText: (typeof title !== "undefined" ? (title + " " + rows.map(r => r.labelEl.value).join(" ")): (typeof userQuestion !== "undefined" ? userQuestion: "")));
+    // Łączymy słowa kluczowe z bieżącego pytania oraz 2 ostatnich tur rozmowy, żeby dopytywania zachowały kontekst z historii
+    const recentQuestions = wrappedChatHistory.slice(-2).map(t => t.question).join(' ');
+    const fullTablesContext = buildFullTablesContextForAI(`${userQuestion} ${recentQuestions}`.trim());
 
     const recentEventsSummary = appState.events.slice(0, 20).map(ev =>
       `- [${ev.date}] ${ev.title} (${ev.category}): ${ev.comment || ''}`
-   ).join('\n');
+    ).join('\n');
 
+    let replyText = '';
     if (appConfig.geminiKey && appConfig.geminiKey.trim().length > 10) {
-      const fullPrompt = `Jesteś błyskotliwym komentatorem i analitykiem "cwELO Wrapped 2026".
-WAŻNE ROZRÓŻNIENIE: Główny Ranking Ekipy (Tabela #1) operuje na PUNKTACH CHWAŁY (PC) i dotyczy wydarzeń IRL, zakładów oraz transferów z końca sezonu 2v2. Natomiast Liga Dwójek 2v2 (Tabela #2) ma osobne punkty ELO.
+      const historyBlock = wrappedChatHistory.length > 0
+        ? `\n=== POPRZEDNIE PYTANIA I ODPOWIEDZI W TEJ ROZMOWIE (kontekst do dopytań) ===\n` +
+          wrappedChatHistory.slice(-5).map((t, i) => `Q${i + 1}: ${t.question}\nA${i + 1}: ${t.answer}`).join('\n---\n') + '\n'
+        : '';
+
+      const fullPrompt = `TRYB ROZMOWY WYBRANY PRZEZ UŻYTKOWNIKA: ${modeCfg.label}
+INSTRUKCJA STYLU: ${modeCfg.systemInstruction}
+
+WAŻNE ROZRÓŻNIENIE DANYCH:
+- Główny Ranking Ekipy (Tabela #1) operuje na PUNKTACH CHWAŁY (PC) i obejmuje wydarzenia IRL, zakłady oraz transfery z końca sezonu 2v2.
+- Liga Dwójek 2v2 (Tabela #2) ma osobne sezonowe punkty ELO.
 
 ${fullTablesContext}
 
 Ostatnie wydarzenia i zakłady w Głównym Rankingu:
 ${recentEventsSummary}
-
-Polecenie / Customowy Prompt użytkownika:
-"${userQuestion}"
-
-Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imion, ksywek i liczb naszych graczy.`;
+${historyBlock}
+AKTUALNE PYTANIE / POLECENIE UŻYTKOWNIKA:
+"${userQuestion}"`;
 
       const data = await callGeminiWithFallback(appConfig.geminiKey.trim(), {
-        contents: [{ parts: [{ text: fullPrompt }] }]
+        contents: [{ parts: [{ text: fullPrompt }] }],
+        generationConfig: { temperature: modeCfg.temperature }
       });
-      const reply = extractTextFromGeminiData(data) || 'Brak odpowiedzi od modelu.';
-      resultBox.textContent = reply.trim();
+      replyText = (extractTextFromGeminiData(data) || 'Brak odpowiedzi od modelu.').trim();
     } else {
       const top = sortedLeaderboard[0];
       const last = sortedLeaderboard[sortedLeaderboard.length - 1];
-      resultBox.textContent = `Podsumowanie lokalne dla zapytania: "${userQuestion}"\n\n` +
-        `Liderem Głównego Rankingu jest ${top ? top.member.name: '?'} z wynikiem ${top ? top.elo.toFixed(1): 1000} ELO (${top ? top.wins: 0}W-${top ? top.losses: 0}L).\n` +
-        `Tabelę zamyka obecnie ${last ? last.member.name: '?'} (${last ? last.elo.toFixed(1): 1000} ELO, w tym +${last ? last.shieldEloNet.toFixed(1): 0} pkt z Tarczy Aktywności).\n` +
-        `Rozegrano łącznie ${appState.events.length} wydarzeń w historii głównej. (Wklej klucz Gemini API w zakładce Konfiguracja, aby odblokować pełne odpowiedzi AI na dowolny customowy prompt!)`;
+      if (modeKey === 'CONCISE' || modeKey === 'ANALYST') {
+        replyText = `[Tryb lokalny • ${modeCfg.label}]\n` +
+          `• Lider PC: ${top ? top.member.name : '?'} — ${top ? top.elo.toFixed(1) : 1000} PC (${top ? top.wins : 0}W-${top ? top.losses : 0}L)\n` +
+          `• Ostatnie miejsce: ${last ? last.member.name : '?'} — ${last ? last.elo.toFixed(1) : 1000} PC (Tarcza: +${last ? last.shieldEloNet.toFixed(1) : 0})\n` +
+          `• Łącznie wpisów w historii: ${appState.events.length} (dodaj klucz Gemini API w Opcjach, aby odpowiadać na dowolne pytania).`;
+      } else {
+        replyText = `Podsumowanie lokalne (${modeCfg.label}) dla: "${userQuestion}"\n\n` +
+          `Liderem Głównego Rankingu jest ${top ? top.member.name : '?'} z wynikiem ${top ? top.elo.toFixed(1) : 1000} PC (${top ? top.wins : 0}W-${top ? top.losses : 0}L).\n` +
+          `Tabelę zamyka obecnie ${last ? last.member.name : '?'} (${last ? last.elo.toFixed(1) : 1000} PC, w tym +${last ? last.shieldEloNet.toFixed(1) : 0} pkt z Tarczy Aktywności).\n` +
+          `Wklej klucz Gemini API w zakładce Opcje, aby odblokować pełne odpowiedzi AI.`;
+      }
     }
+
+    wrappedChatHistory.push({
+      mode: modeKey,
+      question: userQuestion,
+      answer: replyText
+    });
+    if (wrappedChatHistory.length > 10) wrappedChatHistory = wrappedChatHistory.slice(-10);
+    if (promptInput) promptInput.value = '';
+    renderWrappedChatHistoryBox(null);
   } catch (err) {
-    resultBox.textContent = 'Błąd podczas generowania odpowiedzi AI: ' + err.message;
+    wrappedChatHistory.push({
+      mode: modeKey,
+      question: userQuestion,
+      answer: 'Błąd podczas generowania odpowiedzi AI: ' + err.message
+    });
+    renderWrappedChatHistoryBox(null);
   } finally {
     btn.disabled = false;
     btn.innerHTML = origBtn;
   }
 }
-
 
 
 // ================= SYSTEM 30 ODZNAK (3 POZIOMY: I BRĄZ, II SREBRO, III ZŁOTO) =================

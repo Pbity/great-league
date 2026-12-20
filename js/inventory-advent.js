@@ -69,45 +69,40 @@ const FRAME_DEFINITIONS = {
     styleClass: 'spotify-headphones-avatar',
     badgeLabel: 'SŁUCHAWKI'
   },
-  headphones_2026: {
-    frameKey: 'headphones_2026',
-    name: 'Ramka-Słuchawki 2026',
-    desc: 'Kolekcjonerska ramka-słuchawki 2026.',
-    accent: 'emerald',
-    styleClass: 'spotify-headphones-avatar',
-    badgeLabel: 'SŁUCHAWKI'
-  },
   advent_gold_2026: {
     frameKey: 'advent_gold_2026',
-    name: 'Złota Obramówka Adwent 2026',
-    desc: 'Nagroda za ukończenie Kalendarza Adwentowego 2026 (24/24).',
+    name: 'Ramka Świąteczna 2026',
+    desc: 'Kolorowe, migające światełka dookoła profilu — nagroda za Kalendarz Adwentowy 2026 (24/24).',
     accent: 'amber',
     styleClass: 'advent-gold-avatar',
-    badgeLabel: '24/24'
+    badgeLabel: 'ŚWIĘTA'
   },
   season_podium_2026: {
     frameKey: 'season_podium_2026',
-    name: 'Ramka Złota Korona 2026',
-    desc: 'Złota obramówka awatara za podium sezonowe.',
+    name: 'Ramka Król 2026',
+    desc: 'Złota korona z rokiem 2026 — nagroda dla Króla sezonu.',
     accent: 'amber',
-    styleClass: 'frame-amber',
-    badgeLabel: 'ZŁOTO'
+    styleClass: 'frame-king',
+    badgeLabel: 'KRÓL 2026',
+    year: '2026'
   },
   event_month_indigo: {
     frameKey: 'event_month_indigo',
     name: 'Ramka Neon Indigo',
-    desc: 'Kolekcjonerska ramka wydarzenia miesięcznego.',
+    desc: 'Ukryta ramka odblokowana za odkrycie sekretu w aplikacji.',
     accent: 'indigo',
     styleClass: 'frame-indigo',
-    badgeLabel: 'NEON'
+    badgeLabel: 'NEON',
+    secret: true
   },
   event_month_rose: {
     frameKey: 'event_month_rose',
     name: 'Ramka Karmazyn',
-    desc: 'Rzadka karmazynowa ramka awatara z dropu skrzynki.',
+    desc: 'Ukryta ramka odblokowana za odkrycie sekretu w aplikacji.',
     accent: 'rose',
     styleClass: 'frame-rose',
-    badgeLabel: 'KARMAZYN'
+    badgeLabel: 'KARMAZYN',
+    secret: true
   }
 };
 
@@ -437,7 +432,77 @@ function getEquippedAvatarLoadout(memberId) {
   return res;
 }
 
-function renderPlayerAvatarSvg(memberId, radiusClass = 'rounded-full') {
+function renderFrameOverlaySvg(frameKey, isSquare = false, yearOverride = '') {
+  if (!frameKey) return '';
+  if (frameKey === 'advent_gold_2026') {
+    const wire = isSquare
+      ? `<rect x="0.5" y="0.5" width="63" height="63" rx="14" fill="none" stroke="#15803d" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.9" />`
+      : `<circle cx="32" cy="32" r="33" fill="none" stroke="#15803d" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.9" />`;
+    const colors = ['#ef4444', '#4ade80', '#facc15', '#38bdf8', '#f472b6', '#fb923c', '#ef4444', '#4ade80', '#facc15', '#38bdf8'];
+    const coords = isSquare
+      ? [[14, 0], [32, -1], [50, 0], [64, 15], [65, 34], [63, 52], [48, 64], [32, 65], [16, 64], [0, 48], [-1, 30], [0, 14]]
+      : Array.from({ length: 10 }, (_, i) => {
+          const ang = (i * 36 - 90) * Math.PI / 180;
+          return [32 + 33.4 * Math.cos(ang), 32 + 33.4 * Math.sin(ang)];
+        });
+    const bulbs = coords.map(([cx, cy], idx) => {
+      const col = colors[idx % colors.length];
+      const cls = idx % 2 === 0 ? 'xmas-bulb-a' : 'xmas-bulb-b';
+      const x = cx.toFixed(1);
+      const y = cy.toFixed(1);
+      return `<g class="${cls}" style="color:${col}">
+        <circle cx="${x}" cy="${y}" r="5.6" fill="${col}" opacity="0.34" />
+        <circle cx="${x}" cy="${y}" r="3.4" fill="${col}" stroke="#18181b" stroke-width="0.9" />
+        <circle cx="${(cx - 0.9).toFixed(1)}" cy="${(cy - 0.9).toFixed(1)}" r="1.05" fill="#ffffff" opacity="0.9" />
+      </g>`;
+    }).join('');
+    return `<svg viewBox="-10 -10 84 84" class="avatar-frame-overlay" aria-hidden="true">${wire}${bulbs}</svg>`;
+  }
+
+  if (frameKey === 'season_podium_2026') {
+    const yr = escapeHtml(String(yearOverride || FRAME_DEFINITIONS.season_podium_2026?.year || '2026'));
+    const crownTop = isSquare ? -11 : -12;
+    return `<svg viewBox="-10 -10 84 84" class="avatar-frame-overlay" aria-hidden="true">
+      <g transform="translate(0, ${crownTop})">
+        <path d="M16 14 L13 1 L24 8 L32 -2 L40 8 L51 1 L48 14 Z" fill="#fbbf24" stroke="#78350f" stroke-width="2" stroke-linejoin="round" />
+        <rect x="16" y="12.5" width="32" height="3.8" rx="1.6" fill="#f59e0b" stroke="#78350f" stroke-width="1.3" />
+        <circle cx="32" cy="-2.2" r="2.3" fill="#ef4444" stroke="#78350f" stroke-width="0.9" />
+        <circle cx="13" cy="0.8" r="2.0" fill="#38bdf8" stroke="#78350f" stroke-width="0.9" />
+        <circle cx="51" cy="0.8" r="2.0" fill="#38bdf8" stroke="#78350f" stroke-width="0.9" />
+        <circle cx="32" cy="8.5" r="2.0" fill="#fef08a" />
+      </g>
+      <rect x="10" y="54" width="44" height="15" rx="5.5" fill="#451a03" stroke="#fde047" stroke-width="1.8" />
+      <text x="32" y="64.8" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="900" font-size="10.8" fill="#fef08a" letter-spacing="0.4">${yr}</text>
+    </svg>`;
+  }
+
+  if (frameKey === 'event_month_indigo') {
+    const ring = isSquare
+      ? `<rect x="-1" y="-1" width="66" height="66" rx="15" fill="none" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="10 6" opacity="0.85" />`
+      : `<circle cx="32" cy="32" r="33.5" fill="none" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="10 6" opacity="0.85" />`;
+    return `<svg viewBox="-10 -10 84 84" class="avatar-frame-overlay" aria-hidden="true">
+      ${ring}
+      <polygon points="32,-5 34.2,-1.2 38,0 34.2,1.2 32,5 29.8,1.2 26,0 29.8,-1.2" fill="#c7d2fe" />
+      <polygon points="32,59 34.2,62.8 38,64 34.2,65.2 32,69 29.8,65.2 26,64 29.8,62.8" fill="#818cf8" />
+    </svg>`;
+  }
+
+  if (frameKey === 'event_month_rose') {
+    const ring = isSquare
+      ? `<rect x="-1" y="-1" width="66" height="66" rx="15" fill="none" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="8 5" opacity="0.85" />`
+      : `<circle cx="32" cy="32" r="33.5" fill="none" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="8 5" opacity="0.85" />`;
+    return `<svg viewBox="-10 -10 84 84" class="avatar-frame-overlay" aria-hidden="true">
+      ${ring}
+      <polygon points="62,28 65.5,32 62,36 58.5,32" fill="#fda4af" stroke="#9f1239" stroke-width="0.9" />
+      <polygon points="2,28 5.5,32 2,36 -1.5,32" fill="#fda4af" stroke="#9f1239" stroke-width="0.9" />
+      <polygon points="32,-4.5 35.5,-0.5 32,3.5 28.5,-0.5" fill="#fb7185" stroke="#881337" stroke-width="0.9" />
+    </svg>`;
+  }
+
+  return '';
+}
+
+function renderPlayerAvatarSvg(memberId, radiusClass = 'rounded-full', forcedFrameKey = null, yearOverride = '') {
   const loadout = getEquippedAvatarLoadout(memberId);
   const skinDef = loadout.skin ? (AVATAR_COSMETICS_CATALOG[loadout.skin.cosmeticKey] || loadout.skin) : null;
   const shirtDef = loadout.shirt ? (AVATAR_COSMETICS_CATALOG[loadout.shirt.cosmeticKey] || loadout.shirt) : null;
@@ -453,6 +518,11 @@ function renderPlayerAvatarSvg(memberId, radiusClass = 'rounded-full') {
        <rect x="20" y="37.5" width="24" height="3.2" fill="#ffffff" opacity="0.95" />`
     : '';
 
+  const activeMeta = forcedFrameKey === null ? getAvatarFrameRenderMeta(memberId) : null;
+  const activeFrameKey = forcedFrameKey !== null ? forcedFrameKey : (activeMeta?.frameKey || '');
+  const isSquare = String(radiusClass || '').includes('rounded-2xl') || String(radiusClass || '').includes('rounded-xl');
+  const overlaySvg = renderFrameOverlaySvg(activeFrameKey, isSquare, yearOverride || activeMeta?.year || '');
+
   return `<svg viewBox="0 0 64 64" class="w-full h-full ${radiusClass} overflow-hidden block" aria-hidden="true">
     <rect x="0" y="0" width="64" height="64" fill="rgba(9,9,11,0.22)" />
     <circle cx="14.5" cy="40.5" r="3.4" fill="${skinCol}" stroke="#18181b" stroke-width="1.6" />
@@ -463,7 +533,63 @@ function renderPlayerAvatarSvg(memberId, radiusClass = 'rounded-full') {
     <circle cx="32" cy="16.5" r="9.2" fill="${skinCol}" stroke="#18181b" stroke-width="1.9" />
     <circle cx="28.8" cy="16.2" r="1.25" fill="#18181b" />
     <circle cx="35.2" cy="16.2" r="1.25" fill="#18181b" />
-  </svg>`;
+  </svg>${overlaySvg}`;
+}
+
+// ================= SEKRETNE RAMKI (EASTER EGGI) =================
+const _visitedThemesSession = new Set();
+let _avatarPokeCount = 0;
+let _avatarPokeTimer = null;
+
+async function unlockSecretFrameEasterEgg(frameKey) {
+  const def = FRAME_DEFINITIONS[frameKey];
+  if (!def) return;
+  const myId = String(appConfig.myMemberId || '').trim();
+  if (!myId) {
+    showToast('Odkryto ukryty sekret! Wybierz najpierw siebie w polu „Ja:”, aby odebrać nagrodę.', 'warn');
+    return;
+  }
+  const member = (appState.members || []).find(m => String(m.id) === myId);
+  if (!member) return;
+
+  const grantKey = `easter_egg_${frameKey}`;
+  const alreadyLocal = getMemberFrames(myId).some(f => f.frameKey === frameKey || f.grantKey === grantKey);
+  if (alreadyLocal) return;
+
+  await ensureFreshStateBeforeWrite();
+  const alreadyFresh = getMemberFrames(myId).some(f => f.frameKey === frameKey || f.grantKey === grantKey);
+  if (alreadyFresh) return;
+
+  const nowStamp = formatNowTimestamp();
+  const item = createFrameInventoryItem(frameKey, 'Sekretny Easter Egg', nowStamp, { grantKey });
+  grantInventoryItemToMember(myId, item);
+  pushInventoryFeedEntry(myId, member.name, def.name, 'EASTER_EGG_FRAME');
+  await persistState();
+  renderAll();
+  if (currentProfileMemberId === myId && !document.getElementById('playerProfileModal')?.classList.contains('hidden')) {
+    renderPlayerProfileModalContent(myId);
+  }
+  showToast(`Easter Egg! Odblokowano sekretną ramkę „${def.name}” — sprawdź zakładkę Ekwipunek!`, 'success');
+}
+
+function trackThemeEasterEgg(themeId) {
+  if (!themeId || typeof APP_THEMES === 'undefined') return;
+  _visitedThemesSession.add(themeId);
+  if (_visitedThemesSession.size >= APP_THEMES.length) {
+    unlockSecretFrameEasterEgg('event_month_indigo');
+  }
+}
+
+function handleAvatarPokeEasterEgg() {
+  if (!currentProfileMemberId || !isMyOwnMemberProfile(currentProfileMemberId)) return;
+  _avatarPokeCount += 1;
+  if (_avatarPokeTimer) clearTimeout(_avatarPokeTimer);
+  if (_avatarPokeCount >= 5) {
+    _avatarPokeCount = 0;
+    unlockSecretFrameEasterEgg('event_month_rose');
+  } else {
+    _avatarPokeTimer = setTimeout(() => { _avatarPokeCount = 0; }, 2500);
+  }
 }
 
 function rollWeightedPoolItem(pool) {
@@ -506,8 +632,24 @@ function rollCrateRewardForMember(crateId, memberId) {
   return rollWeightedPoolItem(pool);
 }
 
+function isMyOwnMemberProfile(memberId) {
+  const myId = String(appConfig.myMemberId || '').trim();
+  return Boolean(myId && String(memberId || '') === myId);
+}
+
+function assertOwnProfileForAvatarEdit(targetMemberId) {
+  if (isMyOwnMemberProfile(targetMemberId)) return true;
+  if (!String(appConfig.myMemberId || '').trim()) {
+    showToast('Wybierz najpierw swoją postać w górnym pasku („Ja:”), aby przebierać swój awatar!', 'warn');
+  } else {
+    showToast('Możesz przebierać wyłącznie własny profil (wybrany w polu „Ja:”).', 'warn');
+  }
+  return false;
+}
+
 async function equipCosmeticForMember(memberId, itemId, fromProfile = false) {
   const targetMemberId = memberId || getAdventActiveMemberId();
+  if (!assertOwnProfileForAvatarEdit(targetMemberId)) return;
   const member = (appState.members || []).find(m => m.id === targetMemberId);
   if (!member) return;
 
@@ -542,6 +684,7 @@ async function equipCosmeticForMember(memberId, itemId, fromProfile = false) {
 
 async function unequipCosmeticSlotForMember(memberId, slot, fromProfile = false) {
   const targetMemberId = memberId || getAdventActiveMemberId();
+  if (!assertOwnProfileForAvatarEdit(targetMemberId)) return;
   const member = (appState.members || []).find(m => m.id === targetMemberId);
   if (!member || !['skin', 'shirt', 'pants'].includes(slot)) return;
 
@@ -567,6 +710,7 @@ async function unequipCosmeticSlotForMember(memberId, slot, fromProfile = false)
 async function resetAvatarLoadoutForProfile() {
   const targetMemberId = currentProfileMemberId || getAdventActiveMemberId();
   if (!targetMemberId) return;
+  if (!assertOwnProfileForAvatarEdit(targetMemberId)) return;
   await ensureFreshStateBeforeWrite();
   getMemberCosmetics(targetMemberId).forEach(c => {
     c.equipped = false;
@@ -584,7 +728,20 @@ function renderProfileWardrobeSection(member) {
   const previewEl = document.getElementById('profWardrobePreviewAvatar');
   const summaryEl = document.getElementById('profWardrobeUnlockedSummary');
   const slotsEl = document.getElementById('profWardrobeSlotsContainer');
+  const resetBtn = document.getElementById('profWardrobeResetBtn');
+  const readonlyBadge = document.getElementById('profWardrobeReadonlyBadge');
   if (!previewEl || !slotsEl) return;
+
+  const canEdit = isMyOwnMemberProfile(member.id);
+  if (resetBtn) resetBtn.classList.toggle('hidden', !canEdit);
+  if (readonlyBadge) {
+    readonlyBadge.classList.toggle('hidden', canEdit);
+    if (!canEdit) {
+      readonlyBadge.textContent = String(appConfig.myMemberId || '').trim()
+        ? 'Podgląd (przebierać może tylko właściciel)'
+        : 'Wybierz siebie w „Ja:”, aby przebierać';
+    }
+  }
 
   const frameMeta = getAvatarFrameRenderMeta(member.id);
   previewEl.style.background = member.color || '#6366f1';
@@ -604,12 +761,15 @@ function renderProfileWardrobeSection(member) {
     const activeItem = loadout[slot];
     const isDefault = !activeItem;
 
-    const defaultChip = `
-      <button type="button" onclick="unequipCosmeticSlotForMember('${member.id}', '${slot}', true)" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${isDefault ? 'bg-zinc-100 text-zinc-950 border-white font-bold' : 'bg-zinc-950 text-zinc-300 border-zinc-700 hover:border-zinc-500'}">
-        <span class="w-3 h-3 rounded-full border border-zinc-400 bg-white inline-block"></span>
-        <span>Biały (domyślny)</span>
-      </button>
-    `;
+    const defaultChip = canEdit
+      ? `<button type="button" onclick="unequipCosmeticSlotForMember('${member.id}', '${slot}', true)" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${isDefault ? 'bg-zinc-100 text-zinc-950 border-white font-bold' : 'bg-zinc-950 text-zinc-300 border-zinc-700 hover:border-zinc-500'}">
+          <span class="w-3 h-3 rounded-full border border-zinc-400 bg-white inline-block"></span>
+          <span>Biały (domyślny)</span>
+        </button>`
+      : `<span class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 ${isDefault ? 'bg-zinc-100 text-zinc-950 border-white font-bold' : 'bg-zinc-950/60 text-zinc-500 border-zinc-800'}">
+          <span class="w-3 h-3 rounded-full border border-zinc-400 bg-white inline-block"></span>
+          <span>Biały (domyślny)</span>
+        </span>`;
 
     const ownedChips = slotItems.map(item => {
       const isEq = Boolean(activeItem && activeItem.id === item.id);
@@ -618,11 +778,19 @@ function renderProfileWardrobeSection(member) {
       const swatchBg = def.pattern === 'stripes'
         ? 'repeating-linear-gradient(0deg,#ef4444 0 3px,#ffffff 3px 6px)'
         : (def.color || '#ffffff');
+      if (canEdit) {
+        return `
+          <button type="button" onclick="${isEq ? `unequipCosmeticSlotForMember('${member.id}', '${slot}', true)` : `equipCosmeticForMember('${member.id}', '${item.id}', true)`}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${isEq ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400 ring-1 ring-emerald-400/50 font-bold' : 'bg-zinc-950 text-zinc-200 border-zinc-700 hover:border-indigo-400'}">
+            <span class="w-3 h-3 rounded-full border border-white/40 inline-block shrink-0" style="background:${swatchBg}"></span>
+            <span>${escapeHtml(shortName)}</span>
+          </button>
+        `;
+      }
       return `
-        <button type="button" onclick="${isEq ? `unequipCosmeticSlotForMember('${member.id}', '${slot}', true)` : `equipCosmeticForMember('${member.id}', '${item.id}', true)`}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${isEq ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400 ring-1 ring-emerald-400/50 font-bold' : 'bg-zinc-950 text-zinc-200 border-zinc-700 hover:border-indigo-400'}">
+        <span class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 ${isEq ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400 font-bold' : 'bg-zinc-950/60 text-zinc-400 border-zinc-800'}">
           <span class="w-3 h-3 rounded-full border border-white/40 inline-block shrink-0" style="background:${swatchBg}"></span>
           <span>${escapeHtml(shortName)}</span>
-        </button>
+        </span>
       `;
     }).join('');
 
@@ -727,17 +895,18 @@ function getAvatarFrameRenderMeta(memberId) {
       source: 'EQUIPPED',
       itemId: equipped.id,
       frameKey: equipped.frameKey,
-      name: equipped.name || def.name || 'Ramka',
-      accent: equipped.accent || def.accent || 'amber',
-      cssClasses: equipped.styleClass || def.styleClass || 'frame-amber',
+      year: equipped.year || def.year || '',
+      name: def.name || equipped.name || 'Ramka',
+      accent: def.accent || equipped.accent || 'amber',
+      cssClasses: def.styleClass || equipped.styleClass || 'frame-amber',
       badgeLabel: def.badgeLabel || 'RAMKA',
-      badgeTitle: `Aktywna ramka: ${equipped.name || def.name || 'Ramka'}`
+      badgeTitle: `Aktywna ramka: ${def.name || equipped.name || 'Ramka'}`
     };
   }
 
   const ownedKeys = new Set(getMemberFrames(memberId).map(f => f.frameKey));
   // Fallback tylko gdy gracz nie ma jeszcze obiektu FRAME w ekwipunku (aby Zdejmij realnie zdejmowało posiadaną ramkę)
-  if (isSpotifyWrappedWinner2026(memberId) && !ownedKeys.has('headphones_wrapped_2026') && !ownedKeys.has('headphones_2026')) {
+  if (isSpotifyWrappedWinner2026(memberId) && !ownedKeys.has('headphones_wrapped_2026')) {
     const def = FRAME_DEFINITIONS.headphones_wrapped_2026;
     return {
       source: 'LEGACY_SPOTIFY',
@@ -785,6 +954,7 @@ function pushInventoryFeedEntry(memberId, memberName, rewardName, action) {
 
 async function equipFrameForMember(itemId) {
   const memberId = getAdventActiveMemberId();
+  if (!assertOwnProfileForAvatarEdit(memberId)) return;
   const member = (appState.members || []).find(m => m.id === memberId);
   if (!member) return;
 
@@ -811,6 +981,7 @@ async function equipFrameForMember(itemId) {
 
 async function unequipFrameForMember(itemId) {
   const memberId = getAdventActiveMemberId();
+  if (!assertOwnProfileForAvatarEdit(memberId)) return;
   const member = (appState.members || []).find(m => m.id === memberId);
   if (!member) return;
 
@@ -1540,9 +1711,10 @@ function useAdventInventoryItem(itemId) {
 }
 
 function renderFramePreviewChipHtml(frame, member) {
-  const cls = frame.styleClass || FRAME_DEFINITIONS[frame.frameKey]?.styleClass || 'frame-amber';
+  const def = FRAME_DEFINITIONS[frame.frameKey] || {};
+  const cls = def.styleClass || frame.styleClass || 'frame-amber';
   const bg = member?.color || '#3f3f46';
-  return `<span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${cls}" style="background:${bg}">${renderPlayerAvatarSvg(member?.id, 'rounded-full')}</span>`;
+  return `<span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${cls}" style="background:${bg}">${renderPlayerAvatarSvg(member?.id, 'rounded-full', frame.frameKey, frame.year || def.year || '')}</span>`;
 }
 
 function renderInventoryTab() {
@@ -1952,7 +2124,7 @@ function renderAdventCalendarTab() {
         <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
           <div>
             <strong class="text-white">${escapeHtml(item.memberName)}</strong>
-            <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'FRAME_EQUIPPED' ? 'założył ramkę:' : (item.action === 'FRAME_UNEQUIPPED' ? 'zdjął ramkę:' : (item.action === 'COSMETIC_EQUIPPED' ? 'założył ciuch:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' ? 'otrzymał:' : `otworzył ${item.day}.12:`)))))}</span>
+            <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'FRAME_EQUIPPED' ? 'założył ramkę:' : (item.action === 'FRAME_UNEQUIPPED' ? 'zdjął ramkę:' : (item.action === 'COSMETIC_EQUIPPED' ? 'założył ciuch:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' ? 'otrzymał:' : (item.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret:' : `otworzył ${item.day}.12:`))))))}</span>
             <span class="font-semibold ${item.action === 'USED' || item.action === 'CRATE_OPENED' ? 'text-amber-300' : 'text-emerald-300'}">${escapeHtml(item.rewardName)}</span>
           </div>
           <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((item.timestamp || '').slice(0, 16))}</span>

@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=52" />
+  <link rel="stylesheet" href="css/styles.css?v=54" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -1108,25 +1108,44 @@
           </div>
         </div>
 
-        <!-- CUSTOMOWE PROMPTY W WRAPPED -->
+        <!-- ASYSTENT AI WRAPPED (WYBÓR TRYBU ROZMOWY + HISTORIA PYTAŃ W SESJI) -->
         <div class="mb-8 bg-zinc-900/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-              <span>Customowe Prompty AI Wrapped (Zapytaj o dowolne podsumowanie lub roast ekipy)</span>
+              <span>Asystent AI Wrapped (Wybierz styl odpowiedzi i zapytaj o statystyki)</span>
             </label>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setWrappedQuickPrompt('Zrób zabawny roast naszej ekipy na podstawie obecnego rankingu ELO, bilansu W-L i Ligi 2v2!')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-indigo-300 border border-zinc-700 transition">Roast Ekipy</button>
-              <button type="button" onclick="setWrappedQuickPrompt('Kto jest najbardziej niedocenianym graczem w ekipie, a kto ma najbardziej napompowane ELO?')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-purple-300 border border-zinc-700 transition">Analiza formy</button>
-              <button type="button" onclick="setWrappedQuickPrompt('Podsumuj naszą historię spotkań, zakładów i pojedynków w stylu komentatora sportowego!')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-700 transition">Komentarz sezonowy</button>
+              <button type="button" onclick="setWrappedQuickPrompt('Kto ma najlepszy bilans w bezpośrednich pojedynkach H2H i kto najczęściej wygrywa w 2v2?', 'CONCISE')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sky-300 border border-zinc-700 transition">Szybkie fakty H2H</button>
+              <button type="button" onclick="setWrappedQuickPrompt('Kto jest najbardziej niedocenianym graczem w ekipie, a kto ma najbardziej napompowane PC?', 'ANALYST')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-purple-300 border border-zinc-700 transition">Analiza formy</button>
+              <button type="button" onclick="setWrappedQuickPrompt('Podsumuj naszą historię spotkań, zakładów i pojedynków w stylu komentatora sportowego!', 'COMMENTATOR')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-700 transition">Komentarz sezonowy</button>
+              <button type="button" onclick="setWrappedQuickPrompt('Zrób zabawny roast naszej ekipy na podstawie obecnego rankingu PC, bilansu W-L i Ligi 2v2!', 'ROAST')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-rose-300 border border-zinc-700 transition">Roast Ekipy</button>
             </div>
           </div>
+
+          <!-- Wybór trybu rozmowy AI -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/75 border border-zinc-800/90 rounded-xl px-3 py-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-[11px] font-semibold text-zinc-400 mr-1">Tryb rozmowy:</span>
+              <button type="button" id="wrappedModeBtn-CONCISE" onclick="setWrappedAiMode('CONCISE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-100 text-zinc-950 transition">Konkret / Fakty</button>
+              <button type="button" id="wrappedModeBtn-ANALYST" onclick="setWrappedAiMode('ANALYST')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Analityk</button>
+              <button type="button" id="wrappedModeBtn-COMMENTATOR" onclick="setWrappedAiMode('COMMENTATOR')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Komentator (barwny)</button>
+              <button type="button" id="wrappedModeBtn-ROAST" onclick="setWrappedAiMode('ROAST')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Roast / Szydera</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="wrappedModeDescText" class="text-[11px] text-zinc-400 hidden md:inline">Krótka, rzeczowa odpowiedź z liczbami, bez lania wody.</span>
+              <button type="button" id="wrappedClearChatBtn" onclick="clearWrappedChatHistory()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 transition">
+                Wyczyść rozmowę
+              </button>
+            </div>
+          </div>
+
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <textarea id="wrappedCustomPromptInput" rows="2" placeholder="Wpisz własny prompt do Wrapped, np. Kto najczęściej przegrywa z kretesem, a kto ratuje się tylko Tarczą IRL?" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"></textarea>
+            <textarea id="wrappedCustomPromptInput" rows="2" onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter'){ event.preventDefault(); runCustomWrappedPrompt(); }" placeholder="Zadaj konkretne pytanie, np. Ile meczy 2v2 wygrał Cancer z Jargolkiem? (Ctrl+Enter wysyła)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"></textarea>
             <button type="button" onclick="runCustomWrappedPrompt()" id="wrappedAiBtn" class="px-5 py-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-bold shadow-lg transition shrink-0">
-              Generuj Wrapped AI
+              Zapytaj AI
             </button>
           </div>
-          <div id="wrappedCustomResultBox" class="hidden bg-zinc-950/90 border border-indigo-500/40 rounded-xl p-4 text-xs sm:text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap"></div>
+          <div id="wrappedCustomResultBox" class="hidden space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -1528,13 +1547,18 @@
             <h4 class="text-xs sm:text-sm font-bold text-indigo-300">Awatar & Szafa Gracza (Domyślnie: Biały Ludzik)</h4>
             <p class="text-[11px] text-zinc-400">Zmień kolor skóry, koszulkę i spodnie swojego ludzika. Nowe elementy dropią ze skrzynek (~10% szansy); ramki zdobywa się wyłącznie za eventy.</p>
           </div>
-          <button type="button" onclick="resetAvatarLoadoutForProfile()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 transition">
-            Resetuj na białego ludzika
-          </button>
+          <div class="flex items-center gap-2">
+            <span id="profWardrobeReadonlyBadge" class="hidden text-[11px] font-mono px-2.5 py-1 rounded-lg bg-zinc-950 text-zinc-400 border border-zinc-800">
+              Podgląd (tylko właściciel może przebierać)
+            </span>
+            <button type="button" id="profWardrobeResetBtn" onclick="resetAvatarLoadoutForProfile()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 transition">
+              Resetuj na białego ludzika
+            </button>
+          </div>
         </div>
         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div class="flex flex-col items-center gap-1.5 shrink-0">
-            <div id="profWardrobePreviewAvatar" class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-xl" style="background:#6366f1"></div>
+            <div id="profWardrobePreviewAvatar" onclick="handleAvatarPokeEasterEgg()" class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-xl" style="background:#6366f1"></div>
             <span id="profWardrobeUnlockedSummary" class="text-[10px] font-mono text-zinc-400">Odblokowano: 0</span>
           </div>
           <div id="profWardrobeSlotsContainer" class="flex-1 w-full space-y-2.5 text-xs"></div>
@@ -2024,13 +2048,13 @@
     </div>
   </div>
 
-    <script defer src="js/core-sync.js?v=52"></script>
-  <script defer src="js/elo-engine.js?v=52"></script>
-  <script defer src="js/league2v2.js?v=52"></script>
-  <script defer src="js/bets-markets.js?v=52"></script>
-  <script defer src="js/bets-settle.js?v=52"></script>
-  <script defer src="js/inventory-advent.js?v=52"></script>
-  <script defer src="js/badges-profile.js?v=52"></script>
-  <script defer src="js/admin.js?v=52"></script>
+    <script defer src="js/core-sync.js?v=54"></script>
+  <script defer src="js/elo-engine.js?v=54"></script>
+  <script defer src="js/league2v2.js?v=54"></script>
+  <script defer src="js/bets-markets.js?v=54"></script>
+  <script defer src="js/bets-settle.js?v=54"></script>
+  <script defer src="js/inventory-advent.js?v=54"></script>
+  <script defer src="js/badges-profile.js?v=54"></script>
+  <script defer src="js/admin.js?v=54"></script>
 </body>
 </html>

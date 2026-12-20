@@ -341,14 +341,34 @@ html[data-theme="luna"] .role-lose { background: #f8d7da !important; color: #721
 html[data-theme="luna"] .role-coop { background: #d6e4ff !important; color: #003c74 !important; border-color: #0054e3 !important; }
 html[data-theme="luna"] #androidWidgetOverlay { background: #ece9d8 !important; color: #000000 !important; }
 
-/* ================= KALENDARZ ADWENTOWY 2026 & ZŁOTA OBRAMÓWKA ================= */
+/* ================= KALENDARZ ADWENTOWY 2026 & RAMKA ŚWIĄTECZNA ================= */
 @keyframes adventGoldPulse {
-  0%, 100% { box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.55); }
-  50% { box-shadow: 0 0 0 2px #fde68a, 0 0 20px rgba(245, 158, 11, 0.85); }
+  0%, 100% { box-shadow: 0 0 0 1.5px #15803d, 0 0 10px rgba(250, 204, 21, 0.45); }
+  50% { box-shadow: 0 0 0 1.5px #22c55e, 0 0 16px rgba(239, 68, 68, 0.55); }
+}
+@keyframes xmasTwinkleA {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+  50% { opacity: 0.35; filter: none; }
+}
+@keyframes xmasTwinkleB {
+  0%, 100% { opacity: 0.35; filter: none; }
+  50% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
 }
 .advent-gold-avatar {
-  animation: adventGoldPulse 2.8s infinite ease-in-out;
-  border: 2px solid #fde68a !important;
+  position: relative;
+  animation: adventGoldPulse 2.4s infinite ease-in-out;
+  border: 2px solid #166534 !important;
+}
+.xmas-bulb-a { animation: xmasTwinkleA 1.5s infinite ease-in-out; }
+.xmas-bulb-b { animation: xmasTwinkleB 1.5s infinite ease-in-out; }
+.avatar-frame-overlay {
+  position: absolute;
+  inset: -16%;
+  width: 132%;
+  height: 132%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
 }
 .advent-gold-row {
   background: linear-gradient(90deg, rgba(251, 191, 36, 0.09) 0%, rgba(251, 191, 36, 0.02) 60%, transparent 100%);
@@ -426,10 +446,11 @@ html[data-theme="luna"] header nav #navInventoryBadge {
   0%, 100% { box-shadow: 0 0 0 2px #10b981, 0 0 10px rgba(16, 185, 129, 0.5); }
   50% { box-shadow: 0 0 0 2px #6ee7b7, 0 0 18px rgba(52, 211, 153, 0.85); }
 }
-.frame-amber { animation: frameAmberPulse 2.8s infinite ease-in-out; border: 2px solid #fbbf24 !important; }
-.frame-indigo { animation: frameIndigoPulse 2.8s infinite ease-in-out; border: 2px solid #818cf8 !important; }
-.frame-rose { animation: frameRosePulse 2.8s infinite ease-in-out; border: 2px solid #fb7185 !important; }
-.frame-emerald { animation: frameEmeraldPulse 2.8s infinite ease-in-out; border: 2px solid #34d399 !important; }
+.frame-amber { position: relative; animation: frameAmberPulse 2.8s infinite ease-in-out; border: 2px solid #fbbf24 !important; }
+.frame-king { position: relative; animation: frameAmberPulse 2.8s infinite ease-in-out; border: 2px solid #fbbf24 !important; }
+.frame-indigo { position: relative; animation: frameIndigoPulse 2.8s infinite ease-in-out; border: 2px solid #818cf8 !important; }
+.frame-rose { position: relative; animation: frameRosePulse 2.8s infinite ease-in-out; border: 2px solid #fb7185 !important; }
+.frame-emerald { position: relative; animation: frameEmeraldPulse 2.8s infinite ease-in-out; border: 2px solid #34d399 !important; }
 
 /* ================= MOTYW: HEXTECH (League of Legends) ================= */
 html[data-theme="hextech"] body {
