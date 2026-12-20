@@ -2790,8 +2790,31 @@
     let participantRoles = {};
     let appConfig = { geminiKey: '', firebaseUrl: '', discordWebhookUrl: '', notificationsEnabled: false, model: 'gemini-3.5-flash-lite', myMemberId: '', theme: 'dark' };
 
+    const SYNC_POLL_INTERVAL_MS = 12000;
+    const SYNC_WIDGET_POLL_INTERVAL_MS = 60000;
+    const SYNC_MIN_GAP_MS = 3000;
+    const SYNC_MISSING_TS_FALLBACK_MS = 60000;
+    const SYNC_BACKOFF_STEPS_MS = [60000, 120000, 300000];
+
     let isSavingState = false;
+    let isPullingState = false;
     let lastCloudPullTime = 0;
+    let syncPollTimerId = null;
+    let syncConsecutiveErrors = 0;
+    let syncNextAllowedAt = 0;
+    let lastFullFallbackPullAt = 0;
+    let loadedFromUnverifiedFallback = false;
+
+    function startSyncPollingLoop() {
+      if (syncPollTimerId) {
+        clearInterval(syncPollTimerId);
+        syncPollTimerId = null;
+      }
+      const interval = isWidgetModeActive ? SYNC_WIDGET_POLL_INTERVAL_MS : SYNC_POLL_INTERVAL_MS;
+      syncPollTimerId = setInterval(() => {
+        pullFromCloudIfNewer(true);
+      }, interval);
+    }
 
     function getCleanFirebaseUrl() {
       if (!appConfig.firebaseUrl || !appConfig.firebaseUrl.trim().startsWith('http')) return null;
@@ -2809,16 +2832,15 @@
         enterWidgetMode();
       }
       await loadState();
-      await ensurePreseededSpotifyWrapped2026(false);
+      if (!loadedFromUnverifiedFallback && syncConsecutiveErrors === 0) {
+        await ensurePreseededSpotifyWrapped2026(false);
+      }
       initDefaultRoles();
       renderAll();
 
-      // Cykliczna synchronizacja w tle co 3 sekundy (bez użycia cache przeglądarki)
-      setInterval(() => {
-        pullFromCloudIfNewer(true);
-      }, 3000);
+      startSyncPollingLoop();
 
-      // Natychmiastowe pobranie najnowszego stanu, gdy użytkownik wraca na kartę / odblokowuje telefon!
+      // Natychmiastowe pobranie najnowszego stanu, gdy użytkownik wraca na kartę / odblokowuje telefon (z debounce SYNC_MIN_GAP_MS)
       window.addEventListener('focus', () => pullFromCloudIfNewer(true));
       window.addEventListener('pageshow', () => pullFromCloudIfNewer(true));
       document.addEventListener('visibilitychange', () => {
@@ -3033,6 +3055,10 @@
           if (!Array.isArray(p.form)) p.form = [];
         });
       }
+      const parsedLastUpdated = Number(merged.lastUpdated);
+      merged.lastUpdated = (merged.lastUpdated !== null && merged.lastUpdated !== '' && Number.isFinite(parsedLastUpdated) && parsedLastUpdated > 0)
+        ? parsedLastUpdated
+        : 0;
       return merged;
     }
 
@@ -3204,8 +3230,10 @@
       const txt = document.getElementById('syncStatusText');
       const baseUrl = getCleanFirebaseUrl();
       if (baseUrl) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        txt.textContent = 'Połączono z Firebase (Live Sync: Ranking + Zakłady + 2v2)';
+        if (!(syncConsecutiveErrors > 0 && Date.now() < syncNextAllowedAt)) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          txt.textContent = 'Połączono z Firebase (Live Sync: Ranking + Zakłady + 2v2)';
+        }
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         txt.textContent = 'Tryb lokalny (localStorage)';
@@ -3223,81 +3251,221 @@
       }
     }
 
-    // Pobiera najnowszy stan z Firebase i aktualizuje ekran bez cofania zmian
+    // ================= HELPERY SIECIOWE I BACKOFF FIREBASE =================
+    function isFirebaseLimitOrBlockStatus(status) {
+      return status === 402 || status === 423 || status === 429 || status === 503;
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 10000, fetchOptions = {}) {
+      const ctrl = new AbortController();
+      const timeoutId = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          ...fetchOptions,
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        if (!res.ok) {
+          return { ok: false, status: res.status || 0, error: `HTTP ${res.status}` };
+        }
+        const data = await res.json();
+        return { ok: true, status: res.status, data };
+      } catch (err) {
+        const isAbort = err && err.name === 'AbortError';
+        return {
+          ok: false,
+          status: 0,
+          error: isAbort ? `Timeout (${timeoutMs} ms)` : (err?.message || 'Błąd sieci')
+        };
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    async function fetchRemoteLastUpdated(baseUrl) {
+      const res = await fetchJsonWithTimeout(`${baseUrl}/ekipaEloState/lastUpdated.json?t=${Date.now()}`, 8000);
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: res.error };
+      }
+      const value = Number.isFinite(res.data) ? res.data : null;
+      return { ok: true, value };
+    }
+
+    function markSyncSuccess() {
+      syncConsecutiveErrors = 0;
+      syncNextAllowedAt = 0;
+      const dot = document.getElementById('syncStatusDot');
+      const txt = document.getElementById('syncStatusText');
+      if (dot) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        dot.title = 'Status synchronizacji';
+      }
+      if (txt) {
+        txt.textContent = 'Połączono z Firebase (Live Sync: Ranking + Zakłady + 2v2)';
+        txt.title = '';
+      }
+    }
+
+    function markSyncError(status, errorMsg = '') {
+      syncConsecutiveErrors += 1;
+      const delayMs = SYNC_BACKOFF_STEPS_MS[Math.min(syncConsecutiveErrors - 1, SYNC_BACKOFF_STEPS_MS.length - 1)];
+      syncNextAllowedAt = Date.now() + delayMs;
+      const sec = Math.round(delayMs / 1000);
+      const dot = document.getElementById('syncStatusDot');
+      const txt = document.getElementById('syncStatusText');
+      if (dot) {
+        dot.className = syncConsecutiveErrors === 1
+          ? 'w-2 h-2 rounded-full bg-amber-400'
+          : 'w-2 h-2 rounded-full bg-rose-500';
+        dot.title = errorMsg || `HTTP ${status || 'sieć'}`;
+      }
+      if (txt) {
+        txt.textContent = isFirebaseLimitOrBlockStatus(status)
+          ? `Limit / blokada Firebase (HTTP ${status}) — ponowienie za ${sec}s`
+          : `Błąd synchronizacji — ponowienie za ${sec}s`;
+        txt.title = errorMsg || '';
+      }
+    }
+
+    // Dwustopniowa synchronizacja: najpierw lekki timestamp lastUpdated.json (~13 B), pełny JSON dopiero przy zmianie
     async function pullFromCloudIfNewer(silent = true) {
-      if (isSavingState || (silent && document.hidden)) return false;
+      if (isSavingState || isPullingState || (silent && document.hidden)) return false;
       const baseUrl = getCleanFirebaseUrl();
       if (!baseUrl) return false;
+      const now = Date.now();
+      if (silent && now < syncNextAllowedAt) return false;
+      if (silent && (now - lastCloudPullTime) < SYNC_MIN_GAP_MS) return false;
+
+      isPullingState = true;
       try {
-        const res = await fetch(`${baseUrl}/ekipaEloState.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return false;
-        const remoteData = await res.json();
-        lastCloudPullTime = Date.now();
-        if (remoteData && Array.isArray(remoteData.members)) {
-          if (silent && remoteData.lastUpdated && appState.lastUpdated && remoteData.lastUpdated === appState.lastUpdated) {
+        if (silent) {
+          const tsRes = await fetchRemoteLastUpdated(baseUrl);
+          if (!tsRes.ok) {
+            markSyncError(tsRes.status, tsRes.error);
             return false;
           }
-          const normalizedRemote = ensureCompleteStateStructure(remoteData);
-          const remoteCopy = { ...normalizedRemote, lastUpdated: 0 };
-          const localCopy = { ...appState, lastUpdated: 0 };
-          if (JSON.stringify(remoteCopy) !== JSON.stringify(localCopy)) {
-            checkStateDiffAndNotify(appState, normalizedRemote);
-            appState = normalizedRemote;
-            invalidateSimulationCache();
-            localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
-            renderAll();
-            if (!silent) showToast('Zsynchronizowano najnowszy stan z bazy Firebase!', 'success');
-            return true;
+          markSyncSuccess();
+          lastCloudPullTime = Date.now();
+
+          if (tsRes.value !== null) {
+            const localTs = Number(appState.lastUpdated) || 0;
+            if (localTs > 0 && tsRes.value === localTs) {
+              return false;
+            }
+          } else {
+            if ((Date.now() - lastFullFallbackPullAt) < SYNC_MISSING_TS_FALLBACK_MS) {
+              return false;
+            }
+            lastFullFallbackPullAt = Date.now();
           }
         }
+
+        const fullRes = await fetchJsonWithTimeout(`${baseUrl}/ekipaEloState.json?t=${Date.now()}`, 15000);
+        if (!fullRes.ok) {
+          markSyncError(fullRes.status, fullRes.error);
+          if (!silent) console.warn('Błąd synchronizacji z Firebase:', fullRes.status, fullRes.error);
+          return false;
+        }
+        markSyncSuccess();
+        lastCloudPullTime = Date.now();
+
+        const remoteData = fullRes.data;
+        if (remoteData === null || !Array.isArray(remoteData.members)) {
+          return false;
+        }
+
+        const normalizedRemote = ensureCompleteStateStructure(remoteData);
+        const remoteCopy = { ...normalizedRemote, lastUpdated: 0 };
+        const localCopy = { ...appState, lastUpdated: 0 };
+        if (JSON.stringify(remoteCopy) !== JSON.stringify(localCopy)) {
+          checkStateDiffAndNotify(appState, normalizedRemote);
+          appState = normalizedRemote;
+          invalidateSimulationCache();
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+          renderAll();
+          if (!silent) showToast('Zsynchronizowano najnowszy stan z bazy Firebase!', 'success');
+          return true;
+        }
+        // Synchronizuj sam znacznik lastUpdated, żeby nie pobierać pełnego JSON-a w kółko przy identycznej treści
+        if (normalizedRemote.lastUpdated > 0 && normalizedRemote.lastUpdated !== appState.lastUpdated) {
+          appState.lastUpdated = normalizedRemote.lastUpdated;
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+        }
       } catch (err) {
+        markSyncError(0, err?.message || 'Błąd sieci');
         if (!silent) console.warn('Błąd synchronizacji z Firebase:', err);
+      } finally {
+        isPullingState = false;
       }
       return false;
     }
 
-    // Wywoływane PRZED każdą zmianą danych przez użytkownika (dodanie meczu, zakładu, edycja osoby, mecz 2v2),
-    // aby stara karta w przeglądarce NIGDY nie nadpisała zmian wprowadzonych wcześniej przez inną osobę!
+    // Wywoływane PRZED każdą zmianą danych przez użytkownika (najpierw sprawdza lekki lastUpdated.json)
     async function ensureFreshStateBeforeWrite() {
       const baseUrl = getCleanFirebaseUrl();
       if (!baseUrl) return;
-      try {
-        const res = await fetch(`${baseUrl}/ekipaEloState.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const remoteData = await res.json();
-          if (remoteData && Array.isArray(remoteData.members)) {
-            appState = ensureCompleteStateStructure(remoteData);
-            localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
-          }
-        }
-      } catch (e) {}
+      const tsRes = await fetchRemoteLastUpdated(baseUrl);
+      if (!tsRes.ok) {
+        markSyncError(tsRes.status, tsRes.error);
+        return;
+      }
+      const localTs = Number(appState.lastUpdated) || 0;
+      if (tsRes.value !== null && localTs > 0 && tsRes.value === localTs) {
+        markSyncSuccess();
+        lastCloudPullTime = Date.now();
+        return;
+      }
+
+      const fullRes = await fetchJsonWithTimeout(`${baseUrl}/ekipaEloState.json?t=${Date.now()}`, 15000);
+      if (!fullRes.ok) {
+        markSyncError(fullRes.status, fullRes.error);
+        return;
+      }
+      markSyncSuccess();
+      lastCloudPullTime = Date.now();
+      if (fullRes.data && Array.isArray(fullRes.data.members)) {
+        appState = ensureCompleteStateStructure(fullRes.data);
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+      }
     }
 
     async function forcePullFromCloud() {
       const updated = await pullFromCloudIfNewer(false);
-      if (!updated) showToast('Masz już najnowszą wersję danych z bazy.', 'info');
+      if (!updated) {
+        if (syncConsecutiveErrors > 0) {
+          showToast('Nie udało się pobrać stanu z Firebase — sprawdź status połączenia.', 'error');
+        } else {
+          showToast('Masz już najnowszą wersję danych z bazy.', 'info');
+        }
+      }
     }
 
     async function loadState() {
       const baseUrl = getCleanFirebaseUrl();
+      let firebaseConfirmedEmptyDb = false;
+      loadedFromUnverifiedFallback = false;
+
       if (baseUrl) {
-        try {
-          const res = await fetch(`${baseUrl}/ekipaEloState.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) {
-            const remoteData = await res.json();
-            if (remoteData && Array.isArray(remoteData.members)) {
-              const hadLegacyCloudKey = Boolean(remoteData?.sharedConfig?.geminiKey);
-              appState = ensureCompleteStateStructure(remoteData);
-              localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
-              if (hadLegacyCloudKey) {
-                // Automatycznie wyczyść stary klucz API z chmury Firebase przy pierwszym uruchomieniu
-                await persistState();
-              }
-              return;
+        const res = await fetchJsonWithTimeout(`${baseUrl}/ekipaEloState.json?t=${Date.now()}`, 15000);
+        if (res.ok) {
+          markSyncSuccess();
+          lastCloudPullTime = Date.now();
+          if (res.data && Array.isArray(res.data.members)) {
+            const hadLegacyCloudKey = Boolean(res.data?.sharedConfig?.geminiKey);
+            appState = ensureCompleteStateStructure(res.data);
+            localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+            if (hadLegacyCloudKey) {
+              // Automatycznie wyczyść stary klucz API z chmury Firebase przy pierwszym uruchomieniu
+              await persistState();
             }
+            return;
+          } else if (res.data === null) {
+            firebaseConfirmedEmptyDb = true;
           }
-        } catch (err) {
-          console.warn('Błąd odczytu z Firebase, używam localStorage:', err);
+        } else {
+          markSyncError(res.status, res.error);
+          console.warn('Błąd odczytu z Firebase, używam kopii lokalnej:', res.status, res.error);
+          showToast(`Nie udało się połączyć z bazą Firebase (HTTP ${res.status || 'sieć'}) — załadowano kopię lokalną.`, 'warn');
         }
       }
 
@@ -3309,7 +3477,11 @@
         } catch (e) {}
       }
       appState = ensureCompleteStateStructure(JSON.parse(JSON.stringify(DEFAULT_STATE)));
-      await persistState();
+      if (!baseUrl || firebaseConfirmedEmptyDb === true) {
+        await persistState();
+      } else {
+        loadedFromUnverifiedFallback = true;
+      }
     }
 
     async function persistState() {
@@ -3324,18 +3496,35 @@
       const baseUrl = getCleanFirebaseUrl();
       if (baseUrl) {
         isSavingState = true;
+        const ctrl = new AbortController();
+        const timeoutId = setTimeout(() => ctrl.abort(), 15000);
         try {
           const res = await fetch(`${baseUrl}/ekipaEloState.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(appState),
-            cache: 'no-store'
+            cache: 'no-store',
+            signal: ctrl.signal
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) {
+            markSyncError(res.status, `HTTP ${res.status}`);
+            if (isFirebaseLimitOrBlockStatus(res.status)) {
+              showToast(`Przekroczony limit lub blokada bazy Firebase (HTTP ${res.status}) — zmiany zapisano tylko lokalnie.`, 'error');
+            } else {
+              showToast(`Błąd zapisu do Firebase (HTTP ${res.status}) – sprawdź adres URL i reguły bazy (.read/.write: true).`, 'error');
+            }
+            return;
+          }
+          markSyncSuccess();
+          lastCloudPullTime = Date.now();
+          loadedFromUnverifiedFallback = false;
         } catch (err) {
+          const errMsg = err?.name === 'AbortError' ? 'Timeout (15000 ms)' : (err?.message || 'Błąd sieci');
+          markSyncError(0, errMsg);
           console.error('Błąd zapisu do Firebase:', err);
-          showToast('Błąd zapisu do Firebase – sprawdź adres URL i reguły bazy (.read/.write: true).', 'error');
+          showToast('Błąd zapisu do Firebase (sieć/timeout) — zmiany zapisano lokalnie.', 'error');
         } finally {
+          clearTimeout(timeoutId);
           isSavingState = false;
         }
       }
@@ -4761,9 +4950,6 @@ Zwróć WYŁĄCZNIE czysty JSON:
     }
 
     async function processScreenshot2v2(file) {
-      if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
-        await pullFromCloudIfNewer(true);
-      }
       if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
         openConfigModal();
         showToast('Wklej klucz API Gemini w zakładce Konfiguracja, aby automatycznie odczytywać zrzuty ekranu (lub kliknij "Dodaj mecz ręcznie").', 'warn');
@@ -6254,10 +6440,6 @@ ${records2v2Line}${history2v2Block}`;
         const fullTablesContext = buildFullTablesContextForAI(typeof contextText !== "undefined" ? contextText: (typeof title !== "undefined" ? (title + " " + rows.map(r => r.labelEl.value).join(" ")): (typeof userQuestion !== "undefined" ? userQuestion: "")));
         const defaultMode = document.getElementById('betAiDefaultModeSelect')?.value || 'AI_HOUSE';
 
-        if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
-          await pullFromCloudIfNewer(true);
-        }
-
         if (appConfig.geminiKey && appConfig.geminiKey.trim().length > 10) {
           const prompt = `Jesteś Krupierem AI i Analitykiem Kursów (Oddsmakerem) dla grupy znajomych.
 Poniżej otrzymujesz aktualny stan OBU naszych tabel (TABELA #1: Główny Ranking w Punktach Chwały PC oraz TABELA #2: Liga Dwójek 2v2 w Sezonowym ELO):
@@ -6972,9 +7154,6 @@ ZASADY WYSTAWIANIA ZAKŁADÓW I MATEMATYCZNEGO SZACOWANIA SZANS ("prob"):
         return;
       }
 
-      if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
-        await pullFromCloudIfNewer(true);
-      }
       if (!appConfig.geminiKey || appConfig.geminiKey.trim().length < 10) {
         showToast('Brak klucza Gemini API – użyto przeliczenia na naszą marżę z obecnych wartości.', 'info');
         convertModalBookieOddsToHouseMargin();
@@ -8399,6 +8578,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
 
     function enterWidgetMode() {
       isWidgetModeActive = true;
+      startSyncPollingLoop();
       document.getElementById('androidWidgetOverlay')?.classList.remove('hidden');
       document.querySelector('header')?.classList.add('hidden');
       document.querySelector('main')?.classList.add('hidden');
@@ -8409,6 +8589,7 @@ Odpowiedz po polsku, konkretnie, z humorem, odnosząc się bezpośrednio do imio
     function exitWidgetMode(e) {
       if (e) e.preventDefault();
       isWidgetModeActive = false;
+      startSyncPollingLoop();
       document.getElementById('androidWidgetOverlay')?.classList.add('hidden');
       document.querySelector('header')?.classList.remove('hidden');
       document.querySelector('main')?.classList.remove('hidden');
@@ -11428,7 +11609,7 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
     async function hydrateSpotifyAudioPreviews(showStatusToast = false, forceRequeryAll = false) {
       if (isHydratingSpotifyAudio) return;
       const now = Date.now();
-      if (!forceRequeryAll && !showStatusToast && (now - lastAudioHydrateAttemptMs) < 10000) {
+      if (!forceRequeryAll && !showStatusToast && (now - lastAudioHydrateAttemptMs) < 120000) {
         return;
       }
       lastAudioHydrateAttemptMs = now;
@@ -11461,22 +11642,30 @@ Zwróć WYŁĄCZNIE czysty JSON (tablica rozstrzygniętych zakładów; pusta tab
 
       isHydratingSpotifyAudio = true;
       let updatedCount = 0;
+      let stateChanged = false;
 
       try {
         for (const t of tasks) {
+          const prevPreview = t.song.previewUrl || '';
+          const prevArtwork = t.song.artworkUrl || '';
           const hit = await fetchBestAudioPreviewForSong(t.song, t.hints);
           if (hit && hit.previewUrl) {
-            t.song.previewUrl = hit.previewUrl;
-            if (hit.artworkUrl) {
+            if (hit.previewUrl !== prevPreview) {
+              t.song.previewUrl = hit.previewUrl;
+              stateChanged = true;
+            }
+            if (hit.artworkUrl && hit.artworkUrl !== prevArtwork) {
               t.song.artworkUrl = hit.artworkUrl;
+              stateChanged = true;
             }
             updatedCount++;
-          } else if (forceRequeryAll) {
+          } else if (forceRequeryAll && prevPreview !== '') {
             t.song.previewUrl = '';
+            stateChanged = true;
           }
         }
 
-        if (updatedCount > 0 || forceRequeryAll) {
+        if (stateChanged) {
           await persistState();
           if (currentActiveTab === 'spotify') {
             renderedSpotifyStageKey = '';
