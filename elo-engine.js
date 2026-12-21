@@ -1544,6 +1544,10 @@ function renderAll() {
     renderAdminBetsManager();
     if (typeof renderAdminBountyManager === 'function') renderAdminBountyManager();
   }
+
+  if (typeof isWrappedModalOpen === 'function' && isWrappedModalOpen() && typeof renderWrappedStats === 'function') {
+    renderWrappedStats(simData.sortedLeaderboard);
+  }
 }
 
 function renderDashboardPodium(rows) {

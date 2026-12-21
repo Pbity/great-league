@@ -235,7 +235,8 @@ html[data-theme="luna"] #brandLogoBox {
   font-style: italic;
 }
 html[data-theme="luna"] header #navThemeCycleBtn,
-html[data-theme="luna"] header #navNotifBtn {
+html[data-theme="luna"] header #navNotifBtn,
+html[data-theme="luna"] header #navWrappedBtn {
   background: linear-gradient(180deg, #ffffff 0%, #e5e2d3 100%) !important;
   color: #003c74 !important;
   border: 1px solid #003c74 !important;
@@ -565,4 +566,16 @@ html[data-theme="light"] #tab-events .text-white {
 html[data-theme="light"] .bg-amber-500,
 html[data-theme="luna"] .bg-amber-500 {
   color: #09090b !important;
+}
+
+/* ================= PRZYCISK WRAPPED (GOŚĆ W GARNITURZE) ================= */
+#navWrappedBtn.wrapped-btn-active {
+  border-color: rgba(99, 102, 241, 0.7) !important;
+  background-color: rgba(99, 102, 241, 0.18) !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] #navWrappedBtn.wrapped-btn-active {
+  border-color: #4f46e5 !important;
+  background-color: #e0e7ff !important;
+  color: #312e81 !important;
 }

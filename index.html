@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=63" />
+  <link rel="stylesheet" href="styles.css?v=64" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -94,6 +94,9 @@
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="navThemeCycleBtn" onclick="cycleAppTheme()" title="Zmień motyw (więcej w Opcjach)" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:text-white transition">
           Motyw
+        </button>
+        <button type="button" id="navWrappedBtn" onclick="openWrappedModal()" title="Wrapped AI — statystyki i asystent" aria-label="Otwórz Wrapped AI" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs text-zinc-300 hover:text-white hover:border-indigo-500/50 transition flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" class="-my-px" aria-hidden="true"><circle cx="12" cy="6.2" r="3.4" fill="#fde68a" stroke="currentColor" stroke-width="1.4" /><circle cx="10.8" cy="5.9" r="0.55" fill="#18181b" /><circle cx="13.2" cy="5.9" r="0.55" fill="#18181b" /><path d="M10.9 7.5Q12 8.3 13.1 7.5" stroke="#18181b" stroke-width="0.7" stroke-linecap="round" /><path d="M4.8 21C4.8 16.2 7.6 12.8 12 12.8S19.2 16.2 19.2 21v1H4.8v-1z" fill="#1e293b" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M9.5 13L12 17.8L14.5 13" fill="#f8fafc" stroke="#f8fafc" stroke-width="0.5" stroke-linejoin="round" /><path d="M9.2 13L11 18.2M14.8 13L13 18.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" /><path d="M12 13.4l-.95 1.4.95 4.6.95-4.6L12 13.4z" fill="#ef4444" /></svg>
         </button>
         <button type="button" id="navNotifBtn" onclick="toggleBrowserNotifications()" title="Włącz/wyłącz powiadomienia" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs text-zinc-400 hover:text-white transition flex items-center gap-1">
           <span id="navNotifIcon" class="flex items-center"></span>
@@ -571,7 +574,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-base sm:text-lg font-bold text-white">Historia Meczy 2v2 (<span id="matches2v2CountBadge">0</span>)</h3>
-                <p class="text-[11px] text-zinc-400">Pełny zapis meczów 2v2 — zasila również kontekst AI w Archiwum Wrapped</p>
+                <p class="text-[11px] text-zinc-400">Pełny zapis meczów 2v2 — zasila również kontekst AI w Wrapped</p>
               </div>
               <div class="flex items-center gap-2">
                 <select id="filter2v2Player" onchange="renderMatches2v2History()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
@@ -713,14 +716,11 @@
       <div class="glass rounded-xl p-4 sm:p-5 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-white">Bounty Hunt & Archiwum</h2>
-          <p class="text-xs text-zinc-400">Automatyczne wyzwania (30 zadań bez limitu czasu), Wrapped AI oraz archiwalny Kalendarz 2026.</p>
+          <p class="text-xs text-zinc-400">Automatyczne wyzwania (30 zadań bez limitu czasu) oraz archiwalny Kalendarz 2026.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1 bg-zinc-950/90 p-1 rounded-xl border border-zinc-800 text-xs">
           <button type="button" id="eventsSubBtn-bounty" onclick="switchEventsArchiveSubtab('bounty')" class="px-3 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950">
             Bounty Hunt (30)
-          </button>
-          <button type="button" id="eventsSubBtn-wrapped" onclick="switchEventsArchiveSubtab('wrapped')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
-            Wrapped AI
           </button>
           <button type="button" id="eventsSubBtn-advent2026" onclick="switchEventsArchiveSubtab('advent2026')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
             Kalendarz 2026
@@ -731,90 +731,6 @@
       <!-- Podzakładka 5.1: Automatyczne Bounty Hunt -->
       <div id="eventsSub-bounty" class="space-y-5">
         <div id="bountyHuntContainer" class="space-y-5"></div>
-      </div>
-
-      <!-- Podzakładka 5.2: Wrapped AI (Archiwum 2026 + Statystyki + Customowe Prompty) -->
-      <div id="eventsSub-wrapped" class="hidden space-y-6">
-        <div class="glass rounded-xl p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-            <div>
-              <h3 class="text-xl font-extrabold text-white">cwELO Wrapped – Statystyki & Asystent AI</h3>
-              <p class="text-xs text-zinc-400">Analiza Rankingu (PC) oraz Ligi 2v2 z wyborem stylu odpowiedzi i pamięcią rozmowy w sesji</p>
-            </div>
-          </div>
-
-          <div class="mb-8 bg-zinc-900/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-indigo-400">
-                Asystent AI Wrapped (wybierz tryb i zadaj pytanie)
-              </label>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="setWrappedQuickPrompt('Kto ma najlepszy bilans w bezpośrednich pojedynkach H2H i kto najczęściej wygrywa w 2v2?', 'CONCISE')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sky-300 border border-zinc-700 transition">Szybkie fakty H2H</button>
-                <button type="button" onclick="setWrappedQuickPrompt('Kto jest najbardziej niedocenianym graczem w ekipie, a kto ma najbardziej napompowane PC?', 'ANALYST')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-purple-300 border border-zinc-700 transition">Analiza formy</button>
-                <button type="button" onclick="setWrappedQuickPrompt('Podsumuj naszą historię spotkań, zakładów i pojedynków w stylu komentatora sportowego!', 'COMMENTATOR')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-700 transition">Komentarz sezonowy</button>
-                <button type="button" onclick="setWrappedQuickPrompt('Zrób zabawny roast naszej ekipy na podstawie obecnego rankingu PC, bilansu W-L i Ligi 2v2!', 'ROAST')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-rose-300 border border-zinc-700 transition">Roast Ekipy</button>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/75 border border-zinc-800/90 rounded-xl px-3 py-2">
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                <span class="text-[11px] font-semibold text-zinc-400 mr-1">Tryb rozmowy:</span>
-                <button type="button" id="wrappedModeBtn-CONCISE" onclick="setWrappedAiMode('CONCISE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-100 text-zinc-950 transition">Konkret / Fakty</button>
-                <button type="button" id="wrappedModeBtn-ANALYST" onclick="setWrappedAiMode('ANALYST')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Analityk</button>
-                <button type="button" id="wrappedModeBtn-COMMENTATOR" onclick="setWrappedAiMode('COMMENTATOR')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Komentator (barwny)</button>
-                <button type="button" id="wrappedModeBtn-ROAST" onclick="setWrappedAiMode('ROAST')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Roast / Szydera</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="wrappedModeDescText" class="text-[11px] text-zinc-400 hidden md:inline">Krótka, rzeczowa odpowiedź z liczbami, bez lania wody.</span>
-                <button type="button" id="wrappedClearChatBtn" onclick="clearWrappedChatHistory()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 transition">
-                  Wyczyść rozmowę
-                </button>
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <textarea id="wrappedCustomPromptInput" rows="2" onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter'){ event.preventDefault(); runCustomWrappedPrompt(); }" placeholder="Zadaj konkretne pytanie... (Ctrl+Enter wysyła)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"></textarea>
-              <button type="button" onclick="runCustomWrappedPrompt()" id="wrappedAiBtn" class="px-5 py-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-bold shadow-lg transition shrink-0">
-                Zapytaj AI
-              </button>
-            </div>
-            <div id="wrappedCustomResultBox" class="hidden space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div class="bg-zinc-900/90 border border-emerald-500/30 rounded-xl p-4">
-              <div class="text-xs font-semibold uppercase text-emerald-400">Mięśnie (Wydarzenia & 2v2)</div>
-              <div id="statSkillKing" class="text-lg font-extrabold text-white mt-1">-</div>
-              <div id="statSkillKingSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej PC z rywalizacji</div>
-            </div>
-            <div class="bg-zinc-900/90 border border-indigo-500/30 rounded-xl p-4">
-              <div class="text-xs font-semibold uppercase text-indigo-400">Żelazny Weteran (Tarcza)</div>
-              <div id="statGrindKing" class="text-lg font-extrabold text-white mt-1">-</div>
-              <div id="statGrindKingSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej PC z Tarczy</div>
-            </div>
-            <div class="bg-zinc-900/90 border border-rose-500/30 rounded-xl p-4">
-              <div class="text-xs font-semibold uppercase text-rose-400">Nemezis</div>
-              <div id="statNemesis" class="text-lg font-extrabold text-white mt-1">-</div>
-              <div id="statNemesisSub" class="text-xs text-zinc-400 mt-0.5">Najczęściej przeciwko sobie</div>
-            </div>
-            <div class="bg-zinc-900/90 border border-amber-500/30 rounded-xl p-4">
-              <div class="text-xs font-semibold uppercase text-amber-400">Najlepsze Duo</div>
-              <div id="statBestDuo" class="text-lg font-extrabold text-white mt-1">-</div>
-              <div id="statBestDuoSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej wspólnych wygranych</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-5">
-              <h4 class="text-sm font-bold text-white mb-2">Skąd biorą się Punkty Chwały (PC)?</h4>
-              <div id="eloBreakdownChart" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
-            </div>
-            <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-5">
-              <h4 class="text-sm font-bold text-white mb-3">Aktywność według dni tygodnia</h4>
-              <div id="weekdayChart" class="space-y-2.5"></div>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- Podzakładka 5.3: Kalendarz Adwentowy 2026 (Archiwum read-only) -->
@@ -1861,17 +1777,107 @@
     </div>
   </div>
 
+  <!-- ================= MODAL WRAPPED AI (OTWIERANY Z IKONY NA GÓRZE) ================= -->
+  <div id="wrappedModal" onclick="if(event.target === this) closeWrappedModal()" class="fixed inset-0 z-[67] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-dark rounded-2xl max-w-5xl w-full p-5 sm:p-6 border border-indigo-500/45 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-zinc-950 border border-indigo-500/40 flex items-center justify-center text-indigo-300 shrink-0 shadow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="6.2" r="3.4" fill="#fde68a" stroke="currentColor" stroke-width="1.35" /><circle cx="10.8" cy="5.9" r="0.55" fill="#18181b" /><circle cx="13.2" cy="5.9" r="0.55" fill="#18181b" /><path d="M10.9 7.5Q12 8.3 13.1 7.5" stroke="#18181b" stroke-width="0.7" stroke-linecap="round" /><path d="M4.8 21C4.8 16.2 7.6 12.8 12 12.8S19.2 16.2 19.2 21v1H4.8v-1z" fill="#1e293b" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" /><path d="M9.5 13L12 17.8L14.5 13" fill="#f8fafc" stroke="#f8fafc" stroke-width="0.5" stroke-linejoin="round" /><path d="M9.2 13L11 18.2M14.8 13L13 18.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" /><path d="M12 13.4l-.95 1.4.95 4.6.95-4.6L12 13.4z" fill="#ef4444" /></svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-lg sm:text-xl font-extrabold text-white">cwELO Wrapped – Statystyki & Asystent AI</h3>
+            <p class="text-xs text-zinc-400">Analiza Rankingu (PC) oraz Ligi 2v2 z wyborem stylu odpowiedzi i pamięcią rozmowy w sesji</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeWrappedModal()" title="Zamknij (Esc)" class="text-zinc-400 hover:text-white text-2xl leading-none px-2">&times;</button>
+      </div>
+
+      <div class="bg-zinc-900/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-indigo-400">
+            Asystent AI Wrapped (wybierz tryb i zadaj pytanie)
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setWrappedQuickPrompt('Kto ma najlepszy bilans w bezpośrednich pojedynkach H2H i kto najczęściej wygrywa w 2v2?', 'CONCISE')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sky-300 border border-zinc-700 transition">Szybkie fakty H2H</button>
+            <button type="button" onclick="setWrappedQuickPrompt('Kto jest najbardziej niedocenianym graczem w ekipie, a kto ma najbardziej napompowane PC?', 'ANALYST')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-purple-300 border border-zinc-700 transition">Analiza formy</button>
+            <button type="button" onclick="setWrappedQuickPrompt('Podsumuj naszą historię spotkań, zakładów i pojedynków w stylu komentatora sportowego!', 'COMMENTATOR')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-700 transition">Komentarz sezonowy</button>
+            <button type="button" onclick="setWrappedQuickPrompt('Zrób zabawny roast naszej ekipy na podstawie obecnego rankingu PC, bilansu W-L i Ligi 2v2!', 'ROAST')" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-rose-300 border border-zinc-700 transition">Roast Ekipy</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/75 border border-zinc-800/90 rounded-xl px-3 py-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-[11px] font-semibold text-zinc-400 mr-1">Tryb rozmowy:</span>
+            <button type="button" id="wrappedModeBtn-CONCISE" onclick="setWrappedAiMode('CONCISE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-100 text-zinc-950 transition">Konkret / Fakty</button>
+            <button type="button" id="wrappedModeBtn-ANALYST" onclick="setWrappedAiMode('ANALYST')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Analityk</button>
+            <button type="button" id="wrappedModeBtn-COMMENTATOR" onclick="setWrappedAiMode('COMMENTATOR')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Komentator (barwny)</button>
+            <button type="button" id="wrappedModeBtn-ROAST" onclick="setWrappedAiMode('ROAST')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Roast / Szydera</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="wrappedModeDescText" class="text-[11px] text-zinc-400 hidden md:inline">Krótka, rzeczowa odpowiedź z liczbami, bez lania wody.</span>
+            <button type="button" id="wrappedClearChatBtn" onclick="clearWrappedChatHistory()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 transition">
+              Wyczyść rozmowę
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <textarea id="wrappedCustomPromptInput" rows="2" onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter'){ event.preventDefault(); runCustomWrappedPrompt(); }" placeholder="Zadaj konkretne pytanie... (Ctrl+Enter wysyła)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"></textarea>
+          <button type="button" onclick="runCustomWrappedPrompt()" id="wrappedAiBtn" class="px-5 py-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-bold shadow-lg transition shrink-0">
+            Zapytaj AI
+          </button>
+        </div>
+        <div id="wrappedCustomResultBox" class="hidden space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-zinc-900/90 border border-emerald-500/30 rounded-xl p-4">
+          <div class="text-xs font-semibold uppercase text-emerald-400">Mięśnie (Wydarzenia & 2v2)</div>
+          <div id="statSkillKing" class="text-lg font-extrabold text-white mt-1">-</div>
+          <div id="statSkillKingSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej PC z rywalizacji</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-indigo-500/30 rounded-xl p-4">
+          <div class="text-xs font-semibold uppercase text-indigo-400">Żelazny Weteran (Tarcza)</div>
+          <div id="statGrindKing" class="text-lg font-extrabold text-white mt-1">-</div>
+          <div id="statGrindKingSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej PC z Tarczy</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-rose-500/30 rounded-xl p-4">
+          <div class="text-xs font-semibold uppercase text-rose-400">Nemezis</div>
+          <div id="statNemesis" class="text-lg font-extrabold text-white mt-1">-</div>
+          <div id="statNemesisSub" class="text-xs text-zinc-400 mt-0.5">Najczęściej przeciwko sobie</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-amber-500/30 rounded-xl p-4">
+          <div class="text-xs font-semibold uppercase text-amber-400">Najlepsze Duo</div>
+          <div id="statBestDuo" class="text-lg font-extrabold text-white mt-1">-</div>
+          <div id="statBestDuoSub" class="text-xs text-zinc-400 mt-0.5">Najwięcej wspólnych wygranych</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-5">
+          <h4 class="text-sm font-bold text-white mb-2">Skąd biorą się Punkty Chwały (PC)?</h4>
+          <div id="eloBreakdownChart" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-5">
+          <h4 class="text-sm font-bold text-white mb-3">Aktywność według dni tygodnia</h4>
+          <div id="weekdayChart" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=63"></script>
-  <script defer src="ui-components.js?v=63"></script>
-  <script defer src="core-sync.js?v=63"></script>
-  <script defer src="elo-engine.js?v=63"></script>
-  <script defer src="league2v2.js?v=63"></script>
-  <script defer src="bets-markets.js?v=63"></script>
-  <script defer src="bets-settle.js?v=63"></script>
-  <script defer src="inventory-advent.js?v=63"></script>
-  <script defer src="archive-2026.js?v=63"></script>
-  <script defer src="badges-profile.js?v=63"></script>
-  <script defer src="admin.js?v=63"></script>
+  <script defer src="config.js?v=64"></script>
+  <script defer src="ui-components.js?v=64"></script>
+  <script defer src="core-sync.js?v=64"></script>
+  <script defer src="elo-engine.js?v=64"></script>
+  <script defer src="league2v2.js?v=64"></script>
+  <script defer src="bets-markets.js?v=64"></script>
+  <script defer src="bets-settle.js?v=64"></script>
+  <script defer src="inventory-advent.js?v=64"></script>
+  <script defer src="archive-2026.js?v=64"></script>
+  <script defer src="badges-profile.js?v=64"></script>
+  <script defer src="admin.js?v=64"></script>
 </body>
 </html>

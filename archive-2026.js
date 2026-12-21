@@ -1,5 +1,5 @@
 // ================= AUTOMATYCZNE BOUNTY HUNT (30 WYZWAŃ) & ARCHIWUM 2026 (WRAPPED AI + KALENDARZ) =================
-let currentEventsArchiveSubtab = 'bounty'; // 'bounty' | 'wrapped' | 'advent2026'
+let currentEventsArchiveSubtab = 'bounty'; // 'bounty' | 'advent2026'
 let currentBountyCatalogFilter = 'ALL'; // 'ALL' | 'COMMON' | 'RARE' | 'EPIC'
 let isBountyCatalogExpanded = false;
 let wrappedChatHistory = [];
@@ -62,13 +62,17 @@ function getAdventDayState(memberId, dayNum) {
 
 // --- NAWIGACJA PODZAKŁADEK W BOUNTY / ARCHIWUM ---
 function switchEventsArchiveSubtab(subtab) {
-  currentEventsArchiveSubtab = ['bounty', 'wrapped', 'advent2026'].includes(subtab) ? subtab : 'bounty';
+  if (subtab === 'wrapped') {
+    openWrappedModal();
+    return;
+  }
+  currentEventsArchiveSubtab = ['bounty', 'advent2026'].includes(subtab) ? subtab : 'bounty';
   renderEventsArchiveTab();
 }
 
 function renderEventsArchiveTab(simData = null) {
   const sim = simData || runChronologicalSimulation();
-  ['bounty', 'wrapped', 'advent2026'].forEach(k => {
+  ['bounty', 'advent2026'].forEach(k => {
     const panel = document.getElementById(`eventsSub-${k}`);
     const btn = document.getElementById(`eventsSubBtn-${k}`);
     if (panel) panel.classList.toggle('hidden', k !== currentEventsArchiveSubtab);
@@ -81,12 +85,46 @@ function renderEventsArchiveTab(simData = null) {
 
   if (currentEventsArchiveSubtab === 'bounty') {
     renderBountyHuntTab(sim);
-  } else if (currentEventsArchiveSubtab === 'wrapped') {
-    renderWrappedStats(sim.sortedLeaderboard);
   } else if (currentEventsArchiveSubtab === 'advent2026') {
     renderArchive2026Advent();
   }
 }
+
+// ================= MODAL WRAPPED AI (OTWIERANY Z PRZYCISKU NA GÓRZE) =================
+function isWrappedModalOpen() {
+  const modal = document.getElementById('wrappedModal');
+  return Boolean(modal && !modal.classList.contains('hidden'));
+}
+
+function updateNavWrappedButtonUI(isOpen) {
+  const btn = document.getElementById('navWrappedBtn');
+  if (!btn) return;
+  btn.classList.toggle('wrapped-btn-active', Boolean(isOpen));
+}
+
+function openWrappedModal() {
+  const modal = document.getElementById('wrappedModal');
+  if (!modal) return;
+  const sim = runChronologicalSimulation();
+  renderWrappedStats(sim.sortedLeaderboard);
+  modal.classList.remove('hidden');
+  updateNavWrappedButtonUI(true);
+}
+
+function closeWrappedModal() {
+  const modal = document.getElementById('wrappedModal');
+  if (modal) modal.classList.add('hidden');
+  updateNavWrappedButtonUI(false);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!isWrappedModalOpen()) return;
+  const confirmOpen = !document.getElementById('confirmDialogModal')?.classList.contains('hidden');
+  const pinOpen = !document.getElementById('adminPinModal')?.classList.contains('hidden');
+  if (confirmOpen || pinOpen) return;
+  closeWrappedModal();
+});
 
 // ================= SILNIK AUTOMATYCZNEGO BOUNTY HUNT (30 WYZWAŃ) =================
 const BOUNTY_CAT_STYLES = {

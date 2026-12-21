@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cwelo-pwa-v63';
+const CACHE_NAME = 'cwelo-pwa-v64';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {

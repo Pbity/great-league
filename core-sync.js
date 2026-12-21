@@ -1056,7 +1056,8 @@ async function callGeminiWithFallback(apiKey, payload, statusElId = null, custom
 function switchTab(tabName) {
   // Aliasy wsteczne dla starych linków/przycisków
   if (tabName === 'inventory') tabName = 'profile';
-  else if (tabName === 'advent' || tabName === 'wrapped') tabName = 'events';
+  else if (tabName === 'wrapped') { if (typeof openWrappedModal === 'function') openWrappedModal(); return; }
+  else if (tabName === 'advent') tabName = 'events';
   else if (tabName === 'members') tabName = 'admin';
 
   if (tabName === 'admin' && !isAdminUnlocked) {
@@ -1293,6 +1294,7 @@ async function sendDiscordWebhookNotification(title, description, colorInt = 0x6
 }
 
 function enterWidgetMode() {
+  if (typeof closeWrappedModal === 'function') closeWrappedModal();
   isWidgetModeActive = true;
   startSyncPollingLoop();
   document.getElementById('androidWidgetOverlay')?.classList.remove('hidden');
