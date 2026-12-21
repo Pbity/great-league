@@ -1,5 +1,7 @@
-// ================= EVENT MIESIĄCA (2027) & ARCHIWUM 2026 (KALENDARZ, SPOTIFY, WRAPPED AI) =================
-let currentEventsArchiveSubtab = 'monthly2027'; // 'monthly2027' | 'wrapped' | 'advent2026' | 'spotify2026'
+// ================= AUTOMATYCZNE BOUNTY HUNT (30 WYZWAŃ) & ARCHIWUM 2026 (WRAPPED AI + KALENDARZ) =================
+let currentEventsArchiveSubtab = 'bounty'; // 'bounty' | 'wrapped' | 'advent2026'
+let currentBountyCatalogFilter = 'ALL'; // 'ALL' | 'COMMON' | 'RARE' | 'EPIC'
+let isBountyCatalogExpanded = false;
 let wrappedChatHistory = [];
 
 function ensureSeason2027State() {
@@ -7,15 +9,13 @@ function ensureSeason2027State() {
     appState.season2027 = {
       year: 2027,
       chaosWindowEnabled: false,
-      chaosMinEvents: 3,
-      monthlyEvents: []
+      chaosMinEvents: 3
     };
   }
-  if (!Array.isArray(appState.season2027.monthlyEvents)) appState.season2027.monthlyEvents = [];
   return appState.season2027;
 }
 
-// --- ARCHIWUM 2026: HELPERY ODCZYTOWE ---
+// --- KOMPATYBILNOŚĆ WSTECZNA (bez zakładki Spotify w UI, zachowuje odznaki/ramkę graczy) ---
 function isSpotifyWrappedWinner2026(memberId) {
   return Boolean(memberId && appState.archivedEvents?.spotifyWrapped2026WinnerId === memberId);
 }
@@ -60,15 +60,15 @@ function getAdventDayState(memberId, dayNum) {
   return { status: 'ARCHIVED_MISSED' };
 }
 
-// --- NAWIGACJA PODZAKŁADEK W EVENTY / ARCHIWUM ---
+// --- NAWIGACJA PODZAKŁADEK W BOUNTY / ARCHIWUM ---
 function switchEventsArchiveSubtab(subtab) {
-  currentEventsArchiveSubtab = ['monthly2027', 'wrapped', 'advent2026', 'spotify2026'].includes(subtab) ? subtab : 'monthly2027';
+  currentEventsArchiveSubtab = ['bounty', 'wrapped', 'advent2026'].includes(subtab) ? subtab : 'bounty';
   renderEventsArchiveTab();
 }
 
 function renderEventsArchiveTab(simData = null) {
   const sim = simData || runChronologicalSimulation();
-  ['monthly2027', 'wrapped', 'advent2026', 'spotify2026'].forEach(k => {
+  ['bounty', 'wrapped', 'advent2026'].forEach(k => {
     const panel = document.getElementById(`eventsSub-${k}`);
     const btn = document.getElementById(`eventsSubBtn-${k}`);
     if (panel) panel.classList.toggle('hidden', k !== currentEventsArchiveSubtab);
@@ -79,118 +79,993 @@ function renderEventsArchiveTab(simData = null) {
     }
   });
 
-  if (currentEventsArchiveSubtab === 'monthly2027') {
-    renderMonthlyEvent2027Panel();
+  if (currentEventsArchiveSubtab === 'bounty') {
+    renderBountyHuntTab(sim);
   } else if (currentEventsArchiveSubtab === 'wrapped') {
     renderWrappedStats(sim.sortedLeaderboard);
   } else if (currentEventsArchiveSubtab === 'advent2026') {
     renderArchive2026Advent();
-  } else if (currentEventsArchiveSubtab === 'spotify2026') {
-    renderArchive2026Spotify();
   }
 }
 
-// ================= EVENT MIESIĄCA (2027) — UNIWERSALNY SLOT =================
-function renderMonthlyEvent2027Panel() {
-  const container = document.getElementById('monthlyEvent2027Container');
-  if (!container) return;
+// ================= SILNIK AUTOMATYCZNEGO BOUNTY HUNT (30 WYZWAŃ) =================
+const BOUNTY_CAT_STYLES = {
+  IRL:     'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  RANKING: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  VERSUS:  'bg-rose-500/15 text-rose-300 border-rose-500/35',
+  '2V2':   'bg-purple-500/15 text-purple-300 border-purple-500/35',
+  ZAKŁADY: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+  MIX:     'bg-indigo-500/15 text-indigo-300 border-indigo-500/35'
+};
 
-  const s27 = ensureSeason2027State();
-  const events = s27.monthlyEvents || [];
-  const activeEv = events.find(e => e.status === 'ACTIVE') || null;
-  const pastEvs = events.filter(e => e.status !== 'ACTIVE');
+const BOUNTY_TIER_CRATE_ID = {
+  COMMON: 'crate_common',
+  RARE:   'crate_rare',
+  EPIC:   'crate_epic'
+};
 
-  let activeHtml = '';
-  if (!activeEv) {
-    activeHtml = `
-      <div class="bg-zinc-900/80 border border-indigo-500/30 rounded-2xl p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">SEZON 2027</span>
-            <h3 class="text-lg font-extrabold text-white mt-1.5">Brak aktywnego Eventu Miesiąca</h3>
-            <p class="text-xs text-zinc-400 mt-1">Admin może w dowolnym momencie uruchomić nowy Event Miesiąca z jednego z 4 gotowych szablonów (Wyzwanie IRL, Turniej Typera, Sprint 2v2, Event/Quiz Ekipy).</p>
-          </div>
-          <button type="button" onclick="openAdminPinModal(() => openAdminEditorModal('events2027'))" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">
-            Skonfiguruj w Panelu Admina →
-          </button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-zinc-800/80">
-          ${Object.values(EVENT_MONTH_TEMPLATES).map(tpl => `
-            <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 space-y-1.5">
-              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${tpl.badge}">${escapeHtml(tpl.name)}</span>
-              <p class="text-[11px] text-zinc-400 leading-snug pt-1">${escapeHtml(tpl.defaultDesc)}</p>
-              <div class="text-[10px] font-mono text-zinc-500">${escapeHtml(tpl.defaultPrize)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  } else {
-    const tpl = EVENT_MONTH_TEMPLATES[activeEv.templateId] || EVENT_MONTH_TEMPLATES.IRL_CHALLENGE;
-    const rows = (appState.members || []).map(m => ({
-      member: m,
-      score: Number(activeEv.scores?.[m.id]) || 0
-    })).sort((a, b) => b.score - a.score);
+function getBountyChallengeById(challengeId) {
+  return BOUNTY_CHALLENGES_POOL.find(c => c.id === challengeId) || null;
+}
 
-    const rowsHtml = rows.map((r, idx) => `
-      <div class="bg-zinc-950/80 border ${idx === 0 && r.score > 0 ? 'border-amber-400/50' : 'border-zinc-800'} rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-6 text-xs font-mono font-bold ${idx === 0 ? 'text-amber-400' : (idx === 1 ? 'text-zinc-300' : (idx === 2 ? 'text-orange-400' : 'text-zinc-500'))}">${String(idx + 1).padStart(2, '0')}</span>
-          ${renderAvatarHtml(r.member, { size: 'sm', showFrame: true })}
-          <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(r.member.name)}</span>
-        </div>
-        <span class="text-sm font-mono font-extrabold ${r.score > 0 ? 'text-emerald-400' : 'text-zinc-500'}">${r.score} ${escapeHtml(activeEv.unit || tpl.unit || 'pkt')}</span>
-      </div>
-    `).join('');
+function ensureBountyState() {
+  if (!appState.bountySystem || typeof appState.bountySystem !== 'object') {
+    appState.bountySystem = {
+      enabled: true,
+      slotCount: 3,
+      selectionMode: 'MIX_TIERS',
+      activeSlots: [],
+      completedHistory: []
+    };
+  }
+  const bs = appState.bountySystem;
+  if (typeof bs.enabled !== 'boolean') bs.enabled = true;
+  const sc = parseInt(bs.slotCount, 10);
+  bs.slotCount = (Number.isFinite(sc) && sc >= 1 && sc <= 5) ? sc : 3;
+  bs.selectionMode = bs.selectionMode === 'FULL_RANDOM' ? 'FULL_RANDOM' : 'MIX_TIERS';
+  if (!Array.isArray(bs.activeSlots)) bs.activeSlots = [];
+  if (!Array.isArray(bs.completedHistory)) bs.completedHistory = [];
+  return bs;
+}
 
-    activeHtml = `
-      <div class="bg-zinc-900/90 border border-indigo-500/45 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-800 pb-4">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${tpl.badge}">${escapeHtml(tpl.name)}</span>
-              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">AKTYWNY • ${escapeHtml(activeEv.monthLabel || '2027')}</span>
-            </div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(activeEv.title)}</h3>
-            <p class="text-xs text-zinc-400">${escapeHtml(activeEv.desc || tpl.defaultDesc)}</p>
-          </div>
-          <div class="bg-zinc-950/90 border border-amber-500/30 rounded-xl px-3.5 py-2 text-xs max-w-xs">
-            <div class="text-[10px] font-bold uppercase text-amber-300">Pula Nagród</div>
-            <div class="text-[11px] text-zinc-300 mt-0.5">${escapeHtml(activeEv.prizeDesc || tpl.defaultPrize)}</div>
-          </div>
-        </div>
-        <div class="space-y-2">${rowsHtml}</div>
-      </div>
-    `;
+function parseMmSsToSeconds(durationStr) {
+  const parts = String(durationStr || '').trim().split(':').map(x => parseInt(x, 10));
+  if (parts.length < 2 || parts.some(x => !Number.isFinite(x) || x < 0)) return 0;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
+}
+
+function pickRandomBountyChallenge(excludeActiveIds, preferredTier = null, recentCompletedIds = []) {
+  const activeSet = new Set(excludeActiveIds || []);
+  const recentSet = new Set((recentCompletedIds || []).slice(0, 12));
+
+  let candidates = BOUNTY_CHALLENGES_POOL.filter(c =>
+    !activeSet.has(c.id) && (!preferredTier || c.tier === preferredTier)
+  );
+  if (candidates.length === 0) {
+    candidates = BOUNTY_CHALLENGES_POOL.filter(c => !activeSet.has(c.id));
+  }
+  const freshCandidates = candidates.filter(c => !recentSet.has(c.id));
+  const pool = freshCandidates.length > 0 ? freshCandidates : candidates;
+  if (pool.length === 0) return BOUNTY_CHALLENGES_POOL[0];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function getPreferredTierForSlotIndex(slotIdx, activeSlots, selectionMode) {
+  if (selectionMode !== 'MIX_TIERS') return null;
+  const order = ['COMMON', 'RARE', 'EPIC'];
+  const counts = { COMMON: 0, RARE: 0, EPIC: 0 };
+  (activeSlots || []).forEach(sl => {
+    const ch = getBountyChallengeById(sl.challengeId);
+    if (ch && counts[ch.tier] !== undefined) counts[ch.tier] += 1;
+  });
+  const desired = order[slotIdx % order.length];
+  if (counts[desired] === 0) return desired;
+  order.sort((a, b) => counts[a] - counts[b]);
+  return order[0];
+}
+
+function createBountySlot(challengeId, slotIndex = 0) {
+  const ch = getBountyChallengeById(challengeId) || BOUNTY_CHALLENGES_POOL[0];
+  const sim = runChronologicalSimulation();
+  const baselineStats = {};
+  (sim.sortedLeaderboard || []).forEach(r => {
+    baselineStats[r.member.id] = { elo: Math.round(r.elo * 10) / 10 };
+  });
+
+  return {
+    instanceId: 'bty_' + Date.now() + '_' + slotIndex + '_' + Math.random().toString(36).slice(2, 6),
+    challengeId: ch.id,
+    rewardTier: ch.tier,
+    startedAt: Date.now(),
+    startedAtLabel: formatNowTimestamp(),
+    startedDate: getPolandDateString(),
+    seenEventIds: (appState.events || []).map(e => String(e.id)).filter(Boolean),
+    seenMatch2v2Ids: (appState.league2v2?.matchLog || []).map(m => String(m.id)).filter(Boolean),
+    seenResolvedMarketIds: (appState.markets || []).filter(m => m && m.status === 'RESOLVED').map(m => String(m.id)).filter(Boolean),
+    seenResolvedBetIds: (appState.bets || []).filter(b => b && b.status === 'RESOLVED').map(b => String(b.id)).filter(Boolean),
+    baselineStats
+  };
+}
+
+function ensureActiveBountySlots() {
+  const bs = ensureBountyState();
+  let changed = false;
+
+  const beforeLen = bs.activeSlots.length;
+  bs.activeSlots = bs.activeSlots.filter(sl => sl && getBountyChallengeById(sl.challengeId));
+  if (bs.activeSlots.length !== beforeLen) changed = true;
+
+  if (bs.activeSlots.length > bs.slotCount) {
+    bs.activeSlots = bs.activeSlots.slice(0, bs.slotCount);
+    changed = true;
   }
 
-  const historyHtml = pastEvs.length === 0 ? '' : `
-    <div class="space-y-3 pt-2">
-      <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Zakończone Eventy Miesiąca 2027 (${pastEvs.length})</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        ${pastEvs.map(ev => {
-          const tpl = EVENT_MONTH_TEMPLATES[ev.templateId] || EVENT_MONTH_TEMPLATES.IRL_CHALLENGE;
-          const top3 = (appState.members || [])
-            .map(m => ({ name: m.name, score: Number(ev.scores?.[m.id]) || 0 }))
-            .filter(x => x.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 3);
+  const recentIds = (bs.completedHistory || []).map(h => h.challengeId);
+  while (bs.activeSlots.length < bs.slotCount) {
+    const idx = bs.activeSlots.length;
+    const activeIds = bs.activeSlots.map(s => s.challengeId);
+    const prefTier = getPreferredTierForSlotIndex(idx, bs.activeSlots, bs.selectionMode);
+    const picked = pickRandomBountyChallenge(activeIds, prefTier, recentIds);
+    bs.activeSlots.push(createBountySlot(picked.id, idx));
+    changed = true;
+  }
+
+  return changed;
+}
+
+function getNewEventsForSlot(slot) {
+  const seen = new Set(Array.isArray(slot.seenEventIds) ? slot.seenEventIds : []);
+  return (appState.events || [])
+    .filter(ev => ev && ev.id && !seen.has(String(ev.id)))
+    .sort((a, b) => {
+      if (a.date !== b.date) return String(a.date).localeCompare(String(b.date));
+      return String(a.id).localeCompare(String(b.id));
+    });
+}
+
+function getNew2v2MatchesForSlot(slot) {
+  const seen = new Set(Array.isArray(slot.seenMatch2v2Ids) ? slot.seenMatch2v2Ids : []);
+  return (appState.league2v2?.matchLog || [])
+    .filter(m => m && m.id && !seen.has(String(m.id)))
+    .sort((a, b) => String(a.timestamp || a.date || '').localeCompare(String(b.timestamp || b.date || '')) || String(a.id).localeCompare(String(b.id)));
+}
+
+function getNewResolvedMarketsForSlot(slot) {
+  const seen = new Set(Array.isArray(slot.seenResolvedMarketIds) ? slot.seenResolvedMarketIds : []);
+  return (appState.markets || [])
+    .filter(mkt => mkt && mkt.id && mkt.status === 'RESOLVED' && !seen.has(String(mkt.id)))
+    .sort((a, b) => {
+      const ta = Number(a.resolvedOrder) || Date.parse(a.resolvedAt || '') || 0;
+      const tb = Number(b.resolvedOrder) || Date.parse(b.resolvedAt || '') || 0;
+      if (ta !== tb) return ta - tb;
+      return String(a.id).localeCompare(String(b.id));
+    });
+}
+
+function get2v2MemberPerspective(match, memberId) {
+  const slots = [
+    { data: match.w1, won: true, partner: match.w2 },
+    { data: match.w2, won: true, partner: match.w1 },
+    { data: match.l1, won: false, partner: match.l2 },
+    { data: match.l2, won: false, partner: match.l1 }
+  ];
+  for (const s of slots) {
+    if (!s.data || !s.data.name) continue;
+    const mObj = findMemberFor2v2Nick(s.data.name);
+    if (mObj && String(mObj.id) === String(memberId)) {
+      const allDmgs = [match.w1, match.w2, match.l1, match.l2].map(x => Number(x?.dmg) || 0);
+      const maxDmg = Math.max(0, ...allDmgs);
+      return {
+        won: s.won,
+        myDmg: Number(s.data.dmg) || 0,
+        partnerDmg: Number(s.partner?.dmg) || 0,
+        partnerName: String(s.partner?.name || '').trim(),
+        champ: String(s.data.champ || '').trim(),
+        isTopDmg: (Number(s.data.dmg) || 0) > 0 && (Number(s.data.dmg) || 0) === maxDmg,
+        delta: Number(match.delta) || 0,
+        durationSec: parseMmSsToSeconds(match.duration)
+      };
+    }
+  }
+  return null;
+}
+
+function evaluateBountyChallengeForMember(slot, challenge, memberId, simData = null) {
+  const sim = simData || runChronologicalSimulation();
+  const target = Number(challenge.target) || 1;
+  const newEvs = getNewEventsForSlot(slot);
+  const new2v2 = getNew2v2MatchesForSlot(slot);
+  const newMkts = getNewResolvedMarketsForSlot(slot);
+
+  const nonTransferModes = new Set(['VERSUS', 'COOP', 'RANKING']);
+  const wrap = (done, value, progressText = null, scoreTiebreak = value) => ({
+    done: Boolean(done),
+    value,
+    target,
+    progressPct: done ? 100 : Math.min(99, Math.max(0, Math.round((Math.max(0, Number(value) || 0) / (target || 1)) * 100))),
+    progressText: progressText || `${Math.min(value, target)} / ${target} ${challenge.unit || ''}`.trim(),
+    scoreTiebreak: Number(scoreTiebreak) || 0
+  });
+
+  switch (challenge.id) {
+    case 'c_irl_no_org_win': {
+      let hit = 0;
+      for (const ev of newEvs) {
+        if (ev.category !== 'IRL_SPORT' || !ev.organizerId || String(ev.organizerId) === String(memberId)) continue;
+        if (ev.mode === 'VERSUS' && (ev.winners || []).includes(memberId)) hit = 1;
+        else if (ev.mode === 'RANKING') {
+          const calc = sim.eventComputedMap?.[ev.id];
+          if (calc?.rankingPlaces?.[memberId] === 1) hit = 1;
+        }
+      }
+      return wrap(hit >= 1, hit, hit >= 1 ? 'Ukończono!' : '0 / 1 wygr.');
+    }
+
+    case 'c_ranking_podium_exact2': {
+      let cnt = 0;
+      for (const ev of newEvs) {
+        if (ev.mode !== 'RANKING') continue;
+        const calc = sim.eventComputedMap?.[ev.id];
+        const n = (calc?.rankingOrder || []).length;
+        if (n >= 4 && calc.rankingPlaces?.[memberId] === 2 && (calc.placeCounts?.[2] || 0) === 1) cnt++;
+      }
+      return wrap(cnt >= 2, cnt);
+    }
+
+    case 'c_2v2_support_carry': {
+      let bestRatio = 0, done = false;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (!p || !p.won || p.myDmg <= 0 || p.partnerDmg <= 0) continue;
+        if (p.myDmg < p.partnerDmg * 0.5) {
+          done = true;
+          bestRatio = Math.max(bestRatio, p.partnerDmg / p.myDmg);
+        }
+      }
+      return wrap(done, done ? 1 : 0, done ? 'Ukończono!' : '0 / 1 mecz (<50% DMG)', bestRatio);
+    }
+
+    case 'c_2v2_top_dmg_loss': {
+      let bestDmg = 0, done = false;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (p && !p.won && p.isTopDmg) {
+          done = true;
+          bestDmg = Math.max(bestDmg, p.myDmg);
+        }
+      }
+      return wrap(done, done ? 1 : 0, done ? `Top DMG ${bestDmg.toLocaleString('pl-PL')}` : '0 / 1 mecz', bestDmg);
+    }
+
+    case 'c_bet_parimutuel_solo': {
+      let done = false, bestFactor = 0;
+      for (const mkt of newMkts) {
+        if (mkt.mode !== 'PARIMUTUEL') continue;
+        const wagers = mkt.wagers || [];
+        if (wagers.length < 3) continue;
+        const myW = wagers.find(w => w.memberId === memberId && w.optionId === mkt.winningOptionId);
+        if (!myW) continue;
+        const winCount = wagers.filter(w => w.optionId === mkt.winningOptionId).length;
+        if (winCount / wagers.length <= (1 / 3) + 1e-9) {
+          done = true;
+          bestFactor = Math.max(bestFactor, wagers.length / Math.max(1, winCount));
+        }
+      }
+      return wrap(done, done ? 1 : 0, done ? 'Ukończono!' : '0 / 1 kupon', bestFactor);
+    }
+
+    case 'c_bet_two_in_row_170': {
+      let run = 0, maxRun = 0;
+      for (const mkt of newMkts) {
+        if (mkt.mode !== 'AI_HOUSE') continue;
+        const myW = (mkt.wagers || []).find(w => w.memberId === memberId);
+        if (!myW) continue;
+        const opt = (mkt.options || []).find(o => o.id === myW.optionId);
+        const odds = Number(opt?.odds) || 0;
+        if (myW.optionId === mkt.winningOptionId && !myW.freebet && odds >= 1.70) {
+          run++;
+          if (run > maxRun) maxRun = run;
+        } else {
+          run = 0;
+        }
+      }
+      return wrap(maxRun >= 2, maxRun, `${Math.min(maxRun, 2)} / 2 z rzędu`);
+    }
+
+    case 'c_chill_marathon': {
+      let mins = 0;
+      for (const ev of newEvs) {
+        if (ev.category !== 'IRL_CHILL') continue;
+        const inEv = (ev.winners || []).includes(memberId) || (ev.losers || []).includes(memberId) || (ev.rankingOrder || []).includes(memberId);
+        if (inEv) mins += Math.min(240, Math.max(0, Number(ev.duration) || 0));
+      }
+      return wrap(mins >= 360, mins, `${mins} / 360 min`);
+    }
+
+    case 'c_online_revenge': {
+      const lostTo = new Set();
+      let hadLoss = false, gotRevenge = false;
+      for (const ev of newEvs) {
+        if (ev.mode !== 'VERSUS') continue;
+        if ((ev.losers || []).includes(memberId)) {
+          hadLoss = true;
+          (ev.winners || []).forEach(w => lostTo.add(w));
+        } else if ((ev.winners || []).includes(memberId)) {
+          if ((ev.losers || []).some(l => lostTo.has(l))) gotRevenge = true;
+        }
+      }
+      const val = gotRevenge ? 2 : (hadLoss ? 1 : 0);
+      return wrap(gotRevenge, val, gotRevenge ? 'Rewanż zaliczony!' : (hadLoss ? '1 / 2 (czas na rewanż)' : '0 / 2'));
+    }
+
+    case 'c_bet_creator_popular': {
+      let maxOthers = 0, done = false;
+      for (const mkt of newMkts) {
+        if (String(mkt.creatorId || '') !== String(memberId) || mkt.mode !== 'AI_HOUSE') continue;
+        const others = new Set((mkt.wagers || []).filter(w => String(w.memberId) !== String(memberId)).map(w => String(w.memberId))).size;
+        if (others > maxOthers) maxOthers = others;
+        if (others >= 3) done = true;
+      }
+      return wrap(done, done ? 1 : 0, done ? 'Ukończono!' : `Max: ${maxOthers}/3 innych graczy`, maxOthers);
+    }
+
+    case 'c_2v2_marathon_win': {
+      let bestSec = 0, done = false;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (!p || !p.won) continue;
+        if (p.durationSec > bestSec) bestSec = p.durationSec;
+        if (p.durationSec >= 1500) done = true;
+      }
+      const mins = Math.floor(bestSec / 60);
+      return wrap(done, done ? 1 : 0, done ? `Wygrana ${mins} min!` : `Najdł. wygrana: ${mins}/25 min`, bestSec);
+    }
+
+    case 'r_upset_main_50': {
+      let bestGap = 0, done = false;
+      for (const ev of newEvs) {
+        if (ev.mode !== 'VERSUS' || !(ev.winners || []).includes(memberId)) continue;
+        const calc = sim.eventComputedMap?.[ev.id];
+        if (!calc || calc.isCoop) continue;
+        const gap = (Number(calc.avgLoseElo) || 0) - (Number(calc.avgWinElo) || 0);
+        if (gap > bestGap) bestGap = gap;
+        if (gap >= 50) done = true;
+      }
+      return wrap(done, done ? 1 : 0, done ? `Upset +${Math.round(bestGap)} PC!` : `Największy: ${Math.round(bestGap)}/50 PC`, bestGap);
+    }
+
+    case 'r_ranking_clean_sweep': {
+      let done = false, bestGap = 0;
+      for (const ev of newEvs) {
+        if (ev.mode !== 'RANKING') continue;
+        const calc = sim.eventComputedMap?.[ev.id];
+        const ord = calc?.rankingOrder || [];
+        if (ord.length < 4 || calc.rankingPlaces?.[memberId] !== 1 || (calc.placeCounts?.[1] || 0) !== 1) continue;
+        const pre = calc.preRatings || {};
+        const sortedByPre = [...ord].sort((a, b) => (Number(pre[b]) || 1000) - (Number(pre[a]) || 1000));
+        if (sortedByPre[0] !== memberId && sortedByPre[1] !== memberId) {
+          done = true;
+          bestGap = Math.max(bestGap, (Number(pre[sortedByPre[0]]) || 1000) - (Number(pre[memberId]) || 1000));
+        }
+      }
+      return wrap(done, done ? 1 : 0, done ? 'Ukończono!' : '0 / 1 #1 spoza TOP 2 PC', bestGap);
+    }
+
+    case 'r_2v2_underdog_delta': {
+      let bestDelta = 0;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (p && p.won && p.delta > bestDelta) bestDelta = p.delta;
+      }
+      return wrap(bestDelta >= 20, bestDelta, `${bestDelta} / 20 ELO`, bestDelta);
+    }
+
+    case 'r_2v2_champ_hattrick': {
+      const champs = new Set();
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (p && p.won && p.champ && p.champ !== '-') champs.add(p.champ.toLowerCase());
+      }
+      return wrap(champs.size >= 3, champs.size, `${champs.size} / 3 champ.`);
+    }
+
+    case 'r_2v2_dmg_120k': {
+      let bestDmg = 0;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (p && p.won && p.myDmg > bestDmg) bestDmg = p.myDmg;
+      }
+      return wrap(bestDmg >= 120000, bestDmg, `${bestDmg.toLocaleString('pl-PL')} / 120 000 DMG`, bestDmg);
+    }
+
+    case 'r_bet_underdog_280': {
+      let bestOdds = 0;
+      for (const mkt of newMkts) {
+        if (mkt.mode !== 'AI_HOUSE') continue;
+        const myW = (mkt.wagers || []).find(w => w.memberId === memberId && w.optionId === mkt.winningOptionId);
+        if (!myW || myW.oddsBoost) continue;
+        const opt = (mkt.options || []).find(o => o.id === myW.optionId);
+        const odds = Number(opt?.odds) || 0;
+        if (odds > bestOdds) bestOdds = odds;
+      }
+      const done = bestOdds >= 2.80;
+      return wrap(done, done ? 1 : 0, done ? `Trafiono ${bestOdds.toFixed(2)}x!` : `Najwyższy: ${bestOdds.toFixed(2)} / 2.80x`, bestOdds);
+    }
+
+    case 'r_bet_double_hit_same_day': {
+      const byDate = {};
+      for (const ev of newEvs) {
+        if (ev.category !== 'BET_ELO' && ev.mode !== 'BET_TRANSFER') continue;
+        const d = ev.customDeltas?.[memberId];
+        if (d === undefined) continue;
+        const dt = String(ev.date || '');
+        if (!byDate[dt]) byDate[dt] = { wins: 0, net: 0 };
+        const val = Number(d) || 0;
+        byDate[dt].net = Math.round((byDate[dt].net + val) * 10) / 10;
+        if (val > 0) byDate[dt].wins += 1;
+      }
+      let bestNet = 0, done = false;
+      Object.values(byDate).forEach(rec => {
+        if (rec.wins >= 2 && rec.net > bestNet) bestNet = rec.net;
+        if (rec.wins >= 2 && rec.net >= 40) done = true;
+      });
+      return wrap(done, bestNet, done ? `+${bestNet.toFixed(1)} PC w 1 dzień!` : `Dublet: +${bestNet.toFixed(1)} / 40 PC`, bestNet);
+    }
+
+    case 'r_irl_triple_cat': {
+      const validCats = new Set(['IRL_SPORT', 'IRL_CHILL', 'ONLINE_GAMING', 'IRL_TRIP']);
+      const cats = new Set();
+      let hasWin = false;
+      for (const ev of newEvs) {
+        if (!validCats.has(ev.category) || !nonTransferModes.has(ev.mode)) continue;
+        const inEv = (ev.winners || []).includes(memberId) || (ev.losers || []).includes(memberId) || (ev.rankingOrder || []).includes(memberId);
+        if (!inEv) continue;
+        cats.add(ev.category);
+        if (ev.mode === 'VERSUS' && (ev.winners || []).includes(memberId)) hasWin = true;
+        else if (ev.mode === 'RANKING') {
+          const calc = sim.eventComputedMap?.[ev.id];
+          if ((calc?.rankingPlaces?.[memberId] || 99) <= 2) hasWin = true;
+        }
+      }
+      const val = Math.min(3, cats.size) + (hasWin ? 1 : 0);
+      return wrap(cats.size >= 3 && hasWin, val, `${Math.min(3, cats.size)}/3 kat. • wygr.: ${hasWin ? 'TAK' : 'NIE'}`);
+    }
+
+    case 'r_organizer_crowd': {
+      let cnt = 0;
+      for (const ev of newEvs) {
+        if (!nonTransferModes.has(ev.mode) || String(ev.organizerId || '') !== String(memberId)) continue;
+        const pCount = ev.mode === 'RANKING' ? (ev.rankingOrder || []).length : ((ev.winners || []).length + (ev.losers || []).length);
+        if (pCount >= 4) cnt++;
+      }
+      return wrap(cnt >= 2, cnt, `${cnt} / 2 eventy (4+ os.)`);
+    }
+
+    case 'r_2v2_partner_switch': {
+      const partners = new Set();
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (p && p.won && p.partnerName) partners.add(p.partnerName.toLowerCase());
+      }
+      return wrap(partners.size >= 2, partners.size, `${partners.size} / 2 partnerów`);
+    }
+
+    case 'r_bet_creator_house_win': {
+      let bestComm = 0;
+      for (const ev of newEvs) {
+        if (ev.creatorCommission && String(ev.creatorCommission.memberId) === String(memberId)) {
+          const amt = Number(ev.creatorCommission.amount) || 0;
+          if (amt > bestComm) bestComm = amt;
+        }
+      }
+      return wrap(bestComm >= 8, bestComm, `${bestComm.toFixed(1)} / 8.0 PC`, bestComm);
+    }
+
+    case 'r_bounce_back_2w': {
+      let lossRun = 0, hadTwoLosses = false, winAfter = 0, bestStep = 0;
+      for (const ev of newEvs) {
+        let outcome = null;
+        if (ev.category === 'BET_ELO' || ev.mode === 'BET_TRANSFER') {
+          if (ev.customDeltas?.[memberId] === undefined) continue;
+          const d = Number(ev.customDeltas[memberId]) || 0;
+          if (d > 0) outcome = 'W'; else if (d < 0) outcome = 'L';
+        } else if (ev.mode === 'VERSUS') {
+          if ((ev.winners || []).includes(memberId)) outcome = 'W';
+          else if ((ev.losers || []).includes(memberId)) outcome = 'L';
+        } else if (ev.mode === 'RANKING') {
+          const calc = sim.eventComputedMap?.[ev.id];
+          if (!(ev.rankingOrder || []).includes(memberId)) continue;
+          const sk = calc?.rankingSkillDeltas?.[memberId] || 0;
+          if (sk > 0) outcome = 'W'; else if (sk < 0) outcome = 'L';
+        }
+        if (!outcome) continue;
+        if (outcome === 'L') {
+          lossRun++;
+          if (lossRun >= 2) { hadTwoLosses = true; winAfter = 0; }
+          bestStep = Math.max(bestStep, hadTwoLosses ? 2 : lossRun);
+        } else {
+          lossRun = 0;
+          if (hadTwoLosses) {
+            winAfter++;
+            bestStep = Math.max(bestStep, 2 + Math.min(2, winAfter));
+          }
+        }
+      }
+      return wrap(bestStep >= 4, bestStep, bestStep >= 4 ? 'Powrót zaliczony!' : (hadTwoLosses ? `Seria W: ${winAfter}/2 (po 2L)` : `Porażki: ${lossRun}/2`));
+    }
+
+    case 'e_2v2_streak_4': {
+      let run = 0, maxRun = 0;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (!p) continue;
+        if (p.won) { run++; if (run > maxRun) maxRun = run; }
+        else run = 0;
+      }
+      return wrap(maxRun >= 4, maxRun, `${Math.min(maxRun, 4)} / 4 W z rzędu`);
+    }
+
+    case 'e_bet_streak_4': {
+      let run = 0, maxRun = 0;
+      for (const ev of newEvs) {
+        if (ev.category !== 'BET_ELO' && ev.mode !== 'BET_TRANSFER') continue;
+        if (ev.customDeltas?.[memberId] === undefined) continue;
+        const d = Number(ev.customDeltas[memberId]) || 0;
+        if (d > 0) { run++; if (run > maxRun) maxRun = run; }
+        else if (d < 0) run = 0;
+      }
+      return wrap(maxRun >= 4, maxRun, `${Math.min(maxRun, 4)} / 4 W z rzędu`);
+    }
+
+    case 'e_main_upset_100': {
+      let bestGap = 0, done = false;
+      for (const ev of newEvs) {
+        const calc = sim.eventComputedMap?.[ev.id];
+        if (!calc) continue;
+        if (ev.mode === 'VERSUS' && (ev.winners || []).includes(memberId) && !calc.isCoop) {
+          const gap = (Number(calc.avgLoseElo) || 0) - (Number(calc.avgWinElo) || 0);
+          if (gap > bestGap) bestGap = gap;
+          if (gap >= 100) done = true;
+        } else if (ev.mode === 'RANKING' && calc.rankingPlaces?.[memberId] === 1 && (calc.placeCounts?.[1] || 0) === 1 && (calc.rankingOrder || []).length >= 3) {
+          const pre = calc.preRatings || {};
+          const myPre = Number(pre[memberId]) || START_ELO;
+          const maxOpp = Math.max(...calc.rankingOrder.filter(x => x !== memberId).map(x => Number(pre[x]) || START_ELO));
+          const gap = maxOpp - myPre;
+          if (gap > bestGap) bestGap = gap;
+          if (gap >= 100) done = true;
+        }
+      }
+      return wrap(done, done ? 1 : 0, done ? `Goliat pokonany (+${Math.round(bestGap)} PC)!` : `Największy: ${Math.round(bestGap)}/100 PC`, bestGap);
+    }
+
+    case 'e_bet_sniper_profit_120': {
+      let net = 0, wins = 0;
+      for (const ev of newEvs) {
+        if (ev.category !== 'BET_ELO' && ev.mode !== 'BET_TRANSFER') continue;
+        if (ev.customDeltas?.[memberId] === undefined) continue;
+        const d = Number(ev.customDeltas[memberId]) || 0;
+        net = Math.round((net + d) * 10) / 10;
+        if (d > 0) wins++;
+      }
+      const done = net >= 120 && wins >= 3;
+      return wrap(done, Math.max(0, net), `${net >= 0 ? '+' : ''}${net.toFixed(1)} / +120 PC (${wins}/3 W)`, net);
+    }
+
+    case 'e_2v2_dmg_160k': {
+      let bestDmg = 0;
+      for (const m of new2v2) {
+        const p = get2v2MemberPerspective(m, memberId);
+        if (p && p.durationSec >= 900 && p.myDmg > bestDmg) bestDmg = p.myDmg;
+      }
+      return wrap(bestDmg >= 160000, bestDmg, `${bestDmg.toLocaleString('pl-PL')} / 160 000 DMG`, bestDmg);
+    }
+
+    case 'e_iron_man_5': {
+      let games = 0, wins = 0, irl = 0;
+      for (const ev of newEvs) {
+        if (!nonTransferModes.has(ev.mode)) continue;
+        const cat = CATEGORIES[ev.category];
+        if (!cat) continue;
+        const inEv = (ev.winners || []).includes(memberId) || (ev.losers || []).includes(memberId) || (ev.rankingOrder || []).includes(memberId);
+        if (!inEv) continue;
+        games++;
+        if (cat.isIrl) irl++;
+        if (ev.mode === 'VERSUS' && (ev.winners || []).includes(memberId)) wins++;
+        else if (ev.mode === 'RANKING') {
+          const calc = sim.eventComputedMap?.[ev.id];
+          const n = (calc?.rankingOrder || []).length;
+          if (n > 0 && (calc?.rankingPlaces?.[memberId] || 99) <= Math.ceil(n / 2)) wins++;
+        }
+      }
+      const done = games >= 5 && wins >= 3 && irl >= 2;
+      return wrap(done, Math.min(games, 5), `${games}/5 gier • ${wins}/3 W • ${irl}/2 IRL`, games + wins);
+    }
+
+    case 'e_bet_underdog_380': {
+      let bestOdds = 0;
+      for (const mkt of newMkts) {
+        if (mkt.mode !== 'AI_HOUSE') continue;
+        const myW = (mkt.wagers || []).find(w => w.memberId === memberId && w.optionId === mkt.winningOptionId);
+        if (!myW || myW.oddsBoost) continue;
+        const opt = (mkt.options || []).find(o => o.id === myW.optionId);
+        const odds = Number(opt?.odds) || 0;
+        if (odds > bestOdds) bestOdds = odds;
+      }
+      const done = bestOdds >= 3.80;
+      return wrap(done, done ? 1 : 0, done ? `Trafiono ${bestOdds.toFixed(2)}x!` : `Najwyższy: ${bestOdds.toFixed(2)} / 3.80x`, bestOdds);
+    }
+
+    case 'e_climb_100_pc': {
+      const row = (sim.sortedLeaderboard || []).find(r => r.member.id === memberId);
+      const curElo = row ? row.elo : START_ELO;
+      const baseElo = Number(slot.baselineStats?.[memberId]?.elo);
+      const startElo = Number.isFinite(baseElo) ? baseElo : START_ELO;
+      const delta = Math.round((curElo - startElo) * 10) / 10;
+      return wrap(delta >= 100, Math.max(0, delta), `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} / +100 PC`, delta);
+    }
+
+    default:
+      return wrap(false, 0, '—');
+  }
+}
+
+function evaluateAndAwardBountiesInMemory() {
+  const bs = ensureBountyState();
+  const awarded = [];
+  if (!bs.enabled || !Array.isArray(appState.members) || appState.members.length === 0) return awarded;
+
+  ensureActiveBountySlots();
+  const sim = runChronologicalSimulation();
+  const eloById = {};
+  (sim.sortedLeaderboard || []).forEach(r => { eloById[r.member.id] = r.elo; });
+  const nowStamp = formatNowTimestamp();
+
+  for (let i = 0; i < bs.activeSlots.length; i++) {
+    const slot = bs.activeSlots[i];
+    const ch = getBountyChallengeById(slot.challengeId);
+    if (!ch) continue;
+
+    const grantKey = `bounty_${slot.instanceId}`;
+    const alreadyGranted = (appState.members || []).some(m =>
+      getPlayerInventory(m.id).some(it => it && it.grantKey === grantKey)
+    );
+    if (alreadyGranted) {
+      const recentIds = bs.completedHistory.map(h => h.challengeId);
+      const activeIds = bs.activeSlots.map(s => s.challengeId);
+      const prefTier = getPreferredTierForSlotIndex(i, bs.activeSlots.filter((_, k) => k !== i), bs.selectionMode);
+      const nextCh = pickRandomBountyChallenge(activeIds, prefTier, recentIds);
+      bs.activeSlots[i] = createBountySlot(nextCh.id, i);
+      continue;
+    }
+
+    const finishers = [];
+    for (const m of appState.members) {
+      const res = evaluateBountyChallengeForMember(slot, ch, m.id, sim);
+      if (res.done) {
+        finishers.push({ member: m, res, elo: eloById[m.id] || START_ELO });
+      }
+    }
+
+    if (finishers.length > 0) {
+      finishers.sort((a, b) =>
+        (b.res.scoreTiebreak - a.res.scoreTiebreak) ||
+        (a.elo - b.elo) ||
+        a.member.name.localeCompare(b.member.name)
+      );
+      const winner = finishers[0].member;
+      const crateId = BOUNTY_TIER_CRATE_ID[ch.tier] || 'crate_common';
+      const crateItem = createCrateInventoryItem(crateId, `Bounty: ${ch.title}`, nowStamp, { grantKey });
+      grantInventoryItemToMember(winner.id, crateItem);
+
+      bs.completedHistory.unshift({
+        instanceId: slot.instanceId,
+        challengeId: ch.id,
+        title: ch.title,
+        desc: ch.desc,
+        tier: ch.tier,
+        cat: ch.cat,
+        winnerId: winner.id,
+        winnerName: winner.name,
+        startedAtLabel: slot.startedAtLabel || '',
+        completedAtLabel: nowStamp,
+        tieCount: finishers.length
+      });
+      bs.completedHistory = bs.completedHistory.slice(0, 60);
+
+      pushInventoryFeedEntry(
+        winner.id,
+        winner.name,
+        `${ch.title} (${ch.tier} skrzynka)`,
+        'BOUNTY_COMPLETED'
+      );
+
+      const recentIds = bs.completedHistory.map(h => h.challengeId);
+      const otherActiveIds = bs.activeSlots.filter((_, k) => k !== i).map(s => s.challengeId);
+      const prefTier = getPreferredTierForSlotIndex(i, bs.activeSlots.filter((_, k) => k !== i), bs.selectionMode);
+      const nextCh = pickRandomBountyChallenge([...otherActiveIds, ch.id], prefTier, recentIds);
+      bs.activeSlots[i] = createBountySlot(nextCh.id, i);
+
+      awarded.push({
+        challenge: ch,
+        winnerId: winner.id,
+        winnerName: winner.name,
+        tier: ch.tier,
+        rewardLabel: `Skrzynka ${ch.tier}`,
+        nextTitle: nextCh.title
+      });
+    }
+  }
+
+  return awarded;
+}
+
+function notifyCompletedBounties(awardedList) {
+  if (!Array.isArray(awardedList) || awardedList.length === 0) return;
+  awardedList.forEach(a => {
+    showToast(`Bounty ukończone! ${a.winnerName} wykonał „${a.challenge.title}” i zgarnia ${a.rewardLabel}! Nowe wyzwanie: „${a.nextTitle}”.`, 'success');
+    sendDiscordWebhookNotification(
+      `Bounty Ukończone [${a.tier}]!`,
+      `**${a.winnerName}** jako pierwszy wykonał wyzwanie **„${a.challenge.title}”** i otrzymuje **${a.rewardLabel}**!\nNowe wyzwanie w puli: *${a.nextTitle}*.`,
+      a.tier === 'EPIC' ? 0xa855f7 : (a.tier === 'RARE' ? 0x0ea5e9 : 0x10b981)
+    );
+  });
+}
+
+async function initOrEvaluateBountiesOnLoad() {
+  const bs = ensureBountyState();
+  if (!bs.enabled || !Array.isArray(appState.members) || appState.members.length === 0) return false;
+  const slotsChanged = ensureActiveBountySlots();
+  const awarded = evaluateAndAwardBountiesInMemory();
+  if (slotsChanged || awarded.length > 0) {
+    await persistState();
+    if (awarded.length > 0) notifyCompletedBounties(awarded);
+    return true;
+  }
+  return false;
+}
+
+async function checkAndRunBountyEvaluation(options = {}) {
+  await ensureFreshStateBeforeWrite();
+  const slotsChanged = ensureActiveBountySlots();
+  const awarded = evaluateAndAwardBountiesInMemory();
+  if (slotsChanged || awarded.length > 0) {
+    await persistState();
+    renderAll();
+    if (awarded.length > 0) notifyCompletedBounties(awarded);
+    else if (!options.silent) showToast('Zaktualizowano aktywne sloty Bounty Hunt.', 'info');
+  } else if (!options.silent) {
+    showToast('Sprawdzono wszystkie aktywne wyzwania — nikt jeszcze nie ukończył kolejnego Bounty.', 'info');
+  }
+}
+
+function setBountyCatalogFilter(tier) {
+  currentBountyCatalogFilter = ['ALL', 'COMMON', 'RARE', 'EPIC'].includes(tier) ? tier : 'ALL';
+  renderBountyHuntTab();
+}
+
+function toggleBountyCatalogExpanded() {
+  isBountyCatalogExpanded = !isBountyCatalogExpanded;
+  renderBountyHuntTab();
+}
+
+function renderDashboardBountyStrip(simData = null) {
+  const host = document.getElementById('dashboardBountyStrip');
+  if (!host) return;
+  const bs = ensureBountyState();
+  if (!bs.enabled || !Array.isArray(bs.activeSlots) || bs.activeSlots.length === 0) {
+    host.innerHTML = '';
+    return;
+  }
+  const sim = simData || runChronologicalSimulation();
+  const myId = String(appConfig.myMemberId || '');
+
+  host.innerHTML = `
+    <div class="glass rounded-xl p-3.5 border border-amber-500/30 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Aktywne Bounty Hunt (automatyczne)</span>
+        <button type="button" onclick="switchTab('events'); switchEventsArchiveSubtab('bounty');" class="text-[11px] font-bold text-indigo-300 hover:underline">Zobacz szczegóły i postępy →</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        ${bs.activeSlots.slice(0, 3).map(sl => {
+          const ch = getBountyChallengeById(sl.challengeId);
+          if (!ch) return '';
+          const tMeta = CRATE_TIERS[ch.tier] || CRATE_TIERS.COMMON;
+          const myRes = myId ? evaluateBountyChallengeForMember(sl, ch, myId, sim) : null;
           return `
-            <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-2 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${tpl.badge}">${escapeHtml(tpl.name)}</span>
-                <span class="text-[10px] font-mono text-zinc-400">${escapeHtml(ev.monthLabel || '')} • Zakończony</span>
+            <div onclick="switchTab('events'); switchEventsArchiveSubtab('bounty');" class="bg-zinc-950/80 hover:bg-zinc-900/90 border ${tMeta.cardBorder} rounded-lg px-3 py-2 cursor-pointer transition space-y-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded border ${tMeta.badgeCls}">${ch.tier}</span>
+                <span class="text-[10px] font-mono text-zinc-400">${myRes ? escapeHtml(myRes.progressText) : ch.cat}</span>
               </div>
-              <div class="font-extrabold text-white text-sm">${escapeHtml(ev.title)}</div>
-              <div class="text-[11px] text-zinc-400">Podium: ${top3.length > 0 ? top3.map((x, i) => `#${i + 1} ${escapeHtml(x.name)} (${x.score})`).join(' • ') : 'Brak wyników'}</div>
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(ch.title)}</div>
             </div>
           `;
         }).join('')}
       </div>
     </div>
   `;
+}
 
-  container.innerHTML = activeHtml + historyHtml;
+function renderBountyHuntTab(simData = null) {
+  const container = document.getElementById('bountyHuntContainer');
+  if (!container) return;
+  const sim = simData || runChronologicalSimulation();
+  const bs = ensureBountyState();
+  const myId = String(appConfig.myMemberId || '');
+
+  const activeSlots = bs.activeSlots || [];
+  let activeHtml = '';
+
+  if (!bs.enabled) {
+    activeHtml = `
+      <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 text-center space-y-2">
+        <h3 class="text-base font-extrabold text-white">Bounty Hunt jest aktualnie wstrzymane</h3>
+        <p class="text-xs text-zinc-400">Admin może włączyć automatyczne wyzwania w Panelu Admina → 6. Bounty Hunt.</p>
+      </div>
+    `;
+  } else if (activeSlots.length === 0) {
+    activeHtml = `
+      <div class="bg-zinc-900/80 border border-amber-500/30 rounded-2xl p-6 text-center space-y-3">
+        <h3 class="text-base font-extrabold text-white">Brak wylosowanych wyzwań</h3>
+        <button type="button" onclick="checkAndRunBountyEvaluation({ silent: false })" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Wylosuj pierwsze Bounty</button>
+      </div>
+    `;
+  } else {
+    activeHtml = `
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${activeSlots.map((sl, idx) => {
+          const ch = getBountyChallengeById(sl.challengeId);
+          if (!ch) return '';
+          const tMeta = CRATE_TIERS[ch.tier] || CRATE_TIERS.COMMON;
+          const catCls = BOUNTY_CAT_STYLES[ch.cat] || BOUNTY_CAT_STYLES.MIX;
+
+          const ranked = (appState.members || []).map(m => ({
+            member: m,
+            res: evaluateBountyChallengeForMember(sl, ch, m.id, sim)
+          })).sort((a, b) => (b.res.progressPct - a.res.progressPct) || (b.res.scoreTiebreak - a.res.scoreTiebreak) || a.member.name.localeCompare(b.member.name));
+
+          const myEntry = myId ? ranked.find(r => String(r.member.id) === myId) : null;
+          const top3 = ranked.slice(0, 3);
+
+          const myProgressHtml = myEntry ? `
+            <div class="bg-indigo-950/35 border border-indigo-500/35 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-indigo-300">Twój postęp (${escapeHtml(myEntry.member.name)})</span>
+                <span class="font-mono font-bold text-white">${escapeHtml(myEntry.res.progressText)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-zinc-950 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-400 rounded-full" style="width:${myEntry.res.progressPct}%"></div>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <div class="bg-zinc-900/90 border ${tMeta.cardBorder} rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded border ${tMeta.badgeCls}">SKRZYNKA ${ch.tier}</span>
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${catCls}">${escapeHtml(ch.cat)}</span>
+                  </div>
+                  <span class="text-[10px] font-mono text-zinc-500">Slot #${idx + 1}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(ch.title)}</h3>
+                <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(ch.desc)}</p>
+                <div class="text-[10px] font-mono text-zinc-500">Aktywne od: ${escapeHtml(sl.startedAtLabel || sl.startedDate || '—')} • bez limitu czasu</div>
+              </div>
+
+              <div class="space-y-3">
+                ${myProgressHtml}
+                <div class="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Najbliżej celu (TOP 3)</div>
+                  ${top3.map(entry => `
+                    <div class="flex items-center gap-2 text-[11px]">
+                      ${renderAvatarHtml(entry.member, { size: 'xs', showFrame: true })}
+                      <span class="w-20 truncate font-bold text-white">${escapeHtml(entry.member.name)}</span>
+                      <div class="flex-1 h-1.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                        <div class="${entry.res.progressPct > 0 ? (ch.tier === 'EPIC' ? 'bg-purple-400' : (ch.tier === 'RARE' ? 'bg-sky-400' : 'bg-emerald-400')) : 'bg-zinc-800'} h-full rounded-full" style="width:${entry.res.progressPct}%"></div>
+                      </div>
+                      <span class="font-mono text-[10px] text-zinc-300 shrink-0">${escapeHtml(entry.res.progressText)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  const headerBar = `
+    <div class="bg-zinc-900/85 border border-amber-500/35 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">AUTOMATYCZNE • 30 WYZWAŃ</span>
+          <span class="text-[10px] font-mono text-zinc-400">Tryb: ${bs.selectionMode === 'MIX_TIERS' ? '1× COMMON / 1× RARE / 1× EPIC' : 'Pełny los z 30'}</span>
+        </div>
+        <p class="text-xs text-zinc-300">Wyzwania trwają bez limitu czasu, dopóki ktoś ich nie ukończy. Pierwszy gracz automatycznie zgarnia skrzynkę (<strong>COMMON</strong>, <strong>RARE</strong> lub <strong>EPIC</strong>), a w puste miejsce losuje się nowe wyzwanie. Przy jednoczesnym spełnieniu w tym samym meczu wygrywa wyższy wynik w wyzwaniu, potem niższe PC.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="checkAndRunBountyEvaluation({ silent: false })" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold transition">Sprawdź postęp</button>
+        <button type="button" onclick="openAdminPinModal(() => openAdminEditorModal('bounty'))" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition">Zarządzaj (Admin)</button>
+      </div>
+    </div>
+  `;
+
+  const history = bs.completedHistory || [];
+  const historyHtml = `
+    <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+      <h4 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Ukończone Bounty (${history.length})</h4>
+      ${history.length === 0
+        ? '<div class="text-xs text-zinc-500 bg-zinc-950/60 border border-zinc-800 rounded-lg p-4 text-center">Nikt jeszcze nie ukończył żadnego automatycznego wyzwania — pierwszy zgarnia skrzynkę!</div>'
+        : `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${history.slice(0, 12).map(h => {
+              const tMeta = CRATE_TIERS[h.tier] || CRATE_TIERS.COMMON;
+              const winMember = (appState.members || []).find(m => m.id === h.winnerId) || { name: h.winnerName || '?', color: '#6366f1' };
+              return `
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderAvatarHtml(winMember, { size: 'xs', showFrame: true })}
+                    <div class="min-w-0">
+                      <div class="font-bold text-white truncate">${escapeHtml(h.winnerName)} <span class="text-zinc-500 font-normal">→</span> ${escapeHtml(h.title)}</div>
+                      <div class="text-[10px] font-mono text-zinc-500">${escapeHtml(h.completedAtLabel || '')}</div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded border shrink-0 ${tMeta.badgeCls}">${h.tier}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>`
+      }
+    </div>
+  `;
+
+  const activeSet = new Set(activeSlots.map(s => s.challengeId));
+  const filteredPool = BOUNTY_CHALLENGES_POOL.filter(c => currentBountyCatalogFilter === 'ALL' || c.tier === currentBountyCatalogFilter);
+  const catalogHtml = `
+    <div class="glass rounded-xl p-5 border border-zinc-800 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="toggleBountyCatalogExpanded()" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300 hover:text-indigo-200 flex items-center gap-2">
+          <span>${isBountyCatalogExpanded ? '▾' : '▸'} Katalog wszystkich 30 wyzwań</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">10 COMMON • 12 RARE • 8 EPIC</span>
+        </button>
+        ${isBountyCatalogExpanded ? `
+          <div class="flex flex-wrap gap-1 text-[11px]">
+            ${['ALL', 'COMMON', 'RARE', 'EPIC'].map(t => `
+              <button type="button" onclick="setBountyCatalogFilter('${t}')" class="px-2.5 py-1 rounded-lg font-bold transition ${currentBountyCatalogFilter === t ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'}">${t === 'ALL' ? 'Wszystkie (30)' : t}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+      ${isBountyCatalogExpanded ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2 border-t border-zinc-800/80">
+          ${filteredPool.map((ch, idx) => {
+            const tMeta = CRATE_TIERS[ch.tier] || CRATE_TIERS.COMMON;
+            const catCls = BOUNTY_CAT_STYLES[ch.cat] || BOUNTY_CAT_STYLES.MIX;
+            const isAct = activeSet.has(ch.id);
+            return `
+              <div class="bg-zinc-950/80 border ${isAct ? 'border-amber-400/60 ring-1 ring-amber-400/30' : 'border-zinc-800'} rounded-xl p-3 space-y-1.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <div class="flex items-center gap-1">
+                    <span class="text-[9px] font-mono font-extrabold px-1.5 py-0.2 rounded border ${tMeta.badgeCls}">${ch.tier}</span>
+                    <span class="text-[9px] font-mono px-1.5 py-0.2 rounded border ${catCls}">${escapeHtml(ch.cat)}</span>
+                  </div>
+                  ${isAct ? '<span class="text-[9px] font-mono font-extrabold text-amber-300">AKTYWNE</span>' : `<span class="text-[9px] font-mono text-zinc-500">#${idx + 1}</span>`}
+                </div>
+                <div class="font-bold text-white">${escapeHtml(ch.title)}</div>
+                <p class="text-[11px] text-zinc-400 leading-snug">${escapeHtml(ch.desc)}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  container.innerHTML = headerBar + activeHtml + historyHtml + catalogHtml;
 }
 
 // ================= ARCHIWUM 2026: KALENDARZ ADWENTOWY (TYLKO DO ODCZYTU) =================
@@ -277,7 +1152,7 @@ function renderArchive2026Advent() {
         <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
           <div>
             <strong class="text-white">${escapeHtml(item.memberName)}</strong>
-            <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' || item.action === 'MONTHLY_EVENT_REWARD' ? 'otrzymał:' : `otworzył ${item.day}.12:`)))}</span>
+            <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret:' : (item.action === 'BOUNTY_COMPLETED' ? 'ukończył bounty:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' ? 'otrzymał:' : `otworzył ${item.day}.12:`))))}</span>
             <span class="font-semibold text-amber-300">${escapeHtml(item.rewardName)}</span>
           </div>
           <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((item.timestamp || '').slice(0, 16))}</span>
@@ -285,71 +1160,6 @@ function renderArchive2026Advent() {
       `).join('');
     }
   }
-}
-
-// ================= ARCHIWUM 2026: SPOTIFY WRAPPED 2026 (TYLKO DO ODCZYTU) =================
-function renderArchive2026Spotify() {
-  const container = document.getElementById('archiveSpotify2026Box');
-  if (!container) return;
-
-  const winnerId = appState.archivedEvents?.spotifyWrapped2026WinnerId || '';
-  const winner = (appState.members || []).find(m => m.id === winnerId) || null;
-  const spotifyEvents = (appState.events || []).filter(ev => ev.category === 'SPOTIFY_WRAPPED_2026' || ev.mode === 'SPOTIFY_TRANSFER');
-  const participants = (appState.members || []).map(m => ({
-    member: m,
-    phases: getSpotifyWrappedPhasesCompletedCount(m.id),
-    isWinner: isSpotifyWrappedWinner2026(m.id)
-  })).sort((a, b) => (b.isWinner ? 1 : 0) - (a.isWinner ? 1 : 0) || b.phases - a.phases);
-
-  container.innerHTML = `
-    <div class="bg-zinc-900/90 border border-emerald-500/35 rounded-2xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
-        <div>
-          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ARCHIWUM 2026 • TYLKO DO ODCZYTU</span>
-          <h3 class="text-lg font-extrabold text-white mt-1">Spotify Wrapped 2026 — Podsumowanie Eventu</h3>
-          <p class="text-xs text-zinc-400">Event został zakończony i zarchiwizowany. Punkty PC, Ramka-Słuchawki oraz zamrożona odznaka Spotify Wrapped 2026 pozostały na kontach graczy.</p>
-        </div>
-        ${winner ? `
-          <div class="flex items-center gap-3 bg-zinc-950/90 border border-emerald-500/40 rounded-xl px-3.5 py-2">
-            ${renderAvatarHtml(winner, { size: 'md', showFrame: true, forcedFrameKey: 'headphones_wrapped_2026' })}
-            <div>
-              <div class="text-[10px] uppercase font-bold text-emerald-400">Mistrz Wrapped 2026</div>
-              <div class="text-sm font-extrabold text-white">${escapeHtml(winner.name)}</div>
-            </div>
-          </div>
-        ` : ''}
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <div class="text-xs font-bold text-zinc-300 uppercase">Uczestnicy i zamrożone odznaki:</div>
-          ${participants.map(p => `
-            <div class="bg-zinc-950/75 border border-zinc-800 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
-              <div class="flex items-center gap-2">
-                ${renderAvatarHtml(p.member, { size: 'xs', showFrame: true })}
-                <span class="font-bold text-white">${escapeHtml(p.member.name)}</span>
-                ${p.isWinner ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">TOP 1</span>' : ''}
-              </div>
-              <span class="font-mono text-[11px] ${p.phases >= 2 ? 'text-emerald-400 font-bold' : 'text-zinc-500'}">${p.phases}/2 fazy</span>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-xs font-bold text-zinc-300 uppercase">Zapisane transfery PC w historii (${spotifyEvents.length}):</div>
-          ${spotifyEvents.length === 0
-            ? '<div class="text-xs text-zinc-500 bg-zinc-950/60 border border-zinc-800 rounded-lg p-3">Brak wpisów transferowych Spotify Wrapped 2026 w dzienniku PC.</div>'
-            : spotifyEvents.map(ev => `
-                <div class="bg-zinc-950/75 border border-zinc-800 rounded-lg p-3 space-y-1.5 text-xs">
-                  <div class="font-bold text-white">${escapeHtml(ev.title)} <span class="text-[10px] font-mono text-zinc-400">(${ev.date})</span></div>
-                  <div class="text-[11px] text-zinc-400">${escapeHtml(ev.comment || '')}</div>
-                </div>
-              `).join('')
-          }
-        </div>
-      </div>
-    </div>
-  `;
 }
 
 // ================= STATYSTYKI / WRAPPED + ASYSTENT AI WRAPPED =================

@@ -61,6 +61,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   await loadState();
   if (!loadedFromUnverifiedFallback && syncConsecutiveErrors === 0) {
     await checkAndGrantDailyLeaderCrate({ silent: true });
+    if (typeof initOrEvaluateBountiesOnLoad === 'function') {
+      await initOrEvaluateBountiesOnLoad();
+    }
   }
   initDefaultRoles();
   renderAll();
@@ -166,20 +169,51 @@ function ensureCompleteStateStructure(rawState) {
     merged.season2027 = {
       year: 2027,
       chaosWindowEnabled: false,
-      chaosMinEvents: 3,
-      monthlyEvents: []
+      chaosMinEvents: 3
     };
   } else {
     if (typeof merged.season2027.chaosWindowEnabled !== 'boolean') merged.season2027.chaosWindowEnabled = false;
     if (!Number.isFinite(Number(merged.season2027.chaosMinEvents))) merged.season2027.chaosMinEvents = 3;
-    if (!Array.isArray(merged.season2027.monthlyEvents)) {
-      merged.season2027.monthlyEvents = (merged.season2027.monthlyEvents && typeof merged.season2027.monthlyEvents === 'object')
-        ? Object.values(merged.season2027.monthlyEvents).filter(x => x && typeof x === 'object')
+    if ('monthlyEvents' in merged.season2027) delete merged.season2027.monthlyEvents;
+  }
+
+  // Normalizacja systemu automatycznych wyzwań Bounty Hunt
+  const toStrArr = (raw) => {
+    if (Array.isArray(raw)) return raw.filter(Boolean).map(String);
+    if (raw && typeof raw === 'object') return Object.values(raw).filter(Boolean).map(String);
+    return [];
+  };
+  if (!merged.bountySystem || typeof merged.bountySystem !== 'object') {
+    merged.bountySystem = {
+      enabled: true,
+      slotCount: 3,
+      selectionMode: 'MIX_TIERS',
+      activeSlots: [],
+      completedHistory: []
+    };
+  } else {
+    const bs = merged.bountySystem;
+    if (typeof bs.enabled !== 'boolean') bs.enabled = true;
+    const sc = parseInt(bs.slotCount, 10);
+    bs.slotCount = (Number.isFinite(sc) && sc >= 1 && sc <= 5) ? sc : 3;
+    bs.selectionMode = bs.selectionMode === 'FULL_RANDOM' ? 'FULL_RANDOM' : 'MIX_TIERS';
+    if (!Array.isArray(bs.activeSlots)) {
+      bs.activeSlots = (bs.activeSlots && typeof bs.activeSlots === 'object')
+        ? Object.values(bs.activeSlots).filter(x => x && typeof x === 'object')
         : [];
     }
-    merged.season2027.monthlyEvents.forEach(me => {
-      if (!me.scores || typeof me.scores !== 'object') me.scores = {};
+    bs.activeSlots.forEach(sl => {
+      sl.seenEventIds = toStrArr(sl.seenEventIds);
+      sl.seenMatch2v2Ids = toStrArr(sl.seenMatch2v2Ids);
+      sl.seenResolvedMarketIds = toStrArr(sl.seenResolvedMarketIds);
+      sl.seenResolvedBetIds = toStrArr(sl.seenResolvedBetIds);
+      if (!sl.baselineStats || typeof sl.baselineStats !== 'object') sl.baselineStats = {};
     });
+    if (!Array.isArray(bs.completedHistory)) {
+      bs.completedHistory = (bs.completedHistory && typeof bs.completedHistory === 'object')
+        ? Object.values(bs.completedHistory).filter(x => x && typeof x === 'object')
+        : [];
+    }
   }
 
   if (!merged.advent2026 || typeof merged.advent2026 !== 'object') {
@@ -1226,13 +1260,14 @@ function checkStateDiffAndNotify(oldState, newState) {
 
     const oldFeedIds = new Set(((oldState.advent2026 && Array.isArray(oldState.advent2026.feed)) ? oldState.advent2026.feed : []).map(f => f && f.id));
     const newInvFeed = ((newState.advent2026 && Array.isArray(newState.advent2026.feed)) ? newState.advent2026.feed : [])
-      .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['CRATE_OPENED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES', 'EASTER_EGG_FRAME', 'MONTHLY_EVENT_REWARD'].includes(f.action));
+      .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['CRATE_OPENED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES', 'EASTER_EGG_FRAME', 'BOUNTY_COMPLETED'].includes(f.action));
     if (newInvFeed.length > 0) {
       const fi = newInvFeed[0];
       const label = fi.action === 'CRATE_OPENED' ? 'otworzył skrzynkę'
         : (fi.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret'
-          : 'otrzymał nagrodę');
-      showToast(`${fi.memberName} ${label}: ${fi.rewardName}`, 'info');
+          : (fi.action === 'BOUNTY_COMPLETED' ? 'ukończył bounty'
+            : 'otrzymał nagrodę'));
+      showToast(`${fi.memberName} ${label}: ${fi.rewardName}`, fi.action === 'BOUNTY_COMPLETED' ? 'success' : 'info');
     }
   } catch (e) {}
 }

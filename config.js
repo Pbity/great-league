@@ -152,7 +152,7 @@ const AVATAR_BG_STYLES = [
   { id: 'slate_grad',   label: 'Grafit',       css: 'linear-gradient(135deg, #475569 0%, #0f172a 100%)' }
 ];
 
-// ================= NAGRODY SEZONU 2027 & SZABLONY EVENTU MIESIĄCA =================
+// ================= NAGRODY SEZONU 2027 & PULA 30 AUTOMATYCZNYCH WYZWAŃ BOUNTY =================
 const SEASON_2027_AWARD_CATEGORIES = [
   { id: 'irl_king',       title: 'Król IRL',          accent: 'emerald', desc: 'Najwięcej zaliczonych spotkań na żywo (IRL)', metric: 'irlCount', unit: 'IRL' },
   { id: 'best_typer',     title: 'Najlepszy Typer',   accent: 'amber',   desc: 'Najwyższy dodatni bilans PC z zakładów', metric: 'betsEloNet', unit: 'PC' },
@@ -161,40 +161,44 @@ const SEASON_2027_AWARD_CATEGORIES = [
   { id: 'iron_veteran',   title: 'Żelazny Weteran',   accent: 'indigo',  desc: 'Najwięcej PC zdobytych z Tarczy Aktywności', metric: 'shieldEloNet', unit: 'PC' }
 ];
 
-const EVENT_MONTH_TEMPLATES = {
-  IRL_CHALLENGE: {
-    id: 'IRL_CHALLENGE',
-    name: 'Wyzwanie IRL Miesiąca',
-    badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-    defaultDesc: 'Zbieraj punkty za obecność i wyniki w spotkaniach na żywo (gokarty, kręgle, piłka, dart).',
-    defaultPrize: 'TOP 1: +40 PC + Skrzynka EPIC • TOP 3: Skrzynka RARE • Udział: Skrzynka COSMETIC',
-    unit: 'pkt'
-  },
-  TYPER_TOURNAMENT: {
-    id: 'TYPER_TOURNAMENT',
-    name: 'Turniej Typera',
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-    defaultDesc: 'Miesięczna klasyfikacja trafionych kuponów w dziale Sportowe i Ekipa.',
-    defaultPrize: 'TOP 1: +35 PC + Skrzynka EPIC • TOP 3: Skrzynka RARE',
-    unit: 'pkt'
-  },
-  SPRINT_2V2: {
-    id: 'SPRINT_2V2',
-    name: 'Sprint Ligi 2v2',
-    badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-    defaultDesc: 'Mini-turniej w ramach Ligi Dwójek — liczy się seria wygranych, DMG lub zysk ELO w miesiącu.',
-    defaultPrize: 'TOP 1: +30 PC + 2× Skrzynka RARE • Udział: Skrzynka COMMON',
-    unit: 'pkt'
-  },
-  CREW_QUIZ: {
-    id: 'CREW_QUIZ',
-    name: 'Event Specjalny / Quiz Ekipy',
-    badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
-    defaultDesc: 'Jednorazowa zabawa tematyczna ekipy (np. muzyka, filmy, memy, poker, turniej FIFA).',
-    defaultPrize: 'TOP 1: Ramka Eventowa + 50 PC • TOP 3: Skrzynka COSMETIC + Skrzynka RARE',
-    unit: 'pkt'
-  }
-};
+// 30 automatycznych, nieoczywistych i nietrywialnych wyzwań Bounty Hunt (trwają aż ktoś je ukończy; nagrody = skrzynki COMMON / RARE / EPIC)
+const BOUNTY_CHALLENGES_POOL = [
+  // --- COMMON (10 wyzwań -> Skrzynka COMMON) ---
+  { id: 'c_irl_no_org_win',         tier: 'COMMON', cat: 'IRL',     title: 'Gość na gotowym',        desc: 'Wygraj mecz IRL Sport (VERSUS lub #1 w RANKING), który zorganizował inny gracz.', target: 1, unit: 'wygr.' },
+  { id: 'c_ranking_podium_exact2',  tier: 'COMMON', cat: 'RANKING', title: 'Wiecznie drugi',         desc: 'Zajmij dokładnie 2. miejsce (bez remisu na 2.) w 2 wydarzeniach RANKING (min. 4 graczy).', target: 2, unit: 'razy' },
+  { id: 'c_2v2_support_carry',      tier: 'COMMON', cat: '2V2',     title: 'Cichy bohater',          desc: 'Wygraj mecz 2v2, zadając mniej niż połowę DMG swojego partnera (DMG > 0).', target: 1, unit: 'mecz' },
+  { id: 'c_2v2_top_dmg_loss',       tier: 'COMMON', cat: '2V2',     title: 'Elo Hell',               desc: 'Przegraj mecz 2v2, mając najwyższy DMG ze wszystkich 4 graczy na serwerze.', target: 1, unit: 'mecz' },
+  { id: 'c_bet_parimutuel_solo',    tier: 'COMMON', cat: 'ZAKŁADY', title: 'Przeciw tłumowi',        desc: 'Wygraj zakład we Wspólnej Puli (min. 3 os.), gdzie po Twojej stronie była max. 1/3 obstawiających.', target: 1, unit: 'kupon' },
+  { id: 'c_bet_two_in_row_170',     tier: 'COMMON', cat: 'ZAKŁADY', title: 'Równo po kursie',        desc: 'Traf 2 zakłady z rzędu vs Krupier AI po kursie bazowym min. 1.70x (bez Freebeta).', target: 2, unit: 'z rzędu' },
+  { id: 'c_chill_marathon',         tier: 'COMMON', cat: 'IRL',     title: 'Nocna posiadówka',       desc: 'Uzbieraj łącznie min. 360 min w spotkaniach IRL Chill (limit 240 min z jednego wpisu).', target: 360, unit: 'min' },
+  { id: 'c_online_revenge',         tier: 'COMMON', cat: 'MIX',     title: 'Rewanż za wtopę',        desc: 'Przegraj mecz VERSUS z jakimś rywalem, a potem pokonaj go w kolejnym meczu VERSUS.', target: 2, unit: 'krok' },
+  { id: 'c_bet_creator_popular',    tier: 'COMMON', cat: 'ZAKŁADY', title: 'Hit kolejki',            desc: 'Stwórz zakład vs Krupier AI, na który zagrają min. 3 inni gracze i który zostanie rozliczony.', target: 1, unit: 'rynek' },
+  { id: 'c_2v2_marathon_win',       tier: 'COMMON', cat: '2V2',     title: 'Szachy na Arenie',       desc: 'Wygraj mecz Ligi 2v2 trwający co najmniej 25:00 minut.', target: 1, unit: 'mecz' },
+
+  // --- RARE (12 wyzwań -> Skrzynka RARE) ---
+  { id: 'r_upset_main_50',          tier: 'RARE',   cat: 'VERSUS',  title: 'Zabójca faworyta',       desc: 'Wygraj mecz VERSUS, mając średnie PC drużyny o min. 50 PC niższe od rywali.', target: 1, unit: 'upset' },
+  { id: 'r_ranking_clean_sweep',    tier: 'RARE',   cat: 'RANKING', title: 'Czarny koń',             desc: 'Zajmij samodzielne 1. miejsce w RANKING (min. 4 os.), startując spoza TOP 2 PC w tym meczu.', target: 1, unit: 'razy' },
+  { id: 'r_2v2_underdog_delta',     tier: 'RARE',   cat: '2V2',     title: 'Cud w 2v2',              desc: 'Wygraj mecz Ligi 2v2, zgarniając za niego minimum +20 ELO.', target: 20, unit: 'ELO' },
+  { id: 'r_2v2_champ_hattrick',     tier: 'RARE',   cat: '2V2',     title: 'Trzy różne twarze',      desc: 'Wygraj 3 mecze Ligi 2v2, w każdym grając innym bohaterem.', target: 3, unit: 'champ.' },
+  { id: 'r_2v2_dmg_120k',           tier: 'RARE',   cat: '2V2',     title: 'Kanonada 120K',          desc: 'Wygraj mecz Ligi 2v2, wykręcając minimum 120 000 DMG w jednej grze.', target: 120000, unit: 'DMG' },
+  { id: 'r_bet_underdog_280',       tier: 'RARE',   cat: 'ZAKŁADY', title: 'Szalony kupon',          desc: 'Traf zakład vs Krupier AI z kursem bazowym min. 2.80x (bez Boostu Kursu).', target: 1, unit: 'kupon' },
+  { id: 'r_bet_double_hit_same_day',tier: 'RARE',   cat: 'ZAKŁADY', title: 'Dublet dnia',            desc: 'W jednej dacie traf min. 2 rozliczone zakłady z łącznym bilansem netto min. +40 PC tego dnia.', target: 40, unit: 'PC/dzień' },
+  { id: 'r_irl_triple_cat',         tier: 'RARE',   cat: 'MIX',     title: 'Wszechstronny zawodnik', desc: 'Zalicz min. 3 różne kategorie (Sport/Chill/Online/Wyjazd) oraz 1 wygraną (VERSUS lub TOP 2 RANKING).', target: 4, unit: 'pkt' },
+  { id: 'r_organizer_crowd',        tier: 'RARE',   cat: 'IRL',     title: 'Król Logistyki',         desc: 'Zorganizuj (pole Organizator) 2 wydarzenia po minimum 4 uczestników każde.', target: 2, unit: 'eventy' },
+  { id: 'r_2v2_partner_switch',     tier: 'RARE',   cat: '2V2',     title: 'Chemia z każdym',        desc: 'Wygraj mecze Ligi 2v2 w parze z co najmniej 2 różnymi partnerami.', target: 2, unit: 'partner.' },
+  { id: 'r_bet_creator_house_win',  tier: 'RARE',   cat: 'ZAKŁADY', title: 'Kasyno zawsze wygrywa',  desc: 'Zgarnij min. 8.0 PC prowizji twórcy z jednego rozliczonego zakładu (zweryfikowane kursy).', target: 8, unit: 'PC' },
+  { id: 'r_bounce_back_2w',         tier: 'RARE',   cat: 'MIX',     title: 'Powrót z zaświatów',     desc: 'Po 2 porażkach z rzędu (mecze lub zakłady), odwróć los i wygraj 2 razy z rzędu.', target: 4, unit: 'krok' },
+
+  // --- EPIC (8 wyzwań -> Skrzynka EPIC) ---
+  { id: 'e_2v2_streak_4',           tier: 'EPIC',   cat: '2V2',     title: 'Niezniszczalny duet',    desc: 'Wygraj 4 mecze Ligi 2v2 z rzędu (bez porażki pomiędzy).', target: 4, unit: 'W' },
+  { id: 'e_bet_streak_4',           tier: 'EPIC',   cat: 'ZAKŁADY', title: 'Cztery z rzędu',         desc: 'Traf 4 rozliczone zakłady z rzędu (zysk > 0 PC na każdym).', target: 4, unit: 'W' },
+  { id: 'e_main_upset_100',         tier: 'EPIC',   cat: 'VERSUS',  title: 'Dawid i Goliat',         desc: 'Wygraj VERSUS przy stracie min. 100 śr. PC do rywali lub #1 w RANKING mając min. 100 PC straty do #1 w meczu.', target: 1, unit: 'upset' },
+  { id: 'e_bet_sniper_profit_120',  tier: 'EPIC',   cat: 'ZAKŁADY', title: 'Rozbicie banku',         desc: 'Zrób łączny bilans netto +120 PC z zakładów (min. 3 trafione kupony, bez prowizji twórcy).', target: 120, unit: 'PC' },
+  { id: 'e_2v2_dmg_160k',           tier: 'EPIC',   cat: '2V2',     title: 'Monolit obrażeń',        desc: 'Przekrocz 160 000 DMG w pojedynczym meczu Ligi 2v2 trwającym min. 15:00 min.', target: 160000, unit: 'DMG' },
+  { id: 'e_iron_man_5',             tier: 'EPIC',   cat: 'MIX',     title: 'Piątka w ogniu',         desc: 'Rozegraj 5 wydarzeń (min. 2 IRL) i wygraj w co najmniej 3 z nich (VERSUS lub górna połowa RANKING).', target: 5, unit: 'gier' },
+  { id: 'e_bet_underdog_380',       tier: 'EPIC',   cat: 'ZAKŁADY', title: 'Cudotwórca',             desc: 'Traf zakład vs Krupier AI po kursie bazowym min. 3.80x (bez Boostu Kursu).', target: 1, unit: 'kupon' },
+  { id: 'e_climb_100_pc',           tier: 'EPIC',   cat: 'MIX',     title: 'Rakieta sezonu',         desc: 'Podnieś swój łączny wynik PC o minimum +100 PC od momentu pojawienia się tego wyzwania.', target: 100, unit: 'PC' }
+];
 
 // ================= PRZEDMIOTY, RAMKI, SZAFA I TIERY SKRZYŃ =================
 const ADVENT_REAL_REWARDS = [
@@ -830,8 +834,14 @@ const DEFAULT_STATE = {
   season2027: {
     year: 2027,
     chaosWindowEnabled: false,
-    chaosMinEvents: 3,
-    monthlyEvents: []
+    chaosMinEvents: 3
+  },
+  bountySystem: {
+    enabled: true,
+    slotCount: 3,
+    selectionMode: 'MIX_TIERS',
+    activeSlots: [],
+    completedHistory: []
   },
   league2v2: {
     seasonNumber: 1,

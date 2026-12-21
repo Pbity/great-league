@@ -191,6 +191,8 @@ function computeMatchDelta(ev, currentRatingsMap) {
       }
     }
 
+    const preRatings = {};
+    order.forEach(id => { preRatings[id] = Math.round((Number(currentRatingsMap[id]) || START_ELO) * 10) / 10; });
     const rankingSkillDeltas = {};
     const rankingDeltas = {};
     order.forEach(id => {
@@ -217,6 +219,7 @@ function computeMatchDelta(ev, currentRatingsMap) {
       hasTies: comp.hasTies,
       rankingScores: ev.rankingScores || {},
       rankingScoreUnit: ev.rankingScoreUnit || 'pkt',
+      preRatings,
       rankingSkillDeltas,
       rankingDeltas,
       organizerBonus: orgBonus
@@ -1154,6 +1157,7 @@ async function handleSaveEvent(e) {
   if (doubleWinNotes.length > 0) newEvent.comment = `${newEvent.comment} [Mnożnik 2x: ${doubleWinNotes.join('; ')}]`;
 
   appState.events.unshift(newEvent);
+  const bountyAwarded = (typeof evaluateAndAwardBountiesInMemory === 'function') ? evaluateAndAwardBountiesInMemory() : [];
   await persistState();
 
   document.getElementById('evTitle').value = '';
@@ -1168,6 +1172,9 @@ async function handleSaveEvent(e) {
   renderAll();
   showToast('Zapisano wydarzenie i przeliczono Punkty Chwały (PC)!', 'success');
   sendDiscordWebhookNotification(`Nowe spotkanie: ${newEvent.title}`, `${newEvent.comment || ''}`, 0x6366f1);
+  if (bountyAwarded.length > 0 && typeof notifyCompletedBounties === 'function') {
+    notifyCompletedBounties(bountyAwarded);
+  }
 }
 
 function deleteEvent(eventId) {
@@ -1485,6 +1492,15 @@ function updateNavBadgesOnly() {
   const navInv = document.getElementById('navInventoryBadge');
   if (navInv) navInv.textContent = unusedItemsCnt;
 
+  const navBty = document.getElementById('navBountyBadge');
+  if (navBty) {
+    const bActiveCnt = (appState.bountySystem?.enabled !== false && Array.isArray(appState.bountySystem?.activeSlots))
+      ? appState.bountySystem.activeSlots.length
+      : 0;
+    navBty.textContent = bActiveCnt;
+    navBty.classList.toggle('hidden', bActiveCnt === 0);
+  }
+
   const navAdminBadge = document.getElementById('navAdminStatusBadge');
   if (navAdminBadge) {
     navAdminBadge.textContent = (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) ? 'ON' : 'PIN';
@@ -1508,6 +1524,7 @@ function renderAll() {
 
   if (currentActiveTab === 'dashboard') {
     renderDashboardPodium(simData.sortedLeaderboard);
+    if (typeof renderDashboardBountyStrip === 'function') renderDashboardBountyStrip(simData);
     renderMemberFilterDropdown();
     renderLeaderboard(simData.sortedLeaderboard, simData);
     renderSeason2027AwardsSection(simData.sortedLeaderboard);
@@ -1525,7 +1542,7 @@ function renderAll() {
   } else if (currentActiveTab === 'admin') {
     renderMembersManagementTab(simData.sortedLeaderboard);
     renderAdminBetsManager();
-    if (typeof renderAdminMonthlyEventsManager === 'function') renderAdminMonthlyEventsManager();
+    if (typeof renderAdminBountyManager === 'function') renderAdminBountyManager();
   }
 }
 

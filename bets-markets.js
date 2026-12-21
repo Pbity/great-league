@@ -312,6 +312,7 @@ async function confirmResolveBet() {
     aiBonus: 0,
     winners,
     losers,
+    betId: bet.id,
     customDeltas,
     comment: `Rozstrzygnięto zakład (${bet.participantIds.length} os., stawka ${stakes} ELO). Wygrani (${winnerNames}): +${gainPerWinner} ELO, Przegrani (${loserNames}): -${stakes} ELO.${doubleNote}`
   };
@@ -319,12 +320,17 @@ async function confirmResolveBet() {
   appState.events.unshift(betEvent);
   bet.status = 'RESOLVED';
   bet.winnerIds = winners;
+  bet.resolvedAt = new Date().toISOString();
 
+  const bountyAwarded = (typeof evaluateAndAwardBountiesInMemory === 'function') ? evaluateAndAwardBountiesInMemory() : [];
   closeResolveBetModal();
   await persistState();
   renderAll();
   showToast(`Rozliczono zakład! Wygrani (${winnerNames}) otrzymują +${gainPerWinner} PC!`, 'success');
   sendDiscordWebhookNotification(`Rozliczono zakład: ${bet.title}`, `Wygrani (${winnerNames}): +${gainPerWinner} PC`, 0x10b981);
+  if (bountyAwarded.length > 0 && typeof notifyCompletedBounties === 'function') {
+    notifyCompletedBounties(bountyAwarded);
+  }
 }
 
 function cancelActiveBet(betId) {
@@ -1147,6 +1153,10 @@ function settleMarketIntoEvent(targetMkt, winOpt, options = {}) {
     winners,
     losers,
     customDeltas,
+    marketId: targetMkt.id,
+    marketMode: targetMkt.mode,
+    betType: getEffectiveBetType(targetMkt),
+    winningOdds: Number(winOpt.odds) || 0,
     ...(comm ? { creatorCommission: comm } : {}),
     comment: `${baseComment}${doubleNote}${commNote}`
   };
@@ -1154,6 +1164,8 @@ function settleMarketIntoEvent(targetMkt, winOpt, options = {}) {
   appState.events.unshift(ev);
   targetMkt.status = 'RESOLVED';
   targetMkt.winningOptionId = winOpt.id;
+  targetMkt.resolvedAt = new Date().toISOString();
+  targetMkt.resolvedOrder = options.resolvedOrder || Date.now();
 
   return { event: ev, creatorCommission: comm };
 }
@@ -2139,11 +2151,15 @@ function resolveMarketWithOption(marketId, winningOptionId) {
         return;
       }
 
+      const bountyAwarded = (typeof evaluateAndAwardBountiesInMemory === 'function') ? evaluateAndAwardBountiesInMemory() : [];
       await persistState();
       renderAll();
       const commToast = result.creatorCommission ? ` (Twórca: +${result.creatorCommission.amount.toFixed(1)} PC)` : '';
       showToast(`Rozliczono zakład "${targetMkt.title}" (Wygrało: ${freshWinOpt.label})${commToast}!`, 'success');
       sendDiscordWebhookNotification(`Rozliczono zakład: ${targetMkt.title}`, `Zwycięska opcja: **${freshWinOpt.label}**${commToast}`, 0x10b981);
+      if (bountyAwarded.length > 0 && typeof notifyCompletedBounties === 'function') {
+        notifyCompletedBounties(bountyAwarded);
+      }
     }
   );
 }

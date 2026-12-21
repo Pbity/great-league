@@ -69,7 +69,7 @@ async function openAdminEditorModal(initialTab = 'bets') {
 }
 
 function switchAdminTab(tabName) {
-  ['bets', 'points', 'multipliers', 'badges', 'inventory', 'events2027', 'crew'].forEach(t => {
+  ['bets', 'points', 'multipliers', 'badges', 'inventory', 'bounty', 'crew'].forEach(t => {
     const panel = document.getElementById(`admTab-${t}`);
     const btn = document.getElementById(`admTabBtn-${t}`);
     if (panel) panel.classList.toggle('hidden', t !== tabName);
@@ -82,8 +82,8 @@ function switchAdminTab(tabName) {
   if (tabName === 'crew') {
     const sim = runChronologicalSimulation();
     renderMembersManagementTab(sim.sortedLeaderboard);
-  } else if (tabName === 'events2027') {
-    renderAdminMonthlyEventsManager();
+  } else if (tabName === 'bounty') {
+    renderAdminBountyManager();
   }
 }
 
@@ -364,8 +364,8 @@ function populateAdminEditorFields() {
 
   // 6. Ekwipunek & Testy + Skrzynka Lidera + YEAR_END_CHAOS
   populateAdminInventoryControls();
-  // 7. Event Miesiąca 2027 & Ekipa
-  renderAdminMonthlyEventsManager();
+  // 7. Bounty Hunt & Ekipa
+  renderAdminBountyManager();
   renderMembersManagementTab(sortedLeaderboard);
 }
 
@@ -949,171 +949,162 @@ async function adminSaveChaosWindowSettings() {
   showToast(s27.chaosWindowEnabled ? `Otwarto okno YEAR_END_CHAOS (próg: ${s27.chaosMinEvents} wydarzeń).` : 'Zamknięto okno YEAR_END_CHAOS.', 'info');
 }
 
-// ================= KONFIGURATOR EVENTU MIESIĄCA (2027) W PANELU ADMINA =================
-function applyMonthlyEventTemplateDefaults(tplId) {
-  const tpl = EVENT_MONTH_TEMPLATES[tplId];
-  if (!tpl) return;
-  const dEl = document.getElementById('admEvent2027Desc');
-  const pEl = document.getElementById('admEvent2027Prize');
-  const uEl = document.getElementById('admEvent2027Unit');
-  if (dEl) dEl.value = tpl.defaultDesc;
-  if (pEl) pEl.value = tpl.defaultPrize;
-  if (uEl) uEl.value = tpl.unit;
-}
-
-function renderAdminMonthlyEventsManager() {
-  const box = document.getElementById('admMonthlyEventsActiveBox');
+// ================= ZARZĄDZANIE AUTOMATYCZNYM BOUNTY HUNT (30 WYZWAŃ) =================
+function renderAdminBountyManager() {
+  const box = document.getElementById('adminBountyManagerContainer');
   if (!box) return;
-  const s27 = ensureSeason2027State();
-  const activeEv = (s27.monthlyEvents || []).find(e => e.status === 'ACTIVE');
+  const bs = ensureBountyState();
+  const sim = runChronologicalSimulation();
 
-  if (!activeEv) {
-    box.innerHTML = `<div class="text-xs text-zinc-400 bg-zinc-950/70 border border-zinc-800 rounded-xl p-4">Brak aktywnego Eventu Miesiąca — użyj formularza powyżej, aby uruchomić nowy event na 2027.</div>`;
-    return;
-  }
+  const slotsHtml = (bs.activeSlots || []).map((sl, idx) => {
+    const ch = getBountyChallengeById(sl.challengeId);
+    const tMeta = CRATE_TIERS[ch?.tier || 'COMMON'] || CRATE_TIERS.COMMON;
+    const opts = BOUNTY_CHALLENGES_POOL.map(item =>
+      `<option value="${item.id}" ${item.id === sl.challengeId ? 'selected' : ''}>[${item.tier}] ${escapeHtml(item.title)} — ${escapeHtml(item.cat)}</option>`
+    ).join('');
+    const best = (appState.members || []).map(m => ({
+      name: m.name,
+      res: ch ? evaluateBountyChallengeForMember(sl, ch, m.id, sim) : { progressText: '—', progressPct: 0 }
+    })).sort((a, b) => b.res.progressPct - a.res.progressPct)[0];
 
-  const tpl = EVENT_MONTH_TEMPLATES[activeEv.templateId] || EVENT_MONTH_TEMPLATES.IRL_CHALLENGE;
-  const rowsHtml = (appState.members || []).map(m => `
-    <div class="flex items-center justify-between gap-2 bg-zinc-950/85 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs">
-      <span class="font-bold text-white">${escapeHtml(m.name)}</span>
-      <input type="number" step="any" data-me-score-member="${m.id}" value="${Number(activeEv.scores?.[m.id]) || 0}" class="w-24 bg-zinc-900 border border-indigo-500/40 rounded px-2 py-1 text-right font-mono font-bold text-indigo-300" />
-    </div>
-  `).join('');
+    return `
+      <div class="bg-zinc-950/90 border ${tMeta.cardBorder} rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded border ${tMeta.badgeCls}">Slot #${idx + 1} • ${ch?.tier || 'COMMON'}</span>
+            <span class="text-[11px] text-zinc-400">Od: ${escapeHtml(sl.startedAtLabel || '—')}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono text-emerald-300">Lider: ${best ? `${escapeHtml(best.name)} (${escapeHtml(best.res.progressText)})` : '—'}</span>
+            <button type="button" onclick="adminRerollBountySlot(${idx})" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700 font-bold transition">Przelosuj</button>
+          </div>
+        </div>
+        <select onchange="adminSetBountySlotChallenge(${idx}, this.value)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white font-semibold">${opts}</select>
+        <p class="text-[11px] text-zinc-400">${escapeHtml(ch?.desc || '')}</p>
+      </div>
+    `;
+  }).join('');
 
   box.innerHTML = `
-    <div class="bg-zinc-900/90 border border-indigo-500/40 rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5">
+    <div class="glass rounded-xl p-5 border border-amber-500/40 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
         <div>
-          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${tpl.badge}">${escapeHtml(tpl.name)}</span>
-          <h5 class="text-sm font-extrabold text-white mt-1">${escapeHtml(activeEv.title)} (${escapeHtml(activeEv.monthLabel || '2027')})</h5>
+          <h4 class="text-sm font-extrabold text-amber-300 uppercase">Automatyczne Bounty Hunt (30 wyzwań)</h4>
+          <p class="text-[11px] text-zinc-400">Wyzwania sprawdzają się automatycznie po każdym meczu, 2v2 i rozliczonym zakładzie. Nagrody: COMMON / RARE / EPIC.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="adminSaveMonthlyEventScores('${activeEv.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Zapisz punkty</button>
-          <button type="button" onclick="adminFinishMonthlyEvent('${activeEv.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Zakończ i rozdaj nagrody</button>
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+          <input type="checkbox" id="admBountyEnabledCheckbox" ${bs.enabled ? 'checked' : ''} class="rounded bg-zinc-900 border-zinc-700 text-amber-500" />
+          <span>Aktywne</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Liczba aktywnych slotów (1–5)</label>
+          <input type="number" id="admBountySlotCount" min="1" max="5" value="${bs.slotCount}" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 font-mono font-bold text-amber-300" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Tryb losowania</label>
+          <select id="admBountySelectionMode" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white font-semibold">
+            <option value="MIX_TIERS" ${bs.selectionMode === 'MIX_TIERS' ? 'selected' : ''}>Po 1× COMMON / RARE / EPIC</option>
+            <option value="FULL_RANDOM" ${bs.selectionMode === 'FULL_RANDOM' ? 'selected' : ''}>Pełny los ze wszystkich 30</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="adminSaveBountySettings()" class="w-full px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold transition">Zapisz ustawienia</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${rowsHtml}</div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="checkAndRunBountyEvaluation({ silent: false })" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Sprawdź i wypłać teraz</button>
+        <button type="button" onclick="adminRerollAllBounties()" class="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700 text-xs font-bold transition">Wylosuj nowy zestaw</button>
+        <button type="button" onclick="adminResetBountyHistory()" class="px-3.5 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-xs font-semibold transition">Wyczyść historię ukończonych</button>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Aktywne sloty (${(bs.activeSlots || []).length})</div>
+      ${slotsHtml || '<div class="text-xs text-zinc-500 bg-zinc-950/60 border border-zinc-800 rounded-xl p-4">Brak aktywnych slotów — kliknij „Zapisz ustawienia” lub „Wylosuj nowy zestaw”.</div>'}
     </div>
   `;
 }
 
-async function adminCreateMonthlyEvent2027() {
-  const title = (document.getElementById('admEvent2027Title')?.value || '').trim();
-  const templateId = document.getElementById('admEvent2027Template')?.value || 'IRL_CHALLENGE';
-  const monthLabel = (document.getElementById('admEvent2027Month')?.value || 'Styczeń 2027').trim();
-  const desc = (document.getElementById('admEvent2027Desc')?.value || '').trim();
-  const prizeDesc = (document.getElementById('admEvent2027Prize')?.value || '').trim();
-  const unit = (document.getElementById('admEvent2027Unit')?.value || 'pkt').trim();
-
-  if (!title) {
-    showToast('Podaj tytuł Eventu Miesiąca!', 'warn');
-    return;
-  }
-
+async function adminSaveBountySettings() {
   await ensureFreshStateBeforeWrite();
-  const s27 = ensureSeason2027State();
-  s27.monthlyEvents.forEach(ev => { if (ev.status === 'ACTIVE') ev.status = 'FINISHED'; });
-  s27.monthlyEvents.unshift({
-    id: 'me_' + Date.now(),
-    templateId,
-    title,
-    monthLabel,
-    desc: desc || EVENT_MONTH_TEMPLATES[templateId]?.defaultDesc || '',
-    prizeDesc: prizeDesc || EVENT_MONTH_TEMPLATES[templateId]?.defaultPrize || '',
-    unit: unit || 'pkt',
-    status: 'ACTIVE',
-    scores: {},
-    createdAt: formatNowTimestamp()
-  });
-
-  const tEl = document.getElementById('admEvent2027Title');
-  if (tEl) tEl.value = '';
+  const bs = ensureBountyState();
+  bs.enabled = Boolean(document.getElementById('admBountyEnabledCheckbox')?.checked);
+  const sc = parseInt(document.getElementById('admBountySlotCount')?.value || '3', 10);
+  bs.slotCount = (Number.isFinite(sc) && sc >= 1 && sc <= 5) ? sc : 3;
+  bs.selectionMode = document.getElementById('admBountySelectionMode')?.value === 'FULL_RANDOM' ? 'FULL_RANDOM' : 'MIX_TIERS';
+  ensureActiveBountySlots();
   await persistState();
-  renderAdminMonthlyEventsManager();
+  renderAdminBountyManager();
   renderAll();
-  showToast(`Uruchomiono Event Miesiąca: „${title}”!`, 'success');
+  showToast('Zapisano ustawienia Bounty Hunt!', 'success');
 }
 
-async function adminSaveMonthlyEventScores(eventId) {
+async function adminRerollBountySlot(slotIndex) {
   await ensureFreshStateBeforeWrite();
-  const s27 = ensureSeason2027State();
-  const ev = s27.monthlyEvents.find(e => e.id === eventId);
-  if (!ev) return;
-  if (!ev.scores || typeof ev.scores !== 'object') ev.scores = {};
-  document.querySelectorAll('input[data-me-score-member]').forEach(inp => {
-    const pid = inp.getAttribute('data-me-score-member');
-    const val = Number(inp.value);
-    if (pid && !isNaN(val)) ev.scores[pid] = val;
-  });
+  const bs = ensureBountyState();
+  if (!bs.activeSlots[slotIndex]) return;
+  const recentIds = (bs.completedHistory || []).map(h => h.challengeId);
+  const otherSlots = bs.activeSlots.filter((_, k) => k !== slotIndex);
+  const otherIds = otherSlots.map(s => s.challengeId);
+  const oldId = bs.activeSlots[slotIndex].challengeId;
+  const prefTier = getPreferredTierForSlotIndex(slotIndex, otherSlots, bs.selectionMode);
+  const nextCh = pickRandomBountyChallenge([...otherIds, oldId], prefTier, recentIds);
+  bs.activeSlots[slotIndex] = createBountySlot(nextCh.id, slotIndex);
   await persistState();
+  renderAdminBountyManager();
   renderAll();
-  showToast('Zapisano wyniki Eventu Miesiąca!', 'success');
+  showToast(`Slot #${slotIndex + 1} przelosowany na: „${nextCh.title}” [${nextCh.tier}]`, 'info');
 }
 
-function adminFinishMonthlyEvent(eventId) {
+async function adminSetBountySlotChallenge(slotIndex, challengeId) {
+  const ch = getBountyChallengeById(challengeId);
+  if (!ch) return;
+  await ensureFreshStateBeforeWrite();
+  const bs = ensureBountyState();
+  if (!bs.activeSlots[slotIndex]) return;
+  bs.activeSlots[slotIndex] = createBountySlot(ch.id, slotIndex);
+  await persistState();
+  renderAdminBountyManager();
+  renderAll();
+  showToast(`Ustawiono slot #${slotIndex + 1}: „${ch.title}” [${ch.tier}]`, 'success');
+}
+
+function adminRerollAllBounties() {
   askConfirmation(
-    'Zakończenie Eventu Miesiąca 2027',
-    'Event zostanie oznaczony jako zakończony. TOP 1 otrzyma +30 PC i Skrzynkę EPIC, miejsca #2–#3 Skrzynkę RARE, a każdy aktywny uczestnik (>0 pkt) Skrzynkę COSMETIC (0 PC). Kontynuować?',
+    'Przelosowanie wszystkich Bounty',
+    'Aktualny postęp wszystkich graczy na aktywnych slotach zostanie zresetowany i wylosujemy nowy zestaw wyzwań. Kontynuować?',
     async () => {
       await ensureFreshStateBeforeWrite();
-      const s27 = ensureSeason2027State();
-      const ev = s27.monthlyEvents.find(e => e.id === eventId);
-      if (!ev) return;
-
-      document.querySelectorAll('input[data-me-score-member]').forEach(inp => {
-        const pid = inp.getAttribute('data-me-score-member');
-        const val = Number(inp.value);
-        if (pid && !isNaN(val)) ev.scores[pid] = val;
-      });
-
-      const ranked = (appState.members || [])
-        .map(m => ({ member: m, score: Number(ev.scores?.[m.id]) || 0 }))
-        .filter(x => x.score > 0)
-        .sort((a, b) => b.score - a.score);
-
-      const nowStamp = formatNowTimestamp();
-      const customDeltas = {};
-      const winners = [];
-
-      ranked.forEach((r, idx) => {
-        const pid = r.member.id;
-        grantInventoryItemToMember(pid, createCrateInventoryItem('crate_cosmetic', `${ev.title} (udział)`, nowStamp));
-        if (idx === 0) {
-          customDeltas[pid] = 30;
-          winners.push(pid);
-          grantInventoryItemToMember(pid, createCrateInventoryItem('crate_epic', `${ev.title} (#1)`, nowStamp));
-          pushInventoryFeedEntry(pid, r.member.name, `${ev.title} #1 (+30 PC + EPIC + COSMETIC)`, 'MONTHLY_EVENT_REWARD');
-        } else if (idx === 1 || idx === 2) {
-          grantInventoryItemToMember(pid, createCrateInventoryItem('crate_rare', `${ev.title} (#${idx + 1})`, nowStamp));
-        }
-      });
-
-      if (Object.keys(customDeltas).length > 0) {
-        appState.events.unshift({
-          id: 'ev_me_' + Date.now(),
-          title: `Event Miesiąca: ${ev.title}`,
-          category: 'MONTHLY_EVENT_2027',
-          mode: 'MONTHLY_EVENT_TRANSFER',
-          date: new Date().toISOString().split('T')[0],
-          duration: 60,
-          aiBonus: 0,
-          winners,
-          losers: [],
-          customDeltas,
-          comment: `Zakończono ${ev.title} (${ev.monthLabel || '2027'}). Podium: ${ranked.slice(0, 3).map((x, i) => `#${i + 1} ${x.member.name} (${x.score})`).join(', ')}.`
-        });
-      }
-
-      ev.status = 'FINISHED';
-      ev.finishedAt = nowStamp;
+      const bs = ensureBountyState();
+      bs.activeSlots = [];
+      ensureActiveBountySlots();
       await persistState();
-      renderAdminMonthlyEventsManager();
+      renderAdminBountyManager();
       renderAll();
-      showToast(`Zakończono Event Miesiąca „${ev.title}” i rozdano nagrody!`, 'success');
+      showToast('Wylosowano nowy zestaw wyzwań Bounty Hunt!', 'success');
     }
   );
 }
 
+function adminResetBountyHistory() {
+  askConfirmation(
+    'Reset historii ukończonych Bounty',
+    'Usunąć historię ukończonych wyzwań (zdobyte już skrzynki zostają w ekwipunkach)?',
+    async () => {
+      await ensureFreshStateBeforeWrite();
+      const bs = ensureBountyState();
+      bs.completedHistory = [];
+      await persistState();
+      renderAdminBountyManager();
+      renderAll();
+      showToast('Wyczyszczono historię ukończonych Bounty.', 'info');
+    }
+  );
+}
 
 // ================= KREATOR SKRZYNEK (WŁASNE % / ITEM + KOMU I ILE DAĆ) =================
 let _crateBuilderRows = [

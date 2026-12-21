@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=62" />
+  <link rel="stylesheet" href="styles.css?v=63" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -121,8 +121,9 @@
             <span>Profil / Ekwipunek</span>
             <span id="navInventoryBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono">0</span>
           </button>
-          <button onclick="switchTab('events')" id="tabBtn-events" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
-            Eventy / Archiwum
+          <button onclick="switchTab('events')" id="tabBtn-events" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+            <span>Bounty / Archiwum</span>
+            <span id="navBountyBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">0</span>
           </button>
           <button onclick="switchTab('config')" id="tabBtn-config" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
             Opcje
@@ -144,6 +145,9 @@
 
       <!-- Podium TOP 3 -->
       <div id="dashboardPodiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Kompaktowy pasek aktywnych Bounty Hunt -->
+      <div id="dashboardBountyStrip"></div>
 
       <!-- Główna Tabela PC -->
       <div class="glass rounded-xl p-5 sm:p-6 space-y-4">
@@ -217,7 +221,6 @@
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterCategory" onchange="renderAll()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
               <option value="ALL">Wszystkie kategorie</option>
-              <option value="MONTHLY_EVENT_2027">Event Miesiąca 2027</option>
               <option value="SEASON_2V2">Koniec Sezonu Ligi 2v2</option>
               <option value="BET_ELO">Zakłady (Punkty Chwały)</option>
               <option value="IRL_SPORT">IRL Sport</option>
@@ -225,7 +228,6 @@
               <option value="IRL_CHILL">IRL Chill</option>
               <option value="IRL_TRIP">IRL Wyjazdy</option>
               <option value="ADVENT_2026">Skrzynki / Bonusy</option>
-              <option value="SPOTIFY_WRAPPED_2026">Spotify Wrapped 2026</option>
             </select>
             <select id="filterMember" onchange="renderAll()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
               <option value="ALL">Wszyscy gracze</option>
@@ -706,32 +708,29 @@
       </div>
     </div>
 
-    <!-- ================= ZAKŁADKA 5: EVENTY / ARCHIWUM ================= -->
+    <!-- ================= ZAKŁADKA 5: BOUNTY HUNT & ARCHIWUM ================= -->
     <div id="tab-events" class="hidden space-y-6">
       <div class="glass rounded-xl p-4 sm:p-5 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-white">Eventy 2027 & Archiwum 2026</h2>
-          <p class="text-xs text-zinc-400">Aktywny slot Event Miesiąca (2027) oraz archiwalne podsumowania z 2026 (tylko do odczytu).</p>
+          <h2 class="text-lg font-extrabold text-white">Bounty Hunt & Archiwum</h2>
+          <p class="text-xs text-zinc-400">Automatyczne wyzwania (30 zadań bez limitu czasu), Wrapped AI oraz archiwalny Kalendarz 2026.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1 bg-zinc-950/90 p-1 rounded-xl border border-zinc-800 text-xs">
-          <button type="button" id="eventsSubBtn-monthly2027" onclick="switchEventsArchiveSubtab('monthly2027')" class="px-3 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950">
-            Event Miesiąca 2027
+          <button type="button" id="eventsSubBtn-bounty" onclick="switchEventsArchiveSubtab('bounty')" class="px-3 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950">
+            Bounty Hunt (30)
           </button>
           <button type="button" id="eventsSubBtn-wrapped" onclick="switchEventsArchiveSubtab('wrapped')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
-            Wrapped AI (2026)
+            Wrapped AI
           </button>
           <button type="button" id="eventsSubBtn-advent2026" onclick="switchEventsArchiveSubtab('advent2026')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
             Kalendarz 2026
           </button>
-          <button type="button" id="eventsSubBtn-spotify2026" onclick="switchEventsArchiveSubtab('spotify2026')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
-            Spotify Wrapped 2026
-          </button>
         </div>
       </div>
 
-      <!-- Podzakładka 5.1: Event Miesiąca 2027 -->
-      <div id="eventsSub-monthly2027" class="space-y-6">
-        <div id="monthlyEvent2027Container" class="space-y-6"></div>
+      <!-- Podzakładka 5.1: Automatyczne Bounty Hunt -->
+      <div id="eventsSub-bounty" class="space-y-5">
+        <div id="bountyHuntContainer" class="space-y-5"></div>
       </div>
 
       <!-- Podzakładka 5.2: Wrapped AI (Archiwum 2026 + Statystyki + Customowe Prompty) -->
@@ -860,10 +859,6 @@
         </div>
       </div>
 
-      <!-- Podzakładka 5.4: Spotify Wrapped 2026 (Archiwum read-only) -->
-      <div id="eventsSub-spotify2026" class="hidden space-y-6">
-        <div id="archiveSpotify2026Box"></div>
-      </div>
     </div>
 
     <!-- ================= ZAKŁADKA 6: OPCJE (WYŁĄCZNIE USTAWIENIA URZĄDZENIA) ================= -->
@@ -974,7 +969,7 @@
             <h2 class="text-lg sm:text-xl font-extrabold text-white">Panel Administratora (Pełnoekranowy)</h2>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">ODBLOKOWANO</span>
           </div>
-          <p class="text-xs text-zinc-400">Rozliczanie zakładów (wyłącznie Admin), punkty PC/2v2, mnożniki, progi odznak, skrzynki, Event Miesiąca 2027 i Ekipa.</p>
+          <p class="text-xs text-zinc-400">Rozliczanie zakładów (wyłącznie Admin), punkty PC/2v2, mnożniki, progi odznak, skrzynki, Bounty Hunt i Ekipa.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="saveAdminAllAdjustments()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shadow transition">
@@ -995,7 +990,7 @@
         <button type="button" id="admTabBtn-multipliers" onclick="switchAdminTab('multipliers')" class="px-3 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white">3. Mnożniki & Org.</button>
         <button type="button" id="admTabBtn-badges" onclick="switchAdminTab('badges')" class="px-3 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white">4. Progi Odznak</button>
         <button type="button" id="admTabBtn-inventory" onclick="switchAdminTab('inventory')" class="px-3 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white">5. Skrzynki & CHAOS</button>
-        <button type="button" id="admTabBtn-events2027" onclick="switchAdminTab('events2027')" class="px-3 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white">6. Event Miesiąca 2027</button>
+        <button type="button" id="admTabBtn-bounty" onclick="switchAdminTab('bounty')" class="px-3 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white">6. Bounty Hunt (30)</button>
         <button type="button" id="admTabBtn-crew" onclick="switchAdminTab('crew')" class="px-3 py-2 rounded-lg font-bold transition text-zinc-300 hover:text-white">7. Ekipa</button>
       </div>
 
@@ -1388,31 +1383,9 @@
         </div>
       </div>
 
-      <!-- ADMIN 6: EVENT MIESIĄCA 2027 -->
-      <div id="admTab-events2027" class="hidden space-y-4">
-        <div class="glass rounded-xl p-5 border border-indigo-500/35 space-y-4">
-          <h4 class="text-sm font-extrabold text-indigo-300 uppercase">Uruchom nowy Event Miesiąca (2027)</h4>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-            <select id="admEvent2027Template" onchange="applyMonthlyEventTemplateDefaults(this.value)" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white font-semibold">
-              <option value="IRL_CHALLENGE">Wyzwanie IRL Miesiąca</option>
-              <option value="TYPER_TOURNAMENT">Turniej Typera</option>
-              <option value="SPRINT_2V2">Sprint Ligi 2v2</option>
-              <option value="CREW_QUIZ">Event Specjalny / Quiz</option>
-            </select>
-            <input type="text" id="admEvent2027Title" placeholder="Tytuł eventu (np. Turniej Kręgli Styczeń)" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
-            <input type="text" id="admEvent2027Month" value="Styczeń 2027" placeholder="Miesiąc" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white" />
-            <input type="text" id="admEvent2027Unit" value="pkt" placeholder="Jednostka (np. pkt)" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white font-mono" />
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <textarea id="admEvent2027Desc" rows="2" placeholder="Opis zasad (opcjonalnie)" class="bg-zinc-950 border border-zinc-700 rounded-lg p-2.5 text-white"></textarea>
-            <textarea id="admEvent2027Prize" rows="2" placeholder="Opis nagród (opcjonalnie)" class="bg-zinc-950 border border-zinc-700 rounded-lg p-2.5 text-white"></textarea>
-          </div>
-          <button type="button" onclick="adminCreateMonthlyEvent2027()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow transition">
-            Uruchom Event Miesiąca 2027
-          </button>
-        </div>
-
-        <div id="admMonthlyEventsActiveBox"></div>
+      <!-- ADMIN 6: BOUNTY HUNT (30 WYZWAŃ) -->
+      <div id="admTab-bounty" class="hidden space-y-4">
+        <div id="adminBountyManagerContainer" class="space-y-4"></div>
       </div>
 
       <!-- ADMIN 7: EKIPA -->
@@ -1889,16 +1862,16 @@
   </div>
 
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=62"></script>
-  <script defer src="ui-components.js?v=62"></script>
-  <script defer src="core-sync.js?v=62"></script>
-  <script defer src="elo-engine.js?v=62"></script>
-  <script defer src="league2v2.js?v=62"></script>
-  <script defer src="bets-markets.js?v=62"></script>
-  <script defer src="bets-settle.js?v=62"></script>
-  <script defer src="inventory-advent.js?v=62"></script>
-  <script defer src="archive-2026.js?v=62"></script>
-  <script defer src="badges-profile.js?v=62"></script>
-  <script defer src="admin.js?v=62"></script>
+  <script defer src="config.js?v=63"></script>
+  <script defer src="ui-components.js?v=63"></script>
+  <script defer src="core-sync.js?v=63"></script>
+  <script defer src="elo-engine.js?v=63"></script>
+  <script defer src="league2v2.js?v=63"></script>
+  <script defer src="bets-markets.js?v=63"></script>
+  <script defer src="bets-settle.js?v=63"></script>
+  <script defer src="inventory-advent.js?v=63"></script>
+  <script defer src="archive-2026.js?v=63"></script>
+  <script defer src="badges-profile.js?v=63"></script>
+  <script defer src="admin.js?v=63"></script>
 </body>
 </html>

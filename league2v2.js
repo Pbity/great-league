@@ -194,10 +194,14 @@ async function confirmMatch2v2() {
     ...report
   });
 
+  const bountyAwarded = (typeof evaluateAndAwardBountiesInMemory === 'function') ? evaluateAndAwardBountiesInMemory() : [];
   closeVerifyPanel2v2();
   await persistState();
   renderAll();
   showToast(`Zatwierdzono mecz 2v2! Wygrani +${delta} ELO, Przegrani -${delta} ELO.`, 'success');
+  if (bountyAwarded.length > 0 && typeof notifyCompletedBounties === 'function') {
+    notifyCompletedBounties(bountyAwarded);
+  }
 }
 
 function undoLastMatch2v2() {

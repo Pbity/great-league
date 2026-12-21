@@ -900,6 +900,7 @@ async function confirmBatchSofaSettlement() {
       sourceLabel: item.source || 'Sofa/Flashscore',
       matchScore: item.matchScore || '',
       eventIdSuffix: '_' + idx,
+      resolvedOrder: Date.now() + idx,
       allowUnbalancedParimutuel: true
     });
     settledCount++;
@@ -907,6 +908,7 @@ async function confirmBatchSofaSettlement() {
     settledTitles.push(`${targetMkt.title} → ${winOpt.label}${commSuffix}`);
   });
 
+  const bountyAwarded = (typeof evaluateAndAwardBountiesInMemory === 'function') ? evaluateAndAwardBountiesInMemory() : [];
   clearSofaSettlePreview();
   await persistState();
   populateAdminEditorFields();
@@ -915,5 +917,8 @@ async function confirmBatchSofaSettlement() {
   if (settledCount > 0) {
     showToast(`Rozliczono automatycznie ${settledCount} zakładów!`, 'success');
     sendDiscordWebhookNotification(`Auto-Rozliczenie (${settledCount} zakładów)`, settledTitles.join('\n'), 0x10b981);
+  }
+  if (bountyAwarded.length > 0 && typeof notifyCompletedBounties === 'function') {
+    notifyCompletedBounties(bountyAwarded);
   }
 }
