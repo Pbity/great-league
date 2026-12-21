@@ -124,8 +124,8 @@ const RANK_TIERS = [
 
 // ================= PRESETY AWATARÓW SVG & TŁA (BEZ BASE64 W FIREBASE) =================
 const AVATAR_PRESETS = [
-  { id: 'character', label: 'Ludzik (Szafa)' },
-  { id: 'initials',  label: 'Inicjały' },
+  { id: 'character', label: 'Klasyczny' },
+  { id: 'initials',  label: 'Z inicjałami' },
   { id: 'knight',    label: 'Rycerz' },
   { id: 'mage',      label: 'Mag' },
   { id: 'viking',    label: 'Wiking' },

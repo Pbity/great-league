@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -1874,10 +1874,13 @@
         <span id="adventModalDayBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">SKRZYNKA</span>
         <h3 id="adventModalHeadline" class="text-lg font-extrabold text-white pt-1">Otwieranie skrzynki...</h3>
       </div>
-      <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-6 space-y-2.5 min-h-[140px] flex flex-col items-center justify-center">
+      <div id="adventModalCardBox" class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-6 space-y-2.5 min-h-[152px] flex flex-col items-center justify-center">
         <div id="adventModalRewardTag" class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">LOSOWANIE</div>
         <div id="adventModalRewardName" class="text-xl font-extrabold text-white">...</div>
         <p id="adventModalRewardDesc" class="text-xs text-zinc-400 max-w-xs mx-auto"></p>
+        <div id="adventModalProgressWrap" class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden mt-2">
+          <div id="adventModalProgressFill" class="h-full bg-gradient-to-r from-amber-500 via-yellow-300 to-emerald-400 transition-all duration-100" style="width:0%"></div>
+        </div>
       </div>
       <button type="button" id="adventModalCloseBtn" onclick="closeAdventRevealModal()" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold shadow-lg transition">
         Odbierz i zamknij
@@ -1886,16 +1889,16 @@
   </div>
 
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=61"></script>
-  <script defer src="ui-components.js?v=61"></script>
-  <script defer src="core-sync.js?v=61"></script>
-  <script defer src="elo-engine.js?v=61"></script>
-  <script defer src="league2v2.js?v=61"></script>
-  <script defer src="bets-markets.js?v=61"></script>
-  <script defer src="bets-settle.js?v=61"></script>
-  <script defer src="inventory-advent.js?v=61"></script>
-  <script defer src="archive-2026.js?v=61"></script>
-  <script defer src="badges-profile.js?v=61"></script>
-  <script defer src="admin.js?v=61"></script>
+  <script defer src="config.js?v=62"></script>
+  <script defer src="ui-components.js?v=62"></script>
+  <script defer src="core-sync.js?v=62"></script>
+  <script defer src="elo-engine.js?v=62"></script>
+  <script defer src="league2v2.js?v=62"></script>
+  <script defer src="bets-markets.js?v=62"></script>
+  <script defer src="bets-settle.js?v=62"></script>
+  <script defer src="inventory-advent.js?v=62"></script>
+  <script defer src="archive-2026.js?v=62"></script>
+  <script defer src="badges-profile.js?v=62"></script>
+  <script defer src="admin.js?v=62"></script>
 </body>
 </html>

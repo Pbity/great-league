@@ -533,7 +533,6 @@ function equipCosmeticForMember(memberId, itemId, fromProfile = false) {
   }
   map[targetMemberId][slot] = itemId;
   if (!member.avatarConfig || typeof member.avatarConfig !== 'object') member.avatarConfig = { presetId: 'character', bgStyle: 'solid' };
-  member.avatarConfig.presetId = 'character';
 
   renderAll();
   if (fromProfile || (currentProfileMemberId === targetMemberId && !document.getElementById('playerProfileModal')?.classList.contains('hidden'))) {
@@ -610,7 +609,7 @@ function buildAvatarCustomizerHtml(member, fromModal = false) {
   return `
     <div class="space-y-2 pb-2.5 border-b border-zinc-800/80">
       <div class="space-y-1">
-        <div class="text-[11px] font-bold text-zinc-300">Preset Awatara SVG:</div>
+        <div class="text-[11px] font-bold text-zinc-300">Styl postaci / Głowa (ubrania z Szafy działają na każdym):</div>
         <div class="flex flex-wrap gap-1.5">${presetsHtml}</div>
       </div>
       <div class="space-y-1">
@@ -718,6 +717,7 @@ function renderProfileWardrobeSection(member, prefix = 'prof') {
 }
 
 let _invIdSeq = 0;
+let adventRevealTimer = null;
 let currentInventoryFilter = 'ALL';
 
 function generateInventoryItemId() {
@@ -915,7 +915,7 @@ function unequipFrameForMember(itemId, explicitMemberId = null) {
   scheduleDebouncedCosmeticPersist();
 }
 
-function showCrateRevealAnimation(crateName, droppedReward) {
+function showCrateRevealAnimation(crateName, droppedReward, customPreviewItems = null) {
   const modal = document.getElementById('adventRevealModal');
   const dayBadge = document.getElementById('adventModalDayBadge');
   const headline = document.getElementById('adventModalHeadline');
@@ -923,43 +923,81 @@ function showCrateRevealAnimation(crateName, droppedReward) {
   const nameEl = document.getElementById('adventModalRewardName');
   const descEl = document.getElementById('adventModalRewardDesc');
   const closeBtn = document.getElementById('adventModalCloseBtn');
+  const fillEl = document.getElementById('adventModalProgressFill');
   if (!modal) return;
-  if (adventRevealTimer) clearInterval(adventRevealTimer);
 
-  dayBadge.textContent = String(crateName || 'SKRZYNKA').toUpperCase();
-  headline.textContent = 'Otwieranie skrzynki z Ekwipunku...';
-  closeBtn.disabled = true;
-  closeBtn.classList.add('opacity-50');
+  if (adventRevealTimer) {
+    clearInterval(adventRevealTimer);
+    adventRevealTimer = null;
+  }
+
+  const totalTicks = 16;
+  if (dayBadge) dayBadge.textContent = String(crateName || 'SKRZYNKA').toUpperCase();
+  if (headline) headline.textContent = 'Otwieranie skrzynki z Ekwipunku...';
+  if (closeBtn) {
+    closeBtn.disabled = true;
+    closeBtn.classList.add('opacity-50');
+  }
+  if (fillEl) fillEl.style.width = '6%';
+
   modal.classList.remove('hidden');
+  modal.style.display = 'flex';
 
-  const previewPool = (droppedReward && droppedReward.type === 'CRATE')
-    ? Object.values(CRATE_DEFINITIONS).map(c => ({ name: c.name }))
-    : ADVENT_REAL_REWARDS;
-  tagEl.textContent = 'LOSOWANIE...';
-  nameEl.textContent = previewPool[0]?.name || 'Losowanie...';
-  descEl.textContent = 'Trwa otwieranie skrzynki...';
-  let ticks = 0;
-  adventRevealTimer = setInterval(() => {
-    const sample = previewPool[ticks % previewPool.length];
-    tagEl.textContent = 'LOSOWANIE...';
-    nameEl.textContent = sample.name;
-    descEl.textContent = `Losowanie nagrody (${Math.min(100, Math.round(((ticks + 1) / 14) * 100))}%)...`;
-    ticks++;
-    if (ticks >= 14) {
-      clearInterval(adventRevealTimer);
-      adventRevealTimer = null;
-      headline.textContent = droppedReward.type === 'INSTANT_PC'
+  let previewPool = [];
+  if (Array.isArray(customPreviewItems) && customPreviewItems.length > 0) {
+    previewPool = customPreviewItems.map(n => ({ name: String(n) }));
+  } else if (droppedReward && droppedReward.type === 'CRATE') {
+    previewPool = Object.values(CRATE_DEFINITIONS).map(c => ({ name: c.name }));
+  } else if (droppedReward && droppedReward.type === 'COSMETIC') {
+    previewPool = Object.values(AVATAR_COSMETICS_CATALOG).slice(0, 12).map(c => ({ name: c.name }));
+  } else {
+    previewPool = ADVENT_REAL_REWARDS;
+  }
+  if (previewPool.length === 0) previewPool = [{ name: droppedReward?.name || 'Nagroda' }];
+
+  const finishReveal = () => {
+    if (headline) {
+      headline.textContent = droppedReward?.type === 'INSTANT_PC'
         ? 'Wylosowano bonus PC (dopisano do Rankingu):'
-        : (droppedReward.type === 'CUSTOM_POOL_ERROR'
+        : (droppedReward?.type === 'CUSTOM_POOL_ERROR'
           ? 'Nie udało się wylosować z customPool:'
           : 'Wylosowana nagroda trafiła do Twojego Ekwipunku:');
-      tagEl.textContent = droppedReward.tag || droppedReward.type;
-      nameEl.textContent = droppedReward.name;
-      descEl.textContent = droppedReward.desc || '';
+    }
+    if (tagEl) tagEl.textContent = droppedReward?.tag || droppedReward?.type || 'DROP';
+    if (nameEl) {
+      nameEl.className = 'text-xl font-extrabold text-white';
+      nameEl.textContent = droppedReward?.name || 'Nagroda';
+    }
+    if (descEl) descEl.textContent = droppedReward?.desc || '';
+    if (fillEl) fillEl.style.width = '100%';
+    if (closeBtn) {
       closeBtn.disabled = false;
       closeBtn.classList.remove('opacity-50');
     }
-  }, 95);
+  };
+
+  let ticks = 0;
+  if (tagEl) tagEl.textContent = 'LOSOWANIE...';
+  if (nameEl) {
+    nameEl.className = 'text-xl font-extrabold text-amber-200 animate-pulse';
+    nameEl.textContent = previewPool[0]?.name || 'Losowanie...';
+  }
+  if (descEl) descEl.textContent = 'Trwa otwieranie skrzynki... (0%)';
+
+  adventRevealTimer = setInterval(() => {
+    const sample = previewPool[ticks % previewPool.length];
+    const pct = Math.min(96, Math.round(((ticks + 1) / totalTicks) * 100));
+    if (tagEl) tagEl.textContent = 'LOSOWANIE...';
+    if (nameEl) nameEl.textContent = sample.name;
+    if (descEl) descEl.textContent = `Trwa otwieranie skrzynki... (${pct}%)`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    ticks++;
+    if (ticks >= totalTicks) {
+      clearInterval(adventRevealTimer);
+      adventRevealTimer = null;
+      finishReveal();
+    }
+  }, 105);
 }
 
 async function openCrateFromInventory(itemId) {
@@ -1049,7 +1087,10 @@ async function openCrateFromInventory(itemId) {
 
   pushInventoryFeedEntry(memberId, member.name, `${crate.name} → ${picked.name}`, 'CRATE_OPENED');
   const displayTag = crate.isCustomCrate ? `${crate.name} [CUSTOM]` : `${crate.name} [${tier}]`;
-  showCrateRevealAnimation(displayTag, picked);
+  const customPreviewNames = normalizeCrateCustomPool(crate.customPool)
+    .map(entry => resolveCrateBuilderRewardItem(entry)?.name)
+    .filter(Boolean);
+  showCrateRevealAnimation(displayTag, picked, customPreviewNames.length > 0 ? customPreviewNames : null);
   renderAll();
   await persistState();
   sendDiscordWebhookNotification(
@@ -1261,7 +1302,11 @@ function closeAdventRevealModal() {
     clearInterval(adventRevealTimer);
     adventRevealTimer = null;
   }
-  document.getElementById('adventRevealModal')?.classList.add('hidden');
+  const modal = document.getElementById('adventRevealModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = '';
+  }
 }
 
 function useAdventInventoryItem(itemId) {
