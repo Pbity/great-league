@@ -246,8 +246,11 @@ function ensureCompleteStateStructure(rawState) {
           it.desc = def.desc;
         }
       }
-      if (it.type === 'CRATE' && !it.tier) {
-        it.tier = CRATE_DEFINITIONS[it.crateId]?.tier || 'COMMON';
+      if (it.type === 'CRATE') {
+        if (!it.tier) it.tier = CRATE_DEFINITIONS[it.crateId]?.tier || 'COMMON';
+        if (it.customPool && !Array.isArray(it.customPool) && typeof it.customPool === 'object') {
+          it.customPool = Object.values(it.customPool).filter(x => x && typeof x === 'object');
+        }
       }
       keptArr.push(it);
     });

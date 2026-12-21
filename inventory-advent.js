@@ -424,20 +424,39 @@ function resolveCrateBuilderRewardItem(entry) {
   return null;
 }
 
+function normalizeCrateCustomPool(rawPool) {
+  if (Array.isArray(rawPool)) return rawPool.filter(x => x && typeof x === 'object');
+  if (rawPool && typeof rawPool === 'object') return Object.values(rawPool).filter(x => x && typeof x === 'object');
+  return [];
+}
+
 function rollCrateRewardForMember(crateOrId, memberId) {
   const crateObj = (crateOrId && typeof crateOrId === 'object') ? crateOrId : { crateId: crateOrId };
-  if (Array.isArray(crateObj.customPool) && crateObj.customPool.length > 0) {
-    const valid = crateObj.customPool.filter(x => x && (Number(x.weight) || 0) > 0);
-    if (valid.length > 0) {
-      let pool = valid;
-      if (pool.some(x => x.kind === 'CRATE_ID' && x.key === 'crate_cosmetic') && !hasUnownedCosmetic(memberId)) {
-        const filtered = pool.filter(x => !(x.kind === 'CRATE_ID' && x.key === 'crate_cosmetic'));
-        if (filtered.length > 0) pool = filtered;
-      }
-      const pickedEntry = rollWeightedPoolItem(pool);
-      const resolved = resolveCrateBuilderRewardItem(pickedEntry);
-      if (resolved) return resolved;
+  const customPool = normalizeCrateCustomPool(crateObj.customPool);
+  if (crateObj.isCustomCrate || customPool.length > 0) {
+    const valid = customPool.filter(x => (Number(x.weight) || 0) > 0);
+    if (valid.length === 0) {
+      return {
+        type: 'CUSTOM_POOL_ERROR',
+        tag: 'BŁĄD PULI CUSTOM',
+        name: 'Brak zapisanej puli w skrzynce',
+        desc: 'Ta skrzynka została utworzona bez poprawnej puli customPool (np. w v59). Usuń ją i rozdaj ponownie w v60.'
+      };
     }
+    let pool = valid;
+    if (pool.some(x => x.kind === 'CRATE_ID' && x.key === 'crate_cosmetic') && !hasUnownedCosmetic(memberId)) {
+      const filtered = pool.filter(x => !(x.kind === 'CRATE_ID' && x.key === 'crate_cosmetic'));
+      if (filtered.length > 0) pool = filtered;
+    }
+    const pickedEntry = rollWeightedPoolItem(pool);
+    const resolved = resolveCrateBuilderRewardItem(pickedEntry);
+    if (resolved) return resolved;
+    return {
+      type: 'CUSTOM_POOL_ERROR',
+      tag: 'BŁĄD POZYCJI',
+      name: 'Nieznany przedmiot w puli custom',
+      desc: 'Wylosowany wpis z customPool nie istnieje już w katalogu gry.'
+    };
   }
   const tier = getCrateEffectiveTier(crateObj);
   if (tier === 'COSMETIC') return rollCosmeticCrateReward(memberId);
@@ -728,6 +747,8 @@ function createCrateInventoryItem(crateId, source, obtainedAt = formatNowTimesta
     used: false,
     usedAt: null,
     usedNote: '',
+    ...(Array.isArray(extra.customPool) && extra.customPool.length > 0 ? { customPool: extra.customPool.map(p => ({ ...p })) } : {}),
+    ...(extra.isCustomCrate || (Array.isArray(extra.customPool) && extra.customPool.length > 0) ? { isCustomCrate: true } : {}),
     ...(extra.grantKey ? { grantKey: extra.grantKey } : {})
   };
 }
@@ -911,27 +932,34 @@ function showCrateRevealAnimation(crateName, droppedReward) {
   closeBtn.classList.add('opacity-50');
   modal.classList.remove('hidden');
 
-  const previewPool = droppedReward && droppedReward.type === 'CRATE' ? [...ADVENT_REAL_REWARDS, { name: 'Skrzynka COSMETIC (0 PC)' }] : ADVENT_REAL_REWARDS;
+  const previewPool = (droppedReward && droppedReward.type === 'CRATE')
+    ? Object.values(CRATE_DEFINITIONS).map(c => ({ name: c.name }))
+    : ADVENT_REAL_REWARDS;
+  tagEl.textContent = 'LOSOWANIE...';
+  nameEl.textContent = previewPool[0]?.name || 'Losowanie...';
+  descEl.textContent = 'Trwa otwieranie skrzynki...';
   let ticks = 0;
   adventRevealTimer = setInterval(() => {
     const sample = previewPool[ticks % previewPool.length];
     tagEl.textContent = 'LOSOWANIE...';
     nameEl.textContent = sample.name;
-    descEl.textContent = 'Trwa otwieranie skrzynki...';
+    descEl.textContent = `Losowanie nagrody (${Math.min(100, Math.round(((ticks + 1) / 14) * 100))}%)...`;
     ticks++;
-    if (ticks >= 8) {
+    if (ticks >= 14) {
       clearInterval(adventRevealTimer);
       adventRevealTimer = null;
       headline.textContent = droppedReward.type === 'INSTANT_PC'
         ? 'Wylosowano bonus PC (dopisano do Rankingu):'
-        : 'Wylosowana nagroda trafiła do Twojego Ekwipunku:';
+        : (droppedReward.type === 'CUSTOM_POOL_ERROR'
+          ? 'Nie udało się wylosować z customPool:'
+          : 'Wylosowana nagroda trafiła do Twojego Ekwipunku:');
       tagEl.textContent = droppedReward.tag || droppedReward.type;
       nameEl.textContent = droppedReward.name;
       descEl.textContent = droppedReward.desc || '';
       closeBtn.disabled = false;
       closeBtn.classList.remove('opacity-50');
     }
-  }, 85);
+  }, 95);
 }
 
 async function openCrateFromInventory(itemId) {
@@ -967,6 +995,11 @@ async function openCrateFromInventory(itemId) {
   }
 
   const picked = rollCrateRewardForMember(crate, memberId);
+  if (picked && picked.type === 'CUSTOM_POOL_ERROR') {
+    showCrateRevealAnimation(`${crate.name} [CUSTOM]`, picked);
+    showToast(picked.desc, 'error');
+    return;
+  }
   const nowStamp = formatNowTimestamp();
 
   crate.used = true;
@@ -995,7 +1028,8 @@ async function openCrateFromInventory(itemId) {
     const frameItem = createFrameInventoryItem(picked.frameKey, crate.name || 'Skrzynka CUSTOM', nowStamp);
     if (frameItem) grantInventoryItemToMember(memberId, frameItem);
   } else if (picked.type === 'CRATE') {
-    const bonusCrate = createCrateInventoryItem(picked.crateId || 'crate_cosmetic', `Drop ze skrzynki [${tier}]`, nowStamp);
+    const srcLabel = crate.isCustomCrate ? `Drop: ${crate.name}` : `Drop ze skrzynki [${tier}]`;
+    const bonusCrate = createCrateInventoryItem(picked.crateId || 'crate_cosmetic', srcLabel, nowStamp);
     grantInventoryItemToMember(memberId, bonusCrate);
   } else if (picked.type !== 'COSMETIC_COMPLETE') {
     const initCharges = Number(picked.charges) || 0;
@@ -1014,9 +1048,10 @@ async function openCrateFromInventory(itemId) {
   }
 
   pushInventoryFeedEntry(memberId, member.name, `${crate.name} → ${picked.name}`, 'CRATE_OPENED');
-  showCrateRevealAnimation(`${crate.name} [${tier}]`, picked);
-  await persistState();
+  const displayTag = crate.isCustomCrate ? `${crate.name} [CUSTOM]` : `${crate.name} [${tier}]`;
+  showCrateRevealAnimation(displayTag, picked);
   renderAll();
+  await persistState();
   sendDiscordWebhookNotification(
     `Otwarta skrzynka [${tier}]`,
     `**${member.name}** otworzył **${crate.name}** i trafił: **${picked.name}**!`,
