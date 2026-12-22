@@ -91,8 +91,22 @@ function closeAdminEditorModal() {
   switchTab('dashboard');
 }
 
-async function toggleMarketVerifiedOdds(marketId) {
+async function guardAdminWriteConflict(expectedLastUpdated) {
+  const prevTs = Number(expectedLastUpdated) || 0;
   await ensureFreshStateBeforeWrite();
+  const freshTs = Number(appState.lastUpdated) || 0;
+  if (prevTs > 0 && freshTs > 0 && freshTs !== prevTs) {
+    populateAdminEditorFields();
+    renderAll();
+    showToast('Wykryto nowsze zmiany z innego urządzenia — odświeżono widok bez nadpisywania.', 'warn');
+    return true;
+  }
+  return false;
+}
+
+async function toggleMarketVerifiedOdds(marketId) {
+  const expectedTs = Number(appState.lastUpdated) || 0;
+  if (await guardAdminWriteConflict(expectedTs)) return;
   const mkt = (appState.markets || []).find(m => m.id === marketId);
   if (!mkt) return;
   mkt.verifiedOdds = !(mkt.verifiedOdds === true);
@@ -103,7 +117,8 @@ async function toggleMarketVerifiedOdds(marketId) {
 }
 
 async function toggleLockMarket(marketId) {
-  await ensureFreshStateBeforeWrite();
+  const expectedTs = Number(appState.lastUpdated) || 0;
+  if (await guardAdminWriteConflict(expectedTs)) return;
   const mkt = (appState.markets || []).find(m => m.id === marketId);
   if (!mkt) return;
   if (isItemEffectivelyLocked(mkt)) {
@@ -119,7 +134,8 @@ async function toggleLockMarket(marketId) {
 }
 
 async function toggleLockClassicBet(betId) {
-  await ensureFreshStateBeforeWrite();
+  const expectedTs = Number(appState.lastUpdated) || 0;
+  if (await guardAdminWriteConflict(expectedTs)) return;
   const bet = (appState.bets || []).find(b => b.id === betId);
   if (!bet) return;
   if (isItemEffectivelyLocked(bet)) {
@@ -135,7 +151,8 @@ async function toggleLockClassicBet(betId) {
 }
 
 async function adminRemoveClassicBetParticipant(betId, memberId) {
-  await ensureFreshStateBeforeWrite();
+  const expectedTs = Number(appState.lastUpdated) || 0;
+  if (await guardAdminWriteConflict(expectedTs)) return;
   const bet = (appState.bets || []).find(b => b.id === betId);
   if (!bet || !Array.isArray(bet.participantIds)) return;
   bet.participantIds = bet.participantIds.filter(id => id !== memberId);
@@ -172,7 +189,7 @@ function renderAdminBetsManager() {
         const ts = w.placedAt || mkt.createdAt || '';
         return `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[11px] text-white">
-            <span>${escapeHtml(mem.name)} (${dispStake} ELO)</span>
+            <span>${escapeHtml(mem.name)} (${dispStake} PC)</span>
             ${ts ? `<span class="text-[10px] font-mono text-amber-300">${escapeHtml(ts)}</span>`: ''}
             <button type="button" onclick="removeMarketWager('${mkt.id}', '${mem.id}'); setTimeout(populateAdminEditorFields, 250);" class="text-rose-400 hover:text-rose-300 font-bold ml-1" title="Usuń spóźniony głos">&times;</button>
           </span>
@@ -247,7 +264,7 @@ function renderAdminBetsManager() {
     return `
       <div class="bg-zinc-950/90 border border-amber-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-1.5 flex-1">
-          <div class="text-[10px] font-mono text-zinc-400">Utworzono: ${escapeHtml(b.createdAt || '')} ${b.lockAt ? '• Auto-blokada: ' + escapeHtml(formatLockAtDisplay(b.lockAt)): ''} • Stawka: ${b.stakes} ELO/os.</div>
+          <div class="text-[10px] font-mono text-zinc-400">Utworzono: ${escapeHtml(b.createdAt || '')} ${b.lockAt ? '• Auto-blokada: ' + escapeHtml(formatLockAtDisplay(b.lockAt)): ''} • Stawka: ${b.stakes} PC/os.</div>
           <h5 class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(b.title)}</h5>
           <div class="flex flex-wrap gap-1">${badges}</div>
         </div>
@@ -289,7 +306,7 @@ function populateAdminEditorFields() {
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <input type="number" step="0.1" data-admin-member-id="${m.id}" data-base-elo="${baseEloWithoutOffset}" value="${currentTotalElo}" class="w-24 bg-zinc-900 border border-indigo-500/40 rounded-lg px-2.5 py-1 text-right font-mono font-bold text-indigo-300 focus:outline-none focus:border-amber-400" />
-          <span class="text-[10px] text-zinc-400 font-mono">ELO</span>
+          <span class="text-[10px] text-zinc-400 font-mono">PC</span>
         </div>
       </div>
     `;
@@ -487,9 +504,12 @@ function renderAdminInventoryManager() {
           ${statusChip}
           <span class="text-[10px] font-mono text-zinc-500 truncate">${escapeHtml(it.usedNote || it.source || '')}</span>
         </div>
-        <button type="button" onclick="adminRemoveInventoryItem('${memberId}', '${it.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-[11px] font-bold transition shrink-0">
-          Zabierz
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${it.type === 'CRATE' && !it.used ? `<button type="button" onclick="adminEditExistingCrate('${memberId}', '${it.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition">Edytuj</button>` : ''}
+          <button type="button" onclick="adminRemoveInventoryItem('${memberId}', '${it.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-[11px] font-bold transition">
+            Zabierz
+          </button>
+        </div>
       </div>
     `;
   }).join('');
@@ -797,8 +817,8 @@ async function adminResetMainOffsets() {
 
 function adminResetMainRankingTo1000() {
   askConfirmation(
-    'Reset Głównego Rankingu do 1000 ELO',
-    'Czy chcesz ustawić wszystkim graczom w Głównym Rankingu równe 1000.0 ELO?',
+    'Reset Głównego Rankingu do 1000 PC',
+    'Czy chcesz ustawić wszystkim graczom w Głównym Rankingu równe 1000.0 PC?',
     async () => {
       document.querySelectorAll('input[data-admin-member-id]').forEach(inp => {
         inp.value = '1000';
@@ -1114,6 +1134,139 @@ let _crateBuilderRows = [
   { kind: 'CRATE_ID', key: 'crate_cosmetic', weight: 10, value: 0 }
 ];
 let _crateBuilderRecipients = {}; // { [memberId]: qty }
+let _editingCrateTarget = null; // { memberId, memberName, itemId, origName, origSource, origTier }
+
+function convertCrateToBuilderRows(crate) {
+  const existingPool = typeof normalizeCrateCustomPool === 'function' ? normalizeCrateCustomPool(crate?.customPool) : [];
+  if (existingPool.length > 0) {
+    return existingPool.map(r => ({
+      kind: r.kind || 'REWARD_ID',
+      key: r.key || '',
+      weight: Number(r.weight) || 0,
+      value: Number(r.value) || 0
+    }));
+  }
+  const tier = typeof getCrateEffectiveTier === 'function' ? getCrateEffectiveTier(crate) : (crate?.tier || 'COMMON');
+  const stdPool = (typeof CRATE_REWARD_POOLS !== 'undefined' && CRATE_REWARD_POOLS[tier]) ? CRATE_REWARD_POOLS[tier] : [];
+  if (stdPool.length > 0) {
+    return stdPool.map(item => {
+      if (item.type === 'CRATE') return { kind: 'CRATE_ID', key: item.crateId || 'crate_cosmetic', weight: Number(item.weight) || 10, value: 0 };
+      if (item.id && ADVENT_REAL_REWARDS.some(r => r.id === item.id)) return { kind: 'REWARD_ID', key: item.id, weight: Number(item.weight) || 10, value: 0 };
+      if (item.type === 'INSTANT_PC') return { kind: 'INSTANT_PC', key: '', weight: Number(item.weight) || 10, value: Number(item.value) || 10 };
+      return { kind: 'REWARD_ID', key: 'freebet_20', weight: Number(item.weight) || 10, value: 0 };
+    });
+  }
+  return [
+    { kind: 'REWARD_ID', key: 'double_win_2x', weight: 40, value: 0 },
+    { kind: 'REWARD_ID', key: 'leader_tax', weight: 30, value: 0 },
+    { kind: 'INSTANT_PC', key: '', weight: 20, value: 15 },
+    { kind: 'CRATE_ID', key: 'crate_cosmetic', weight: 10, value: 0 }
+  ];
+}
+
+function adminEditExistingCrate(memberId, itemId) {
+  const member = (appState.members || []).find(m => m.id === memberId);
+  const inv = getPlayerInventory(memberId);
+  const crate = inv.find(it => it && it.id === itemId && it.type === 'CRATE' && !it.used);
+  if (!member || !crate) {
+    showToast('Nie znaleziono nieotwartej skrzynki do edycji.', 'warn');
+    return;
+  }
+  _editingCrateTarget = {
+    memberId,
+    memberName: member.name,
+    itemId,
+    origName: crate.name || '',
+    origSource: crate.source || '',
+    origTier: getCrateEffectiveTier(crate)
+  };
+  const nameInp = document.getElementById('admCrateBuilderName');
+  const tierSel = document.getElementById('admCrateBuilderTier');
+  const srcInp = document.getElementById('admCrateBuilderSource');
+  if (nameInp) nameInp.value = crate.name || 'Skrzynka Specjalna';
+  if (tierSel) tierSel.value = getCrateEffectiveTier(crate);
+  if (srcInp) srcInp.value = crate.source || 'Kreator Skrzynek';
+  _crateBuilderRows = convertCrateToBuilderRows(crate);
+  renderCrateBuilderUI();
+  const card = document.getElementById('admCrateBuilderCard');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`Wczytano skrzynkę „${crate.name}” (${member.name}) do edycji.`, 'info');
+}
+
+function adminCancelEditCrate() {
+  _editingCrateTarget = null;
+  renderCrateBuilderUI();
+}
+
+async function adminSaveEditedCrate() {
+  if (!_editingCrateTarget) return;
+  const name = (document.getElementById('admCrateBuilderName')?.value || '').trim() || 'Skrzynka Specjalna';
+  const tier = document.getElementById('admCrateBuilderTier')?.value || 'RARE';
+  const source = (document.getElementById('admCrateBuilderSource')?.value || '').trim() || 'Kreator Skrzynek';
+  const applySimilar = Boolean(document.getElementById('admCrateBuilderApplySimilar')?.checked);
+
+  const cleanPool = _crateBuilderRows
+    .map(r => ({ kind: r.kind, key: r.key, weight: Number(r.weight) || 0, value: Number(r.value) || 0 }))
+    .filter(r => r.weight > 0);
+
+  if (cleanPool.length === 0) {
+    showToast('Ustaw % (> 0) przynajmniej dla jednej pozycji w puli skrzynki!', 'warn');
+    return;
+  }
+
+  const totalPct = Math.round(cleanPool.reduce((s, r) => s + r.weight, 0) * 10) / 10;
+  const poolDesc = cleanPool.map(r => {
+    const label = r.kind === 'INSTANT_PC'
+      ? `${r.value >= 0 ? '+' : ''}${r.value} PC`
+      : (AVATAR_COSMETICS_CATALOG[r.key]?.name || FRAME_DEFINITIONS[r.key]?.name || CRATE_DEFINITIONS[r.key]?.name || ADVENT_REAL_REWARDS.find(x => x.id === r.key)?.name || r.key);
+    return `${label} (${r.weight}%)`;
+  }).join(', ');
+  const nextDesc = `Własna pula (${totalPct}%): ${poolDesc}`;
+
+  await ensureFreshStateBeforeWrite();
+  let updatedCount = 0;
+
+  const applyToCrate = (c) => {
+    c.name = name;
+    c.tier = tier;
+    c.source = source;
+    c.desc = nextDesc;
+    c.customPool = cleanPool.map(p => ({ ...p }));
+    c.isCustomCrate = true;
+    updatedCount += 1;
+  };
+
+  if (applySimilar) {
+    (appState.members || []).forEach(m => {
+      getPlayerInventory(m.id).forEach(it => {
+        if (!it || it.type !== 'CRATE' || it.used) return;
+        const isExact = (m.id === _editingCrateTarget.memberId && it.id === _editingCrateTarget.itemId);
+        const isSameGroup = (String(it.name || '') === String(_editingCrateTarget.origName || '') &&
+          String(it.source || '') === String(_editingCrateTarget.origSource || ''));
+        if (isExact || isSameGroup) applyToCrate(it);
+      });
+    });
+  } else {
+    const inv = getPlayerInventory(_editingCrateTarget.memberId);
+    const target = inv.find(it => it && it.id === _editingCrateTarget.itemId && it.type === 'CRATE' && !it.used);
+    if (target) applyToCrate(target);
+  }
+
+  if (updatedCount === 0) {
+    showToast('Nie udało się zaktualizować skrzynki (mogła zostać już otwarta).', 'warn');
+    _editingCrateTarget = null;
+    renderCrateBuilderUI();
+    renderAdminInventoryManager();
+    return;
+  }
+
+  _editingCrateTarget = null;
+  await persistState();
+  renderAdminInventoryManager();
+  renderCrateBuilderUI();
+  renderAll();
+  showToast(`Zaktualizowano ${updatedCount} skrzynkę/skrzynki („${name}”)!`, 'success');
+}
 
 function getCrateBuilderCatalogGroups() {
   const groups = [];
@@ -1197,6 +1350,21 @@ function renderCrateBuilderUI() {
 
   const sumEl = document.getElementById('admCrateBuilderSummary');
   if (sumEl) sumEl.textContent = `Wybrano: ${selectedPlayers} graczy (${totalCrates} skrzynek)`;
+
+  const editBanner = document.getElementById('admCrateBuilderEditBanner');
+  const editLabel = document.getElementById('admCrateBuilderEditLabel');
+  const recWrap = document.getElementById('admCrateBuilderRecipientsWrap');
+  const editActions = document.getElementById('admCrateBuilderEditActionsWrap');
+  if (_editingCrateTarget) {
+    if (editBanner) editBanner.classList.remove('hidden');
+    if (editLabel) editLabel.textContent = `Edytujesz istniejącą skrzynkę: „${_editingCrateTarget.origName}” (gracz: ${_editingCrateTarget.memberName})`;
+    if (recWrap) recWrap.classList.add('hidden');
+    if (editActions) editActions.classList.remove('hidden');
+  } else {
+    if (editBanner) editBanner.classList.add('hidden');
+    if (recWrap) recWrap.classList.remove('hidden');
+    if (editActions) editActions.classList.add('hidden');
+  }
 }
 
 function adminAddCrateBuilderRow() {

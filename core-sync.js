@@ -116,6 +116,21 @@ function ensureCompleteStateStructure(rawState) {
   merged.events.forEach(ev => {
     if (!Array.isArray(ev.winners)) ev.winners = [];
     if (!Array.isArray(ev.losers)) ev.losers = [];
+    if (ev.customDeltas !== undefined) {
+      const rawCd = ev.customDeltas;
+      if (!rawCd || typeof rawCd !== 'object' || Array.isArray(rawCd)) {
+        delete ev.customDeltas;
+      } else {
+        const cleanCd = {};
+        Object.entries(rawCd).forEach(([pid, val]) => {
+          if (val === null || val === undefined || typeof val === 'object' || typeof val === 'boolean') return;
+          const num = Number(val);
+          if (pid && Number.isFinite(num)) cleanCd[String(pid)] = Math.round(num * 10) / 10;
+        });
+        if (Object.keys(cleanCd).length > 0) ev.customDeltas = cleanCd;
+        else delete ev.customDeltas;
+      }
+    }
     if (ev.mode === 'RANKING') {
       if (!Array.isArray(ev.rankingOrder)) {
         ev.rankingOrder = (ev.rankingOrder && typeof ev.rankingOrder === 'object') ? Object.values(ev.rankingOrder) : [];
@@ -420,8 +435,14 @@ function ensureCompleteStateStructure(rawState) {
     if (!merged.league2v2.records) merged.league2v2.records = JSON.parse(JSON.stringify(DEFAULT_STATE.league2v2.records));
     if (!Array.isArray(merged.league2v2.currentSessionMatches)) merged.league2v2.currentSessionMatches = [];
     if (!Array.isArray(merged.league2v2.slides)) merged.league2v2.slides = [];
-    if (!Array.isArray(merged.league2v2.history)) merged.league2v2.history = [];
-    if (!Array.isArray(merged.league2v2.matchLog)) {
+    if (merged.league2v2.history && !Array.isArray(merged.league2v2.history) && typeof merged.league2v2.history === 'object') {
+      merged.league2v2.history = Object.values(merged.league2v2.history).filter(x => x && typeof x === 'object');
+    } else if (!Array.isArray(merged.league2v2.history)) {
+      merged.league2v2.history = [];
+    }
+    if (merged.league2v2.matchLog && !Array.isArray(merged.league2v2.matchLog) && typeof merged.league2v2.matchLog === 'object') {
+      merged.league2v2.matchLog = Object.values(merged.league2v2.matchLog).filter(x => x && typeof x === 'object');
+    } else if (!Array.isArray(merged.league2v2.matchLog)) {
       merged.league2v2.matchLog = [];
       const curS = merged.league2v2.seasonNumber || 1;
       [...merged.league2v2.history].reverse().forEach((h, i) => {
@@ -437,6 +458,14 @@ function ensureCompleteStateStructure(rawState) {
         }
       });
     }
+    merged.league2v2.matchLog = merged.league2v2.matchLog
+      .filter(m => m && typeof m === 'object')
+      .sort((a, b) => {
+        const ta = String(a.timestamp || a.date || '');
+        const tb = String(b.timestamp || b.date || '');
+        if (tb !== ta) return tb.localeCompare(ta);
+        return String(b.id || '').localeCompare(String(a.id || ''));
+      });
     if (!merged.league2v2.seasonRecords || typeof merged.league2v2.seasonRecords !== 'object') {
       merged.league2v2.seasonRecords = {
         maxElo: { value: 0, player: '' },
@@ -1071,10 +1100,11 @@ function switchTab(tabName) {
     const btn = document.getElementById(`tabBtn-${t}`);
     if (!btn) return;
     const hasBadge = (t === 'league2v2' || t === 'bets' || t === 'profile' || t === 'admin');
+    const hideAdmin = (t === 'admin' && !(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) ? 'hidden ' : '';
     if (hasBadge) {
-      btn.className = t === tabName
+      btn.className = hideAdmin + (t === tabName
         ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-zinc-100 text-zinc-950 flex items-center gap-1.5'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5';
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5');
     } else {
       btn.className = t === tabName
         ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-zinc-100 text-zinc-950'

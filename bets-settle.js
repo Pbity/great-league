@@ -740,11 +740,12 @@ async function settleCrewBetsWithBot() {
     const fullTablesContext = buildFullTablesContextForAI('');
     const weeklyBetsContext = buildWeeklyBetsStatsSnapshot();
 
-    const recent2v2 = (appState.league2v2?.history || []).slice(-10).reverse().map((h, i) => {
-      const r = h.report;
-      if (!r) return '';
-      return `${i + 1}. [${(h.timestamp || '').slice(0, 16)}] WYGRANI: ${r.w1?.name} & ${r.w2?.name} vs PRZEGRANI: ${r.l1?.name} & ${r.l2?.name} (Delta: +/-${r.delta} ELO)`;
-    }).filter(Boolean).join('\n');
+    const recent2v2 = (typeof getSorted2v2MatchLogDesc === 'function' ? getSorted2v2MatchLogDesc() : [])
+      .slice(0, 10)
+      .map((m, i) => {
+        const tsDisplay = m.timestamp ? String(m.timestamp).replace('T', ' ').slice(0, 16) : (m.date || '');
+        return `${i + 1}. [${tsDisplay}] WYGRANI: ${m.w1?.name} & ${m.w2?.name} vs PRZEGRANI: ${m.l1?.name} & ${m.l2?.name} (Delta: +/-${m.delta} ELO)`;
+      }).filter(Boolean).join('\n');
 
     const marketsSummary = activeCrew.map(m => ({
       marketId: m.id,

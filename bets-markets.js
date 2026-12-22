@@ -1,4 +1,4 @@
-// ================= ZAKŁADY PUNKTOWE ELO (2 LUB WIĘCEJ OSÓB) =================
+// ================= ZAKŁADY PUNKTOWE PC (2 LUB WIĘCEJ OSÓB) =================
 let selectedBetParticipantIds = new Set();
 
 function openCreateBetModal() {
@@ -314,7 +314,7 @@ async function confirmResolveBet() {
     losers,
     betId: bet.id,
     customDeltas,
-    comment: `Rozstrzygnięto zakład (${bet.participantIds.length} os., stawka ${stakes} ELO). Wygrani (${winnerNames}): +${gainPerWinner} ELO, Przegrani (${loserNames}): -${stakes} ELO.${doubleNote}`
+    comment: `Rozstrzygnięto zakład (${bet.participantIds.length} os., stawka ${stakes} PC). Wygrani (${winnerNames}): +${gainPerWinner} PC, Przegrani (${loserNames}): -${stakes} PC.${doubleNote}`
   };
 
   appState.events.unshift(betEvent);
@@ -338,7 +338,7 @@ function cancelActiveBet(betId) {
   if (!bet) return;
   askConfirmation(
     'Anulowanie zakładu punktowego',
-    `Czy na pewno chcesz anulować i usunąć zakład "${bet.title}" bez zmiany punktów ELO?`,
+    `Czy na pewno chcesz anulować i usunąć zakład "${bet.title}" bez zmiany punktów PC?`,
     async () => {
       await ensureFreshStateBeforeWrite();
       appState.bets = (appState.bets || []).filter(b => b.id !== betId);
@@ -503,7 +503,7 @@ function renderActiveBetsSection(ratingsMap) {
   if (activeBets.length === 0) {
     container.innerHTML = `
       <div class="col-span-full bg-zinc-900/50 border border-zinc-800/80 rounded-xl p-4 text-center text-xs text-zinc-400">
-        Brak aktywnych zakładów w tym momencie. Kliknij <strong>„+ Postaw nowy zakład”</strong>, aby założyć się o punkty ELO między 2 lub więcej osobami!
+        Brak aktywnych zakładów w tym momencie. Kliknij <strong>„+ Postaw nowy zakład”</strong>, aby założyć się o punkty PC między 2 lub więcej osobami!
       </div>
     `;
     return;
@@ -715,6 +715,41 @@ function formatEventLineForAI(ev) {
 }
 
 // Buduje pełny kontekst OBU tabel + przeszukuje CAŁĄ historię pod kątem słów kluczowych (np. FIFA, kręgle, Basa, Jargolek) + ostatnie 35 wydarzeń
+function getSorted2v2MatchLogDesc() {
+  const l2v2 = appState.league2v2 || {};
+  let raw = Array.isArray(l2v2.matchLog)
+    ? l2v2.matchLog
+    : (l2v2.matchLog && typeof l2v2.matchLog === 'object' ? Object.values(l2v2.matchLog) : []);
+  raw = raw.filter(m => m && typeof m === 'object');
+
+  if (raw.length === 0) {
+    const hist = Array.isArray(l2v2.history)
+      ? l2v2.history
+      : (l2v2.history && typeof l2v2.history === 'object' ? Object.values(l2v2.history) : []);
+    const curS = l2v2.seasonNumber || 1;
+    raw = hist.filter(h => h && h.report).map((h, i) => {
+      const ts = h.timestamp || '';
+      return {
+        id: h.id || ('m2v2_h_' + i),
+        season: curS,
+        timestamp: ts,
+        date: String(ts).slice(0, 10),
+        ...h.report
+      };
+    });
+  }
+
+  return [...raw].sort((a, b) => {
+    const ta = Date.parse(a.timestamp || a.date || '') || 0;
+    const tb = Date.parse(b.timestamp || b.date || '') || 0;
+    if (tb !== ta) return tb - ta;
+    const sa = String(a.timestamp || a.date || '');
+    const sb = String(b.timestamp || b.date || '');
+    if (sb !== sa) return sb.localeCompare(sa);
+    return String(b.id || '').localeCompare(String(a.id || ''));
+  });
+}
+
 function buildFullTablesContextForAI(queryContextText = '') {
   const { sortedLeaderboard } = runChronologicalSimulation();
   const mainTableLines = sortedLeaderboard.map((r, idx) => {
@@ -769,8 +804,8 @@ function buildFullTablesContextForAI(queryContextText = '') {
     .map(ev => formatEventLineForAI(ev))
     .join('\n');
 
-  // Historia meczy 2v2 + agregaty (duety, bohaterowie, średni DMG)
-  const log2v2 = Array.isArray(l2v2.matchLog) ? l2v2.matchLog : [];
+  // Historia meczy 2v2 + agregaty (duety, bohaterowie, średni DMG) — zawsze posortowane OD NAJNOWSZEGO
+  const log2v2 = getSorted2v2MatchLogDesc();
   let history2v2Block = '';
   if (log2v2.length > 0) {
     const duo2v2 = {};
@@ -823,17 +858,18 @@ function buildFullTablesContextForAI(queryContextText = '') {
       .map(c => `${c.player} na ${c.champ} (${c.w}W-${c.l}L)`)
       .join('; ');
 
-    const recent2v2Lines = log2v2.slice(0, 30).map(m => {
+    const recent2v2Lines = log2v2.slice(0, 30).map((m, idx) => {
       const fmtP = (p) => `${p?.name || '?'}(${p?.champ || '-'}, ${Math.round((Number(p?.dmg) || 0) / 1000)}k)`;
-      return `- [S${m.season || 1} ${m.date || ''} ${m.duration || ''}] WYGRANI (+${m.delta || 0}): ${fmtP(m.w1)} & ${fmtP(m.w2)} vs PRZEGRANI (-${m.delta || 0}): ${fmtP(m.l1)} & ${fmtP(m.l2)}${m.trivia ? ' — ' + m.trivia : ''}`;
+      const tsDisplay = m.timestamp ? String(m.timestamp).replace('T', ' ').slice(0, 16) : (m.date || '');
+      return `${idx + 1}. [S${m.season || 1} ${tsDisplay} | ${m.duration || ''}] WYGRANI (+${m.delta || 0}): ${fmtP(m.w1)} & ${fmtP(m.w2)} vs PRZEGRANI (-${m.delta || 0}): ${fmtP(m.l1)} & ${fmtP(m.l2)}${m.trivia ? ' — ' + m.trivia : ''}`;
     }).join('\n');
 
     history2v2Block = `
-=== HISTORIA MECZY LIGI DWÓJEK 2v2 (Łącznie zapisano: ${log2v2.length} meczy, ostatnie 30 poniżej) ===
+=== HISTORIA MECZY LIGI DWÓJEK 2v2 (Łącznie zapisano: ${log2v2.length} meczy; 30 NAJNOWSZYCH poniżej, OD NAJNOWSZEGO #1 DO NAJSTARSZEGO) ===
 Duety 2v2: ${duoLines || 'brak'}
 Średni DMG w 2v2: ${dmgLines || 'brak'}
 Najczęstsze picki bohaterów: ${topChampsLines || 'brak'}
-Ostatnie mecze 2v2:
+Ostatnie 30 meczy 2v2 (kolejność: #1 = NAJŚWIEŻSZY mecz):
 ${recent2v2Lines}`;
   }
 
@@ -2136,7 +2172,7 @@ function resolveMarketWithOption(marketId, winningOptionId) {
     : '';
 
   askConfirmation(
-    'Rozliczenie Rynku Zakładów ELO',
+    'Rozliczenie Rynku Zakładów PC',
     `Czy potwierdzasz, że wygrała opcja "${winOpt.label}" w zakładzie "${mkt.title}"? Punkty PC zostaną przeliczone i dopisane do Głównego Rankingu.${commConfirmNote}`,
     async () => {
       await ensureFreshStateBeforeWrite();
@@ -2169,7 +2205,7 @@ function cancelMarket(marketId) {
   if (!mkt) return;
   askConfirmation(
     'Usuwanie rynku bukmacherskiego',
-    `Czy na pewno chcesz anulować rynek "${mkt.title}" bez zmiany punktów ELO?`,
+    `Czy na pewno chcesz anulować rynek "${mkt.title}" bez zmiany punktów PC?`,
     async () => {
       await ensureFreshStateBeforeWrite();
       appState.markets = (appState.markets || []).filter(m => m.id !== marketId);

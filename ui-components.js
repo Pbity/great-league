@@ -51,16 +51,25 @@ function askConfirmation(title, message, onConfirm) {
   };
 }
 
-function copyTextToClipboard(text, successMsg = 'Skopiowano do schowka!') {
+async function copyTextToClipboard(text, successMsg = 'Skopiowano do schowka!') {
+  const val = String(text ?? '');
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(val);
+      showToast(successMsg, 'success');
+      return;
+    } catch (e) {}
+  }
   const ta = document.createElement('textarea');
-  ta.value = text;
+  ta.value = val;
   ta.style.position = 'fixed';
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
   try {
-    document.execCommand('copy');
-    showToast(successMsg, 'success');
+    const ok = document.execCommand('copy');
+    if (ok) showToast(successMsg, 'success');
+    else showToast('Nie udało się skopiować tekstu.', 'error');
   } catch (err) {
     showToast('Nie udało się skopiować tekstu.', 'error');
   }

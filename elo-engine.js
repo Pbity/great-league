@@ -1501,10 +1501,15 @@ function updateNavBadgesOnly() {
     navBty.classList.toggle('hidden', bActiveCnt === 0);
   }
 
+  const adminUnlockedNow = (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked);
+  const navAdminBtn = document.getElementById('tabBtn-admin');
+  if (navAdminBtn) {
+    navAdminBtn.classList.toggle('hidden', !adminUnlockedNow);
+  }
   const navAdminBadge = document.getElementById('navAdminStatusBadge');
   if (navAdminBadge) {
-    navAdminBadge.textContent = (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) ? 'ON' : 'PIN';
-    navAdminBadge.className = (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)
+    navAdminBadge.textContent = adminUnlockedNow ? 'ON' : 'PIN';
+    navAdminBadge.className = adminUnlockedNow
       ? 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-bold'
       : 'text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono';
   }

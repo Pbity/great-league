@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=64" />
+  <link rel="stylesheet" href="styles.css?v=66" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -131,7 +131,7 @@
           <button onclick="switchTab('config')" id="tabBtn-config" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
             Opcje
           </button>
-          <button onclick="switchTab('admin')" id="tabBtn-admin" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+          <button onclick="switchTab('admin')" id="tabBtn-admin" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
             <span>Admin</span>
             <span id="navAdminStatusBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono">PIN</span>
           </button>
@@ -1181,7 +1181,11 @@
           </div>
         </div>
 
-        <div class="glass rounded-xl p-5 border border-amber-500/45 space-y-4">
+        <div id="admCrateBuilderCard" class="glass rounded-xl p-5 border border-amber-500/45 space-y-4">
+          <div id="admCrateBuilderEditBanner" class="hidden bg-amber-500/15 border border-amber-400/50 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="admCrateBuilderEditLabel" class="font-bold text-amber-200">Tryb edycji skrzynki</span>
+            <button type="button" onclick="adminCancelEditCrate()" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 font-semibold transition">Anuluj edycję</button>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
             <div>
               <h4 class="text-xs sm:text-sm font-extrabold text-amber-300 uppercase">Kreator Skrzynek (własne % / item + komu i ile dać)</h4>
@@ -1222,7 +1226,18 @@
             <div id="admCrateBuilderRows" class="space-y-2"></div>
           </div>
 
-          <div class="bg-zinc-950/85 border border-zinc-800 rounded-xl p-3.5 space-y-3 text-xs">
+          <div id="admCrateBuilderEditActionsWrap" class="hidden bg-amber-950/25 border border-amber-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <label class="inline-flex items-center gap-2 text-amber-200 font-semibold cursor-pointer">
+              <input type="checkbox" id="admCrateBuilderApplySimilar" class="rounded bg-zinc-950 border-zinc-700 text-amber-500" />
+              <span>Zastosuj zmiany także do identycznych nieotwartych skrzynek u innych graczy</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adminCancelEditCrate()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold transition">Anuluj</button>
+              <button type="button" onclick="adminSaveEditedCrate()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow transition">Zapisz zmiany w skrzynce</button>
+            </div>
+          </div>
+
+          <div id="admCrateBuilderRecipientsWrap" class="bg-zinc-950/85 border border-zinc-800 rounded-xl p-3.5 space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-bold text-indigo-300 uppercase">Komu i ile skrzynek dać</span>
               <div class="flex items-center gap-2">
@@ -1868,16 +1883,16 @@
   </div>
 
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=64"></script>
-  <script defer src="ui-components.js?v=64"></script>
-  <script defer src="core-sync.js?v=64"></script>
-  <script defer src="elo-engine.js?v=64"></script>
-  <script defer src="league2v2.js?v=64"></script>
-  <script defer src="bets-markets.js?v=64"></script>
-  <script defer src="bets-settle.js?v=64"></script>
-  <script defer src="inventory-advent.js?v=64"></script>
-  <script defer src="archive-2026.js?v=64"></script>
-  <script defer src="badges-profile.js?v=64"></script>
-  <script defer src="admin.js?v=64"></script>
+  <script defer src="config.js?v=66"></script>
+  <script defer src="ui-components.js?v=66"></script>
+  <script defer src="core-sync.js?v=66"></script>
+  <script defer src="elo-engine.js?v=66"></script>
+  <script defer src="league2v2.js?v=66"></script>
+  <script defer src="bets-markets.js?v=66"></script>
+  <script defer src="bets-settle.js?v=66"></script>
+  <script defer src="inventory-advent.js?v=66"></script>
+  <script defer src="archive-2026.js?v=66"></script>
+  <script defer src="badges-profile.js?v=66"></script>
+  <script defer src="admin.js?v=66"></script>
 </body>
 </html>

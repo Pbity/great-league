@@ -113,7 +113,7 @@ async function checkAndGrantDailyLeaderCrate(options = {}) {
     cfg.lastWinnerId = leader.id;
     cfg.lastWinnerName = leader.name;
     cfg.lastGrantedAt = nowStamp;
-    cfg.history.unshift({
+    const entry = {
       week: weekKey,
       date: todayStr,
       memberId: leader.id,
@@ -121,8 +121,15 @@ async function checkAndGrantDailyLeaderCrate(options = {}) {
       elo: Math.round(leaderRow.elo * 10) / 10,
       grantedAt: nowStamp,
       isTest: forceTest
-    });
-    cfg.history = cfg.history.slice(0, 30);
+    };
+    if (forceTest) {
+      if (!Array.isArray(cfg.testHistory)) cfg.testHistory = [];
+      cfg.testHistory.unshift(entry);
+      cfg.testHistory = cfg.testHistory.slice(0, 3);
+    } else {
+      cfg.history.unshift(entry);
+      cfg.history = cfg.history.slice(0, 30);
+    }
 
     pushInventoryFeedEntry(
       leader.id,
@@ -1039,16 +1046,25 @@ async function openCrateFromInventory(itemId) {
     return;
   }
   const nowStamp = formatNowTimestamp();
+  const stateSnapshot = JSON.parse(JSON.stringify(appState));
 
-  crate.used = true;
-  crate.usedAt = nowStamp;
-  crate.usedNote = `Wylosowano: ${picked.name}`;
+  const invSnap = getPlayerInventory(memberId);
+  const crateSnap = invSnap.find(it => it && it.id === itemId && !it.used && it.type === 'CRATE');
+  if (!crateSnap) {
+    showToast('Ta skrzynka została już otwarta lub nie istnieje.', 'warn');
+    renderAll();
+    return;
+  }
+
+  crateSnap.used = true;
+  crateSnap.usedAt = nowStamp;
+  crateSnap.usedNote = `Wylosowano: ${picked.name}`;
 
   if (picked.type === 'INSTANT_PC') {
     const pts = Number(picked.value) || 5;
     appState.events.unshift({
       id: 'ev_crate_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-      title: `${crate.name}: ${picked.name}`,
+      title: `${crateSnap.name}: ${picked.name}`,
       category: 'ADVENT_2026',
       mode: 'ADVENT_TRANSFER',
       date: new Date().toISOString().split('T')[0],
@@ -1057,16 +1073,16 @@ async function openCrateFromInventory(itemId) {
       winners: [memberId],
       losers: [],
       customDeltas: { [memberId]: pts },
-      comment: `${member.name} otworzył skrzynkę [${tier}] „${crate.name}” i wylosował +${pts} PC!`
+      comment: `${member.name} otworzył skrzynkę [${tier}] „${crateSnap.name}” i wylosował +${pts} PC!`
     });
   } else if (picked.type === 'COSMETIC') {
-    const cosItem = createCosmeticInventoryItem(picked.cosmeticKey, crate.name || 'Skrzynka COSMETIC', nowStamp);
+    const cosItem = createCosmeticInventoryItem(picked.cosmeticKey, crateSnap.name || 'Skrzynka COSMETIC', nowStamp);
     if (cosItem) grantInventoryItemToMember(memberId, cosItem);
   } else if (picked.type === 'FRAME') {
-    const frameItem = createFrameInventoryItem(picked.frameKey, crate.name || 'Skrzynka CUSTOM', nowStamp);
+    const frameItem = createFrameInventoryItem(picked.frameKey, crateSnap.name || 'Skrzynka CUSTOM', nowStamp);
     if (frameItem) grantInventoryItemToMember(memberId, frameItem);
   } else if (picked.type === 'CRATE') {
-    const srcLabel = crate.isCustomCrate ? `Drop: ${crate.name}` : `Drop ze skrzynki [${tier}]`;
+    const srcLabel = crateSnap.isCustomCrate ? `Drop: ${crateSnap.name}` : `Drop ze skrzynki [${tier}]`;
     const bonusCrate = createCrateInventoryItem(picked.crateId || 'crate_cosmetic', srcLabel, nowStamp);
     grantInventoryItemToMember(memberId, bonusCrate);
   } else if (picked.type !== 'COSMETIC_COMPLETE') {
@@ -1085,17 +1101,28 @@ async function openCrateFromInventory(itemId) {
     });
   }
 
-  pushInventoryFeedEntry(memberId, member.name, `${crate.name} → ${picked.name}`, 'CRATE_OPENED');
-  const displayTag = crate.isCustomCrate ? `${crate.name} [CUSTOM]` : `${crate.name} [${tier}]`;
-  const customPreviewNames = normalizeCrateCustomPool(crate.customPool)
+  pushInventoryFeedEntry(memberId, member.name, `${crateSnap.name} → ${picked.name}`, 'CRATE_OPENED');
+
+  const prevErrCount = syncConsecutiveErrors;
+  await persistState();
+  if (getCleanFirebaseUrl() && syncConsecutiveErrors > prevErrCount) {
+    appState = stateSnapshot;
+    invalidateSimulationCache();
+    localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+    renderAll();
+    showToast('Nie udało się zapisać otwarcia skrzynki w bazie — cofnięto zmianę.', 'error');
+    return;
+  }
+
+  const displayTag = crateSnap.isCustomCrate ? `${crateSnap.name} [CUSTOM]` : `${crateSnap.name} [${tier}]`;
+  const customPreviewNames = normalizeCrateCustomPool(crateSnap.customPool)
     .map(entry => resolveCrateBuilderRewardItem(entry)?.name)
     .filter(Boolean);
-  showCrateRevealAnimation(displayTag, picked, customPreviewNames.length > 0 ? customPreviewNames : null);
   renderAll();
-  await persistState();
+  showCrateRevealAnimation(displayTag, picked, customPreviewNames.length > 0 ? customPreviewNames : null);
   sendDiscordWebhookNotification(
     `Otwarta skrzynka [${tier}]`,
-    `**${member.name}** otworzył **${crate.name}** i trafił: **${picked.name}**!`,
+    `**${member.name}** otworzył **${crateSnap.name}** i trafił: **${picked.name}**!`,
     0x6366f1
   );
 }
