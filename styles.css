@@ -598,3 +598,8 @@ html[data-theme="light"] #navWrappedBtn.wrapped-btn-active {
   background-color: #e0e7ff !important;
   color: #312e81 !important;
 }
+
+/* ================= TRYB PROSTY / SZCZEGÓŁOWY ================= */
+html[data-ui-mode="simple"] .ui-detailed-only {
+  display: none !important;
+}

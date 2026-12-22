@@ -809,13 +809,13 @@ function renderLeague2v2Tab() {
         <td class="py-3 px-2.5 font-bold text-zinc-300">${medal}</td>
         <td class="py-3 px-2.5 font-bold text-white font-mono"><div class="flex items-center gap-2">${renderAvatarHtml(findMemberFor2v2Nick(p.name) || { id: '', name: p.name, color: '#7c3aed' }, { size: 'xs', showFrame: true })}<span>${escapeHtml(p.name)}</span></div></td>
         <td class="py-3 px-2.5 text-right font-mono font-extrabold text-indigo-400 text-base">${Math.round(p.elo)}</td>
-        <td class="py-3 px-2.5 text-right font-mono font-bold ${projClass}">${projSign}${projectedTransfer.toFixed(1)} PC</td>
+        <td class="ui-detailed-only py-3 px-2.5 text-right font-mono font-bold ${projClass}">${projSign}${projectedTransfer.toFixed(1)} PC</td>
         <td class="py-3 px-2.5 text-center text-xs font-mono">
           <span class="text-emerald-400 font-semibold">${p.w}</span>-<span class="text-rose-400 font-semibold">${p.l}</span>
         </td>
-        <td class="py-3 px-2.5 text-center text-xs font-bold text-zinc-200">${wr}%</td>
-        <td class="py-3 px-2.5 text-center">${streakBadge}</td>
-        <td class="py-3 px-2.5 text-center">${formHTML || '—'}</td>
+        <td class="ui-detailed-only py-3 px-2.5 text-center text-xs font-bold text-zinc-200">${wr}%</td>
+        <td class="ui-detailed-only py-3 px-2.5 text-center">${streakBadge}</td>
+        <td class="ui-detailed-only py-3 px-2.5 text-center">${formHTML || '—'}</td>
       </tr>
     `;
   }).join('');

@@ -13,6 +13,7 @@ let appConfig = {
   model: 'gemini-3.5-flash-lite',
   myMemberId: '',
   theme: 'dark',
+  uiMode: 'simple',
   wrappedAiMode: 'CONCISE'
 };
 
@@ -577,6 +578,35 @@ function renderThemePicker() {
   }).join('');
 }
 
+
+// ================= TRYB WIDOKU: PROSTY / SZCZEGÓŁOWY (LOKALNY PER URZĄDZENIE) =================
+function isDetailedUiMode() {
+  return appConfig.uiMode === 'detailed';
+}
+
+function applyUiMode(mode) {
+  const normalized = mode === 'detailed' ? 'detailed' : 'simple';
+  document.documentElement.setAttribute('data-ui-mode', normalized);
+  const activeCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-zinc-100 text-zinc-950';
+  const idleCls = 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition text-zinc-400 hover:text-white';
+  ['dashUiMode', 'cfgUiMode'].forEach(prefix => {
+    const sBtn = document.getElementById(`${prefix}-simple`);
+    const dBtn = document.getElementById(`${prefix}-detailed`);
+    if (sBtn) sBtn.className = normalized === 'simple' ? activeCls : idleCls;
+    if (dBtn) dBtn.className = normalized === 'detailed' ? activeCls : idleCls;
+  });
+}
+
+function setUiMode(mode) {
+  const normalized = mode === 'detailed' ? 'detailed' : 'simple';
+  if (appConfig.uiMode === normalized) return;
+  appConfig.uiMode = normalized;
+  localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
+  applyUiMode(normalized);
+  renderAll();
+  showToast(normalized === 'simple' ? 'Przełączono na widok Prosty' : 'Przełączono na widok Szczegółowy', 'info');
+}
+
 function loadConfig() {
   detectWidgetModeFromUrl();
   const searchParams = new URLSearchParams(window.location.search);
@@ -602,6 +632,7 @@ function loadConfig() {
     try { appConfig = { ...appConfig, ...JSON.parse(raw) }; } catch (e) {}
   }
   applyAppTheme(appConfig.theme || 'dark');
+  applyUiMode(appConfig.uiMode || 'simple');
   updateConfigStatuses();
 }
 
@@ -666,6 +697,7 @@ function populateConfigInputs() {
   if (dEl) dEl.value = appConfig.discordWebhookUrl || '';
   renderMyIdentitySelectors();
   renderThemePicker();
+  applyUiMode(appConfig.uiMode || 'simple');
 }
 
 function updateConfigStatuses() {
@@ -1212,18 +1244,13 @@ function initPwaAndServiceWorker() {
 }
 
 function updateNotificationBellUI() {
-  const btn = document.getElementById('navNotifBtn');
-  const icon = document.getElementById('navNotifIcon');
-  if (!btn || !icon) return;
   const granted = ('Notification' in window) && Notification.permission === 'granted' && appConfig.notificationsEnabled;
-  if (granted) {
-    icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
-    btn.className = 'px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 font-semibold transition flex items-center gap-1';
-    btn.title = 'Powiadomienia są włączone';
-  } else {
-    icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
-    btn.className = 'px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-400 hover:text-zinc-100 transition flex items-center gap-1';
-    btn.title = 'Włącz powiadomienia';
+  const cfgBtn = document.getElementById('cfgNotifBtn');
+  if (cfgBtn) {
+    cfgBtn.textContent = granted ? 'Powiadomienia: WŁ' : 'Powiadomienia: WYŁ';
+    cfgBtn.className = granted
+      ? 'px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold transition'
+      : 'px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold transition';
   }
 }
 

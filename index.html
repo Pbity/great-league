@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=70" />
+  <link rel="stylesheet" href="styles.css?v=72" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -89,14 +89,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button type="button" id="navThemeCycleBtn" onclick="cycleAppTheme()" title="Zmień motyw" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:text-white transition">
-          Motyw
-        </button>
         <button type="button" id="navWrappedBtn" onclick="openWrappedModal()" title="Wrapped AI — statystyki i asystent" aria-label="Otwórz Wrapped AI" class="p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-300 hover:text-white hover:border-indigo-500/50 transition flex items-center justify-center">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="6.2" r="3.4" fill="#fde68a" stroke="currentColor" stroke-width="1.4" /><circle cx="10.8" cy="5.9" r="0.55" fill="#18181b" /><circle cx="13.2" cy="5.9" r="0.55" fill="#18181b" /><path d="M10.9 7.5Q12 8.3 13.1 7.5" stroke="#18181b" stroke-width="0.7" stroke-linecap="round" /><path d="M4.8 21C4.8 16.2 7.6 12.8 12 12.8S19.2 16.2 19.2 21v1H4.8v-1z" fill="#1e293b" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M9.5 13L12 17.8L14.5 13" fill="#f8fafc" stroke="#f8fafc" stroke-width="0.5" stroke-linejoin="round" /><path d="M9.2 13L11 18.2M14.8 13L13 18.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" /><path d="M12 13.4l-.95 1.4.95 4.6.95-4.6L12 13.4z" fill="#ef4444" /></svg>
-        </button>
-        <button type="button" id="navNotifBtn" onclick="toggleBrowserNotifications()" title="Powiadomienia" class="p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-400 hover:text-white transition flex items-center justify-center">
-          <span id="navNotifIcon" class="flex items-center"></span>
         </button>
         <button type="button" id="tabBtn-config" onclick="switchTab('config')" title="Opcje urządzenia" aria-label="Opcje" class="p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-400 hover:text-white transition flex items-center justify-center">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -145,7 +139,7 @@
       <div class="hidden"><span id="dashBetsBadge">0</span></div>
 
       <!-- Podium TOP 3 -->
-      <div id="dashboardPodiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      <div id="dashboardPodiumGrid" class="ui-detailed-only grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
       <!-- Mini pasek aktywnych Bounty -->
       <div id="dashboardBountyStrip"></div>
@@ -153,9 +147,9 @@
       <!-- Główna Tabela PC -->
       <div class="glass rounded-xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
             <h2 class="text-base sm:text-lg font-extrabold text-white">Ranking PC</h2>
-            <details class="text-[11px] text-zinc-400">
+            <details class="ui-detailed-only text-[11px] text-zinc-400">
               <summary class="cursor-pointer hover:text-zinc-200 select-none list-none px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800">Progi rang ▾</summary>
               <div class="flex flex-wrap items-center gap-1 mt-2 p-2 bg-zinc-950/90 border border-zinc-800 rounded-xl text-[10px] font-mono absolute z-20 max-w-md shadow-xl">
                 <span class="px-1.5 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-700/60">Iron &lt;900</span>
@@ -184,9 +178,9 @@
                 <th class="py-2.5 px-2">Gracz</th>
                 <th class="py-2.5 px-2 text-right">PC</th>
                 <th class="py-2.5 px-2 text-center">W-L</th>
-                <th class="py-2.5 px-2 text-center">Win%</th>
-                <th class="py-2.5 px-2 text-right" title="Wydarzenia+2v2 / Zakłady / Tarcza IRL">Podział</th>
-                <th class="py-2.5 px-2 text-center">Forma</th>
+                <th class="ui-detailed-only py-2.5 px-2 text-center">Win%</th>
+                <th class="ui-detailed-only py-2.5 px-2 text-right" title="Wydarzenia+2v2 / Zakłady / Tarcza IRL">Podział</th>
+                <th class="ui-detailed-only py-2.5 px-2 text-center">Forma</th>
               </tr>
             </thead>
             <tbody id="leaderboardBody" class="divide-y divide-zinc-800/60 text-sm"></tbody>
@@ -538,12 +532,12 @@
                   <tr class="border-b border-zinc-800 text-[11px] uppercase text-zinc-400 tracking-wider font-semibold">
                     <th class="py-3 px-2.5">#</th>
                     <th class="py-3 px-2.5">Gracz 2v2</th>
-                    <th class="py-3 px-2.5 text-right text-indigo-300">Sezon 2v2 ELO</th>
-                    <th class="py-3 px-2.5 text-right text-amber-300">Na Koniec Sezonu</th>
+                    <th class="py-3 px-2.5 text-right text-indigo-300">ELO</th>
+                    <th class="ui-detailed-only py-3 px-2.5 text-right text-amber-300">Na Koniec Sezonu</th>
                     <th class="py-3 px-2.5 text-center">W-L</th>
-                    <th class="py-3 px-2.5 text-center">WR %</th>
-                    <th class="py-3 px-2.5 text-center">Seria</th>
-                    <th class="py-3 px-2.5 text-center">Forma</th>
+                    <th class="ui-detailed-only py-3 px-2.5 text-center">WR %</th>
+                    <th class="ui-detailed-only py-3 px-2.5 text-center">Seria</th>
+                    <th class="ui-detailed-only py-3 px-2.5 text-center">Forma</th>
                   </tr>
                 </thead>
                 <tbody id="standings2v2Body" class="divide-y divide-zinc-800/60 text-sm"></tbody>
@@ -778,6 +772,19 @@
           </select>
         </div>
 
+        <div class="bg-zinc-900/70 border border-zinc-800 p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-300">
+              Tryb widoku (tylko na Twoim urządzeniu)
+            </label>
+            <p class="text-[11px] text-zinc-400 mt-0.5"><strong>Prosty:</strong> czyste tabele bez WR%, Formy, Podziału i odznak, zwinięte listy w zakładach. <strong>Szczegółowy:</strong> wszystkie kolumny i statystyki.</p>
+          </div>
+          <div class="inline-flex items-center bg-zinc-950/90 p-1 rounded-xl border border-zinc-800">
+            <button type="button" id="cfgUiMode-simple" onclick="setUiMode('simple')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-zinc-100 text-zinc-950">Prosty</button>
+            <button type="button" id="cfgUiMode-detailed" onclick="setUiMode('detailed')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition text-zinc-400 hover:text-white">Szczegółowy</button>
+          </div>
+        </div>
+
         <div class="bg-zinc-900/70 border border-zinc-800 p-4 rounded-xl space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">
@@ -821,8 +828,8 @@
             <p class="text-[11px] text-zinc-400">iPhone (Safari): <em>Udostępnij → Do ekranu początkowego</em>. Android: <em>Zainstaluj aplikację</em> lub link <code class="text-indigo-300">?widget=1</code>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="toggleBrowserNotifications()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition">
-              Powiadomienia
+            <button type="button" id="cfgNotifBtn" onclick="toggleBrowserNotifications()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold transition">
+              Powiadomienia: WYŁ
             </button>
             <button type="button" onclick="copyWidgetLink()" class="px-3 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 font-bold transition">
               Link Widżetu
@@ -1859,16 +1866,16 @@
   </div>
 
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=70"></script>
-  <script defer src="ui-components.js?v=70"></script>
-  <script defer src="core-sync.js?v=70"></script>
-  <script defer src="elo-engine.js?v=70"></script>
-  <script defer src="league2v2.js?v=70"></script>
-  <script defer src="bets-markets.js?v=70"></script>
-  <script defer src="bets-settle.js?v=70"></script>
-  <script defer src="inventory-advent.js?v=70"></script>
-  <script defer src="archive-2026.js?v=70"></script>
-  <script defer src="badges-profile.js?v=70"></script>
-  <script defer src="admin.js?v=70"></script>
+  <script defer src="config.js?v=72"></script>
+  <script defer src="ui-components.js?v=72"></script>
+  <script defer src="core-sync.js?v=72"></script>
+  <script defer src="elo-engine.js?v=72"></script>
+  <script defer src="league2v2.js?v=72"></script>
+  <script defer src="bets-markets.js?v=72"></script>
+  <script defer src="bets-settle.js?v=72"></script>
+  <script defer src="inventory-advent.js?v=72"></script>
+  <script defer src="archive-2026.js?v=72"></script>
+  <script defer src="badges-profile.js?v=72"></script>
+  <script defer src="admin.js?v=72"></script>
 </body>
 </html>

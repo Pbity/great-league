@@ -2311,9 +2311,7 @@ function renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId) {
     const oddsNum = Number(opt.odds) || 1.65;
     const previewBoostedOdds = Math.round(oddsNum * 1.25 * 100) / 100;
 
-    const bettorsHtml = optWagers.length > 0 ? `
-      <div class="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
-        ${optWagers.map(w => {
+    const bettorsChipsHtml = optWagers.length > 0 ? optWagers.map(w => {
           const mem = getMemberMap().get(w.memberId);
           if (!mem) return '';
           const dispStake = isAiHouse ? w.stake : fixedStake;
@@ -2333,9 +2331,13 @@ function renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId) {
               ${tags.join('')}
             </span>
           `;
-        }).join('')}
-      </div>
-    ` : '';
+        }).join('') : '';
+
+    const bettorsHtml = optWagers.length > 0 ? (
+      (typeof isDetailedUiMode === 'function' && isDetailedUiMode())
+        ? `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">${bettorsChipsHtml}</div>`
+        : `<details class="pt-1.5 border-t border-zinc-800/50 text-[11px]"><summary class="cursor-pointer text-zinc-400 hover:text-zinc-200 select-none">Obstawiło: ${optWagers.length} os. (${optSum} PC)</summary><div class="flex flex-wrap gap-1.5 pt-1.5">${bettorsChipsHtml}</div></details>`
+    ) : '';
 
     const actionBtn = lockedNow
       ? `<span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">${isAiHouse ? oddsNum.toFixed(2) + 'x' : optSum + ' PC'}</span>`
@@ -2419,7 +2421,7 @@ function renderSingleMarketCardHtml(mkt, ratingsMap, defaultMyId) {
         statusBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-950 text-zinc-400 border border-zinc-800">Wspólna pula · bez prowizji</span>`;
       }
       creatorMetaHtml = `
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 -mt-1.5">
+        <div class="ui-detailed-only flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 -mt-1.5">
           <span>Dodał: <strong class="text-zinc-200">${escapeHtml(creatorObj.name)}</strong></span>
           ${statusBadge}
         </div>

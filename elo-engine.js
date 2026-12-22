@@ -1711,25 +1711,25 @@ function renderLeaderboard(rows, simData = null) {
             <div>
               <div class="font-bold text-white group-hover:text-indigo-300 transition flex flex-wrap items-center gap-1.5">
                 <span class="underline ${nameAccentCls} underline-offset-2">${escapeHtml(row.member.name)}</span>
-                ${frameMeta ? `<span title="${escapeHtml(frameMeta.badgeTitle)}" class="text-[10px] px-1.5 py-0.5 rounded border font-mono font-extrabold ${frameChipCls}">${escapeHtml(frameMeta.badgeLabel)}</span>` : ''}
+                ${frameMeta ? `<span title="${escapeHtml(frameMeta.badgeTitle)}" class="ui-detailed-only text-[10px] px-1.5 py-0.5 rounded border font-mono font-extrabold ${frameChipCls}">${escapeHtml(frameMeta.badgeLabel)}</span>` : ''}
                 ${hasArmedAdventItem(row.member.id, 'DOUBLE_WIN') ? `<span title="Aktywne Podwojenie Wygranej (2x PC)" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-extrabold">2x (${getArmedDoubleWinChargesText(row.member.id)})</span>` : ''}
                 ${getRankTierBadge(row.elo)}
-                ${renderMemberMiniBadgesHtml(row.member.id, simData)}
+                <span class="ui-detailed-only inline-flex flex-wrap items-center gap-1">${renderMemberMiniBadgesHtml(row.member.id, simData)}</span>
               </div>
-              <div class="text-[10px] text-zinc-500 font-mono">${row.irlCount} IRL · ${row.onlineCount} Online${row.organizerCount > 0 ? ` · ${row.organizerCount}× Org` : ''}</div>
+              <div class="ui-detailed-only text-[10px] text-zinc-500 font-mono">${row.irlCount} IRL · ${row.onlineCount} Online${row.organizerCount > 0 ? ` · ${row.organizerCount}× Org` : ''}</div>
             </div>
           </div>
         </td>
         <td class="py-3 px-2 text-right font-mono">
           <div class="font-extrabold text-indigo-400 text-base">${row.elo.toFixed(1)}</div>
-          <div class="text-[10px] ${diffFromStart >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${diffStr})</div>
+          <div class="ui-detailed-only text-[10px] ${diffFromStart >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${diffStr})</div>
         </td>
         <td class="py-3 px-2 text-center text-xs font-semibold font-mono">
           <span class="text-emerald-400">${row.wins}W</span>-<span class="text-rose-400">${row.losses}L</span>
-          ${row.coops > 0 ? `<span class="text-indigo-300">(${row.coops}C)</span>` : ''}
+          ${row.coops > 0 ? `<span class="ui-detailed-only text-indigo-300">(${row.coops}C)</span>` : ''}
         </td>
-        <td class="py-3 px-2 text-center text-xs font-bold text-zinc-200">${winRate}</td>
-        <td class="py-3 px-2 text-right text-xs font-mono">
+        <td class="ui-detailed-only py-3 px-2 text-center text-xs font-bold text-zinc-200">${winRate}</td>
+        <td class="ui-detailed-only py-3 px-2 text-right text-xs font-mono">
           <span class="${muscleNet >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold" title="Mięśnie: Wydarzenia (${skillSign}${row.skillEloNet.toFixed(1)}) + Liga 2v2 (${s2v2Sign}${row.season2v2Net.toFixed(1)})">${muscleSign}${muscleNet.toFixed(0)}</span>
           <span class="text-zinc-600">/</span>
           <span class="${betsNet >= 0 ? 'text-amber-300' : 'text-rose-400'} font-bold" title="Mózg: Zakłady (${betsSign}${betsNet.toFixed(1)} PC)">${betsSign}${betsNet.toFixed(0)}</span>
@@ -1737,7 +1737,7 @@ function renderLeaderboard(rows, simData = null) {
           <span class="text-indigo-300 font-semibold" title="Tarcza Aktywności IRL">+${row.shieldEloNet.toFixed(0)}</span>
           ${row.organizerBonusNet > 0 ? `<span class="text-zinc-600">/</span><span class="text-sky-300 font-semibold" title="Bonus Organizatora">+${row.organizerBonusNet.toFixed(0)}</span>` : ''}
         </td>
-        <td class="py-3 px-2 text-center">${last5 || '<span class="text-xs text-zinc-500">—</span>'}</td>
+        <td class="ui-detailed-only py-3 px-2 text-center">${last5 || '<span class="text-xs text-zinc-500">—</span>'}</td>
       </tr>
     `;
   }).join('');

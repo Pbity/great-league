@@ -1358,7 +1358,6 @@ function renderBountyHuntTab(simData = null) {
       <div class="text-xs text-zinc-300">Pierwszy gracz, który spełni warunek, automatycznie zgarnia skrzynkę.</div>
       <div class="flex flex-wrap gap-2">
         <button type="button" onclick="checkAndRunBountyEvaluation({ silent: false })" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold transition">Odśwież</button>
-        <button type="button" onclick="openAdminPinModal(() => openAdminEditorModal('bounty'))" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700 text-xs font-semibold transition">Admin</button>
       </div>
     </div>
   `;
