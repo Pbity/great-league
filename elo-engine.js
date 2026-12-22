@@ -1577,18 +1577,17 @@ function renderDashboardPodium(rows) {
     const st = styles[i];
     const diff = Math.round((row.elo - START_ELO) * 10) / 10;
     return `
-      <div onclick="openPlayerProfileModal('${row.member.id}')" class="glass rounded-xl p-4 border ${st.border} flex items-center justify-between gap-3 cursor-pointer hover:border-indigo-400/60 transition">
-        <div class="flex items-center gap-3 min-w-0">
-          ${renderAvatarHtml(row.member, { size: 'lg', showFrame: true })}
+      <div onclick="openPlayerProfileModal('${row.member.id}')" class="glass rounded-xl px-3.5 py-2.5 border ${st.border} flex items-center justify-between gap-2.5 cursor-pointer hover:border-indigo-400/60 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${renderAvatarHtml(row.member, { size: 'md', showFrame: true })}
           <div class="min-w-0">
             <div class="text-[10px] font-mono font-extrabold uppercase ${st.numCls}">${st.place}</div>
-            <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(row.member.name)}</div>
-            <div class="flex items-center gap-1.5 mt-0.5">${getRankTierBadge(row.elo)}</div>
+            <div class="text-sm font-extrabold text-white truncate">${escapeHtml(row.member.name)}</div>
           </div>
         </div>
         <div class="text-right shrink-0 font-mono">
-          <div class="text-lg font-extrabold text-indigo-400">${row.elo.toFixed(1)}</div>
-          <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${diff.toFixed(1)} PC</div>
+          <div class="text-base font-extrabold text-indigo-400">${row.elo.toFixed(1)}</div>
+          <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${diff.toFixed(1)}</div>
         </div>
       </div>
     `;
@@ -1638,16 +1637,15 @@ function renderSeason2027AwardsSection(rows) {
       : (cat.metric === 'betsEloNet' ? `+${bestVal.toFixed(1)} ${cat.unit}` : `${Math.round(bestVal)} ${cat.unit}`);
 
     return `
-      <div class="bg-zinc-900/85 border ${stylePair[0]} rounded-xl p-3.5 flex flex-col justify-between gap-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider ${stylePair[1]}">${escapeHtml(cat.title)}</span>
-          <span class="text-[10px] font-mono text-zinc-400">${escapeHtml(valStr)}</span>
+      <div title="${escapeHtml(cat.desc)}" class="bg-zinc-900/85 border ${stylePair[0]} rounded-xl px-3 py-2.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider truncate ${stylePair[1]}">${escapeHtml(cat.title)}</span>
+          <span class="text-[10px] font-mono text-zinc-400 shrink-0">${escapeHtml(valStr)}</span>
         </div>
         <div class="flex items-center gap-2">
           ${hasData ? renderAvatarHtml(bestRow.member, { size: 'xs', showFrame: true }) : ''}
-          <span class="text-xs sm:text-sm font-extrabold text-white truncate">${hasData ? escapeHtml(bestRow.member.name) : '—'}</span>
+          <span class="text-xs font-extrabold text-white truncate">${hasData ? escapeHtml(bestRow.member.name) : '—'}</span>
         </div>
-        <div class="text-[10px] text-zinc-400 leading-snug">${escapeHtml(cat.desc)}</div>
       </div>
     `;
   }).join('');
@@ -1718,7 +1716,7 @@ function renderLeaderboard(rows, simData = null) {
                 ${getRankTierBadge(row.elo)}
                 ${renderMemberMiniBadgesHtml(row.member.id, simData)}
               </div>
-              <div class="text-[11px] text-zinc-400">${escapeHtml(row.member.role || 'Gracz Ekipy')} • ${row.irlCount} IRL / ${row.onlineCount} Online${row.organizerCount > 0 ? ` • ${row.organizerCount}× Org` : ''}</div>
+              <div class="text-[10px] text-zinc-500 font-mono">${row.irlCount} IRL · ${row.onlineCount} Online${row.organizerCount > 0 ? ` · ${row.organizerCount}× Org` : ''}</div>
             </div>
           </div>
         </td>

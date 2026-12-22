@@ -1238,30 +1238,26 @@ function renderDashboardBountyStrip(simData = null) {
   }
   const sim = simData || runChronologicalSimulation();
   const myId = String(appConfig.myMemberId || '');
+  const tierDot = { COMMON: 'bg-zinc-400', RARE: 'bg-sky-400', EPIC: 'bg-purple-400' };
 
   host.innerHTML = `
-    <div class="glass rounded-xl p-3.5 border border-amber-500/30 space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Aktywne Bounty Hunt (automatyczne)</span>
-        <button type="button" onclick="switchTab('events'); switchEventsArchiveSubtab('bounty');" class="text-[11px] font-bold text-indigo-300 hover:underline">Zobacz szczegóły i postępy →</button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+    <div onclick="switchTab('events'); switchEventsArchiveSubtab('bounty');" class="glass rounded-xl px-3 py-2 border border-zinc-800 hover:border-amber-500/40 flex flex-wrap items-center gap-2 text-xs cursor-pointer transition">
+      <span class="text-[10px] font-mono font-extrabold uppercase text-amber-300 shrink-0">Bounty:</span>
+      <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
         ${bs.activeSlots.slice(0, 3).map(sl => {
           const ch = getBountyChallengeById(sl.challengeId);
           if (!ch) return '';
-          const tMeta = CRATE_TIERS[ch.tier] || CRATE_TIERS.COMMON;
           const myRes = myId ? evaluateBountyChallengeForMember(sl, ch, myId, sim) : null;
-          return `
-            <div onclick="switchTab('events'); switchEventsArchiveSubtab('bounty');" class="bg-zinc-950/80 hover:bg-zinc-900/90 border ${tMeta.cardBorder} rounded-lg px-3 py-2 cursor-pointer transition space-y-1">
-              <div class="flex items-center justify-between gap-1.5">
-                <span class="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded border ${tMeta.badgeCls}">${ch.tier}</span>
-                <span class="text-[10px] font-mono text-zinc-400">${myRes ? escapeHtml(myRes.progressText) : ch.cat}</span>
-              </div>
-              <div class="text-xs font-bold text-white truncate">${escapeHtml(ch.title)}</div>
-            </div>
-          `;
+          const dot = tierDot[ch.tier] || tierDot.COMMON;
+          const pctTxt = (myRes && myRes.progressPct > 0) ? `<span class="text-[10px] font-mono text-emerald-400">${myRes.progressPct}%</span>` : '';
+          return `<span title="${escapeHtml(ch.tier + ' — ' + ch.desc)}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-zinc-950/90 border border-zinc-800 text-[11px] font-semibold text-zinc-200 max-w-full truncate">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dot}"></span>
+            <span class="truncate">${escapeHtml(ch.title)}</span>
+            ${pctTxt}
+          </span>`;
         }).join('')}
       </div>
+      <span class="text-[11px] font-bold text-zinc-400 hover:text-white shrink-0 ml-auto">→</span>
     </div>
   `;
 }
@@ -1331,7 +1327,7 @@ function renderBountyHuntTab(simData = null) {
                 </div>
                 <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(ch.title)}</h3>
                 <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(ch.desc)}</p>
-                <div class="text-[10px] font-mono text-zinc-500">Aktywne od: ${escapeHtml(sl.startedAtLabel || sl.startedDate || '—')} • bez limitu czasu</div>
+
               </div>
 
               <div class="space-y-3">
@@ -1358,17 +1354,11 @@ function renderBountyHuntTab(simData = null) {
   }
 
   const headerBar = `
-    <div class="bg-zinc-900/85 border border-amber-500/35 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-      <div class="space-y-1 max-w-2xl">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">AUTOMATYCZNE • 30 WYZWAŃ</span>
-          <span class="text-[10px] font-mono text-zinc-400">Tryb: ${bs.selectionMode === 'MIX_TIERS' ? '1× COMMON / 1× RARE / 1× EPIC' : 'Pełny los z 30'}</span>
-        </div>
-        <p class="text-xs text-zinc-300">Wyzwania trwają bez limitu czasu, dopóki ktoś ich nie ukończy. Pierwszy gracz automatycznie zgarnia skrzynkę (<strong>COMMON</strong>, <strong>RARE</strong> lub <strong>EPIC</strong>), a w puste miejsce losuje się nowe wyzwanie. Przy jednoczesnym spełnieniu w tym samym meczu wygrywa wyższy wynik w wyzwaniu, potem niższe PC.</p>
-      </div>
+    <div class="bg-zinc-900/75 border border-zinc-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs text-zinc-300">Pierwszy gracz, który spełni warunek, automatycznie zgarnia skrzynkę.</div>
       <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="checkAndRunBountyEvaluation({ silent: false })" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold transition">Sprawdź postęp</button>
-        <button type="button" onclick="openAdminPinModal(() => openAdminEditorModal('bounty'))" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition">Zarządzaj (Admin)</button>
+        <button type="button" onclick="checkAndRunBountyEvaluation({ silent: false })" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold transition">Odśwież</button>
+        <button type="button" onclick="openAdminPinModal(() => openAdminEditorModal('bounty'))" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700 text-xs font-semibold transition">Admin</button>
       </div>
     </div>
   `;

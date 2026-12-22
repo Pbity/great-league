@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=69" />
+  <link rel="stylesheet" href="styles.css?v=70" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -75,31 +75,31 @@
   <!-- ================= TOP NAVBAR (7 CZYSTYCH SEKCJI) ================= -->
   <header class="sticky top-0 z-30 glass border-b border-zinc-800/80">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5">
         <div id="brandLogoBox" onclick="handleSecretLogoClick()" title="cwELO (3x klik = Admin)" class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-extrabold text-xs tracking-tighter cursor-pointer select-none">
           cw
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
-              cw<span id="brandAccentSpan" class="text-indigo-400">ELO</span>
-            </h1>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">2027</span>
-            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400" title="Status synchronizacji"></span>
-            <span id="syncStatusText" class="text-[11px] text-zinc-400 hidden xl:inline">Lokalnie</span>
-          </div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+            cw<span id="brandAccentSpan" class="text-indigo-400">ELO</span>
+          </h1>
+          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400" title="Status synchronizacji"></span>
+          <span id="syncStatusText" class="text-[11px] text-zinc-400 hidden xl:inline">Lokalnie</span>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="navThemeCycleBtn" onclick="cycleAppTheme()" title="Zmień motyw (więcej w Opcjach)" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:text-white transition">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" id="navThemeCycleBtn" onclick="cycleAppTheme()" title="Zmień motyw" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:text-white transition">
           Motyw
         </button>
-        <button type="button" id="navWrappedBtn" onclick="openWrappedModal()" title="Wrapped AI — statystyki i asystent" aria-label="Otwórz Wrapped AI" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs text-zinc-300 hover:text-white hover:border-indigo-500/50 transition flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" class="-my-px" aria-hidden="true"><circle cx="12" cy="6.2" r="3.4" fill="#fde68a" stroke="currentColor" stroke-width="1.4" /><circle cx="10.8" cy="5.9" r="0.55" fill="#18181b" /><circle cx="13.2" cy="5.9" r="0.55" fill="#18181b" /><path d="M10.9 7.5Q12 8.3 13.1 7.5" stroke="#18181b" stroke-width="0.7" stroke-linecap="round" /><path d="M4.8 21C4.8 16.2 7.6 12.8 12 12.8S19.2 16.2 19.2 21v1H4.8v-1z" fill="#1e293b" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M9.5 13L12 17.8L14.5 13" fill="#f8fafc" stroke="#f8fafc" stroke-width="0.5" stroke-linejoin="round" /><path d="M9.2 13L11 18.2M14.8 13L13 18.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" /><path d="M12 13.4l-.95 1.4.95 4.6.95-4.6L12 13.4z" fill="#ef4444" /></svg>
+        <button type="button" id="navWrappedBtn" onclick="openWrappedModal()" title="Wrapped AI — statystyki i asystent" aria-label="Otwórz Wrapped AI" class="p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-300 hover:text-white hover:border-indigo-500/50 transition flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="6.2" r="3.4" fill="#fde68a" stroke="currentColor" stroke-width="1.4" /><circle cx="10.8" cy="5.9" r="0.55" fill="#18181b" /><circle cx="13.2" cy="5.9" r="0.55" fill="#18181b" /><path d="M10.9 7.5Q12 8.3 13.1 7.5" stroke="#18181b" stroke-width="0.7" stroke-linecap="round" /><path d="M4.8 21C4.8 16.2 7.6 12.8 12 12.8S19.2 16.2 19.2 21v1H4.8v-1z" fill="#1e293b" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M9.5 13L12 17.8L14.5 13" fill="#f8fafc" stroke="#f8fafc" stroke-width="0.5" stroke-linejoin="round" /><path d="M9.2 13L11 18.2M14.8 13L13 18.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" /><path d="M12 13.4l-.95 1.4.95 4.6.95-4.6L12 13.4z" fill="#ef4444" /></svg>
         </button>
-        <button type="button" id="navNotifBtn" onclick="toggleBrowserNotifications()" title="Włącz/wyłącz powiadomienia" class="px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs text-zinc-400 hover:text-white transition flex items-center gap-1">
+        <button type="button" id="navNotifBtn" onclick="toggleBrowserNotifications()" title="Powiadomienia" class="p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-400 hover:text-white transition flex items-center justify-center">
           <span id="navNotifIcon" class="flex items-center"></span>
+        </button>
+        <button type="button" id="tabBtn-config" onclick="switchTab('config')" title="Opcje urządzenia" aria-label="Opcje" class="p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-400 hover:text-white transition flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
         <div class="flex items-center gap-1.5 bg-zinc-950/90 px-2.5 py-1.5 rounded-xl border border-zinc-800 text-xs">
           <span class="text-zinc-400 font-medium">Ja:</span>
@@ -121,16 +121,13 @@
             <span id="navSeasonBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">S1</span>
           </button>
           <button onclick="switchTab('profile')" id="tabBtn-profile" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
-            <span>Profil / Ekwipunek</span>
+            <span>Profil</span>
             <span id="navInventoryBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono">0</span>
           </button>
           <button onclick="switchTab('events')" id="tabBtn-events" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
             <span>Minigry</span>
             <span id="navAdventReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Dzisiejsze okienko Kalendarza 2026 czeka!"></span>
             <span id="navBountyBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">0</span>
-          </button>
-          <button onclick="switchTab('config')" id="tabBtn-config" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
-            Opcje
           </button>
           <button onclick="switchTab('admin')" id="tabBtn-admin" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
             <span>Admin</span>
@@ -144,61 +141,52 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
 
     <!-- ================= ZAKŁADKA 1: TABELA (PEŁNOSZEROKOŚCIOWA, BEZ FORMULARZA NA STAŁE) ================= -->
-    <div id="tab-dashboard" class="space-y-6">
+    <div id="tab-dashboard" class="space-y-4">
       <div class="hidden"><span id="dashBetsBadge">0</span></div>
 
       <!-- Podium TOP 3 -->
-      <div id="dashboardPodiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div id="dashboardPodiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
-      <!-- Kompaktowy pasek aktywnych Bounty Hunt -->
+      <!-- Mini pasek aktywnych Bounty -->
       <div id="dashboardBountyStrip"></div>
 
       <!-- Główna Tabela PC -->
-      <div class="glass rounded-xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white">Główny Ranking – Punkty Chwały (PC)</h2>
-            <p class="text-xs text-zinc-400">Tryby: VERSUS, COOP oraz RANKING (1..N) + Bonus Organizatora + Tarcza Aktywności IRL</p>
+      <div class="glass rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Ranking PC</h2>
+            <details class="text-[11px] text-zinc-400">
+              <summary class="cursor-pointer hover:text-zinc-200 select-none list-none px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800">Progi rang ▾</summary>
+              <div class="flex flex-wrap items-center gap-1 mt-2 p-2 bg-zinc-950/90 border border-zinc-800 rounded-xl text-[10px] font-mono absolute z-20 max-w-md shadow-xl">
+                <span class="px-1.5 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-700/60">Iron &lt;900</span>
+                <span class="px-1.5 py-0.5 rounded bg-orange-900/40 text-orange-300 border border-orange-700/50">Bronze 900+</span>
+                <span class="px-1.5 py-0.5 rounded bg-zinc-600/30 text-zinc-200 border border-zinc-500/40">Silver 960+</span>
+                <span class="px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-200 border border-yellow-500/40">Gold 1000+</span>
+                <span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 border border-teal-400/40">Plat 1060+</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">Emerald 1130+</span>
+                <span class="px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/50">Diamond 1210+</span>
+                <span class="px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/50">Master 1300+</span>
+                <span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/50">GM 1400+</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-200 border border-amber-400/60 font-bold">Challenger 1550+</span>
+              </div>
+            </details>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openAddEventModal()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
-              + Dodaj mecz / wyjście
-            </button>
-            <button type="button" onclick="switchTab('bets')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/35 text-xs font-bold transition">
-              Zakłady
-            </button>
-            <button type="button" onclick="switchTab('league2v2')" class="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs font-bold transition">
-              Liga 2v2
-            </button>
-          </div>
-        </div>
-
-        <!-- Pasek progów rangowych -->
-        <div class="flex flex-wrap items-center gap-1.5 bg-zinc-950/70 border border-zinc-800/80 rounded-xl px-3 py-2 text-[10px] font-mono">
-          <span class="text-zinc-400 font-sans font-semibold mr-1">Progi rang (PC):</span>
-          <span class="px-1.5 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-700/60">Iron &lt;900</span>
-          <span class="px-1.5 py-0.5 rounded bg-orange-900/40 text-orange-300 border border-orange-700/50">Bronze 900+</span>
-          <span class="px-1.5 py-0.5 rounded bg-zinc-600/30 text-zinc-200 border border-zinc-500/40">Silver 960+</span>
-          <span class="px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-200 border border-yellow-500/40">Gold 1000+</span>
-          <span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 border border-teal-400/40">Plat 1060+</span>
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">Emerald 1130+</span>
-          <span class="px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/50">Diamond 1210+</span>
-          <span class="px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/50">Master 1300+</span>
-          <span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/50">GM 1400+</span>
-          <span class="px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-200 border border-amber-400/60 font-bold">Challenger 1550+</span>
+          <button type="button" onclick="openAddEventModal()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-extrabold text-xs sm:text-sm shadow transition">
+            + Dodaj wynik
+          </button>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <th class="py-3 px-2">#</th>
-                <th class="py-3 px-2">Gracz</th>
-                <th class="py-3 px-2 text-right">Punkty Chwały (PC)</th>
-                <th class="py-3 px-2 text-center">Bilans (W-L-C)</th>
-                <th class="py-3 px-2 text-center">Win%</th>
-                <th class="py-3 px-2 text-right" title="Mięśnie (Wydarzenia + 2v2) / Mózg (Zakłady) / Tarcza IRL / Bonus Organizatora">Mięśnie / Mózg / Tarcza</th>
-                <th class="py-3 px-2 text-center">Forma</th>
+                <th class="py-2.5 px-2">#</th>
+                <th class="py-2.5 px-2">Gracz</th>
+                <th class="py-2.5 px-2 text-right">PC</th>
+                <th class="py-2.5 px-2 text-center">W-L</th>
+                <th class="py-2.5 px-2 text-center">Win%</th>
+                <th class="py-2.5 px-2 text-right" title="Wydarzenia+2v2 / Zakłady / Tarcza IRL">Podział</th>
+                <th class="py-2.5 px-2 text-center">Forma</th>
               </tr>
             </thead>
             <tbody id="leaderboardBody" class="divide-y divide-zinc-800/60 text-sm"></tbody>
@@ -206,22 +194,16 @@
         </div>
       </div>
 
-      <!-- Nagrody Sezonu 2027 (kategorie poboczne) -->
-      <div class="glass rounded-xl p-5 sm:p-6 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-extrabold text-white">Nagrody Sezonu 2027 — Kategorie Poboczne</h3>
-            <p class="text-xs text-zinc-400">Osobna walka o tytuły poboczne dla osób poza TOP 3 głównego rankingu PC</p>
-          </div>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-bold">LIVE 2027</span>
-        </div>
-        <div id="season2027AwardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      <!-- Nagrody Sezonu (kategorie poboczne) -->
+      <div class="glass rounded-xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="text-sm font-extrabold text-white">Liderzy Kategorii</h3>
+        <div id="season2027AwardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
       </div>
 
-      <!-- Historia Meczów i Zakładów (pod tabelą) -->
-      <div class="glass rounded-xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold text-white">Historia Meczów i Zakładów (<span id="eventsCountBadge">0</span>)</h2>
+      <!-- Historia (pod tabelą) -->
+      <div class="glass rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold text-white">Historia (<span id="eventsCountBadge">0</span>)</h2>
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterCategory" onchange="renderAll()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
               <option value="ALL">Wszystkie kategorie</option>
@@ -248,10 +230,8 @@
       <!-- Górny pasek Zakładów -->
       <div class="glass rounded-xl p-4 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold text-white">Zakłady & Krupier AI</h2>
-          <span id="houseMarginHeaderBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
-            Marża AI: 18%
-          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Zakłady</h2>
+          <span id="houseMarginHeaderBadge" class="hidden"></span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -632,10 +612,7 @@
       <!-- 1. Kreator Awatara SVG & Szafa -->
       <div class="glass rounded-xl p-5 sm:p-6 border border-indigo-500/30 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-indigo-300">Awatar SVG (Presety, Tła & Szafa)</h3>
-            <p class="text-[11px] text-zinc-400">Lekki awatar SVG zapisywany bez zdjęć/base64. Zmiana wyglądu nie spamuje feedu ekipy.</p>
-          </div>
+          <h3 class="text-sm sm:text-base font-bold text-indigo-300">Awatar & Szafa</h3>
           <div class="flex items-center gap-2">
             <span id="profTabWardrobeReadonlyBadge" class="hidden text-[11px] font-mono px-2.5 py-1 rounded-lg bg-zinc-950 text-zinc-400 border border-zinc-800">Podgląd</span>
             <button type="button" id="profTabWardrobeResetBtn" onclick="resetAvatarLoadoutForProfile(getProfileViewMemberId())" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300 border border-zinc-700 transition">
@@ -714,11 +691,8 @@
 
     <!-- ================= ZAKŁADKA 5: MINIGRY & WYZWANIA ================= -->
     <div id="tab-events" class="hidden space-y-6">
-      <div class="glass rounded-xl p-4 sm:p-5 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-white">Minigry & Wyzwania</h2>
-          <p class="text-xs text-zinc-400">Wyzwania Bounty Hunt (30 zadań) oraz Kalendarz Adwentowy 2026.</p>
-        </div>
+      <div class="glass rounded-xl p-3.5 sm:p-4 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-white">Minigry</h2>
         <div class="flex flex-wrap items-center gap-1 bg-zinc-950/90 p-1 rounded-xl border border-zinc-800 text-xs">
           <button type="button" id="eventsSubBtn-bounty" onclick="switchEventsArchiveSubtab('bounty')" class="px-3 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950 flex items-center gap-1.5">
             <span>Bounty Hunt (30)</span>
@@ -1885,16 +1859,16 @@
   </div>
 
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=69"></script>
-  <script defer src="ui-components.js?v=69"></script>
-  <script defer src="core-sync.js?v=69"></script>
-  <script defer src="elo-engine.js?v=69"></script>
-  <script defer src="league2v2.js?v=69"></script>
-  <script defer src="bets-markets.js?v=69"></script>
-  <script defer src="bets-settle.js?v=69"></script>
-  <script defer src="inventory-advent.js?v=69"></script>
-  <script defer src="archive-2026.js?v=69"></script>
-  <script defer src="badges-profile.js?v=69"></script>
-  <script defer src="admin.js?v=69"></script>
+  <script defer src="config.js?v=70"></script>
+  <script defer src="ui-components.js?v=70"></script>
+  <script defer src="core-sync.js?v=70"></script>
+  <script defer src="elo-engine.js?v=70"></script>
+  <script defer src="league2v2.js?v=70"></script>
+  <script defer src="bets-markets.js?v=70"></script>
+  <script defer src="bets-settle.js?v=70"></script>
+  <script defer src="inventory-advent.js?v=70"></script>
+  <script defer src="archive-2026.js?v=70"></script>
+  <script defer src="badges-profile.js?v=70"></script>
+  <script defer src="admin.js?v=70"></script>
 </body>
 </html>

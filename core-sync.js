@@ -1100,6 +1100,12 @@ function switchTab(tabName) {
     if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tabBtn-${t}`);
     if (!btn) return;
+    if (t === 'config') {
+      btn.className = t === tabName
+        ? 'p-1.5 rounded-xl bg-zinc-100 text-zinc-950 border border-zinc-200 transition flex items-center justify-center'
+        : 'p-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-zinc-400 hover:text-white transition flex items-center justify-center';
+      return;
+    }
     const hasBadge = (t === 'league2v2' || t === 'bets' || t === 'profile' || t === 'events' || t === 'admin');
     const hideAdmin = (t === 'admin' && !(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) ? 'hidden ' : '';
     if (hasBadge) {

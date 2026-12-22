@@ -236,7 +236,8 @@ html[data-theme="luna"] #brandLogoBox {
 }
 html[data-theme="luna"] header #navThemeCycleBtn,
 html[data-theme="luna"] header #navNotifBtn,
-html[data-theme="luna"] header #navWrappedBtn {
+html[data-theme="luna"] header #navWrappedBtn,
+html[data-theme="luna"] header #tabBtn-config {
   background: linear-gradient(180deg, #ffffff 0%, #e5e2d3 100%) !important;
   color: #003c74 !important;
   border: 1px solid #003c74 !important;
