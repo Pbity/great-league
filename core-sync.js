@@ -1100,7 +1100,7 @@ function switchTab(tabName) {
     if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
     const btn = document.getElementById(`tabBtn-${t}`);
     if (!btn) return;
-    const hasBadge = (t === 'league2v2' || t === 'bets' || t === 'profile' || t === 'admin');
+    const hasBadge = (t === 'league2v2' || t === 'bets' || t === 'profile' || t === 'events' || t === 'admin');
     const hideAdmin = (t === 'admin' && !(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) ? 'hidden ' : '';
     if (hasBadge) {
       btn.className = hideAdmin + (t === tabName

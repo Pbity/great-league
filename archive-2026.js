@@ -364,8 +364,7 @@ async function openAdventDay(dayNum) {
     }
     sendDiscordWebhookNotification(
       `Kalendarz Adwentowy — Okienko ${day}.12${isLate ? ' (zaległe 50/50)' : ''}`,
-      `**${member.name}** otworzył okienko **${day}.12** i wylosował: **${picked.name}**!${grantedFrame24 ? '
-**Ukończono 24/24 — odblokowano Ramkę Świąteczną 2026!**' : ''}`,
+      `**${member.name}** otworzył okienko **${day}.12** i wylosował: **${picked.name}**!${grantedFrame24 ? '\n**Ukończono 24/24 — odblokowano Ramkę Świąteczną 2026!**' : ''}`,
       picked.type === 'TALON_KB' ? 0xec4899 : 0xf59e0b
     );
   } finally {

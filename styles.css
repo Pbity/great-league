@@ -532,6 +532,18 @@ html[data-theme="stadium"] [class*="bg-zinc-100"] {
 html[data-theme="stadium"] [class*="bg-zinc-100"]:hover {
   background-color: #fde047 !important;
 }
+html[data-theme="stadium"] header nav button[class*="bg-zinc-100"] span[id^="nav"]:not(#navAdventReadyDot),
+html[data-theme="stadium"] #eventsSubBtn-advent2026[class*="bg-zinc-100"] #adventSubBtnBadge {
+  background: rgba(5, 46, 22, 0.9) !important;
+  color: #ffdf1b !important;
+  border-color: #052e16 !important;
+}
+html[data-theme="ph"] header nav button[class*="bg-zinc-100"] span[id^="nav"]:not(#navAdventReadyDot),
+html[data-theme="ph"] #eventsSubBtn-advent2026[class*="bg-zinc-100"] #adventSubBtnBadge {
+  background: rgba(0, 0, 0, 0.88) !important;
+  color: #ff9000 !important;
+  border-color: #000000 !important;
+}
 html[data-theme="stadium"] #brandLogoBox {
   background-color: #ffdf1b !important;
   color: #052e16 !important;
