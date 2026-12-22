@@ -740,14 +740,21 @@ function evaluateBountyChallengeForMember(slot, challenge, memberId, simData = n
       return wrap(maxRun >= 2, maxRun, `${Math.min(maxRun, 2)} / 2 z rzędu`);
     }
 
-    case 'c_chill_marathon': {
-      let mins = 0;
+    case 'c_chill_king': {
+      let hit = 0;
       for (const ev of newEvs) {
         if (ev.category !== 'IRL_CHILL') continue;
-        const inEv = (ev.winners || []).includes(memberId) || (ev.losers || []).includes(memberId) || (ev.rankingOrder || []).includes(memberId);
-        if (inEv) mins += Math.min(240, Math.max(0, Number(ev.duration) || 0));
+        if (ev.mode === 'RANKING') {
+          const calc = sim.eventComputedMap?.[ev.id];
+          const n = (calc?.rankingOrder || []).length;
+          if (n >= 3 && calc.rankingPlaces?.[memberId] === 1 && (calc.placeCounts?.[1] || 0) === 1) hit = 1;
+        } else if (ev.mode === 'VERSUS') {
+          const w = ev.winners || [];
+          const l = ev.losers || [];
+          if (w.length === 1 && l.length === 1 && w[0] === memberId) hit = 1;
+        }
       }
-      return wrap(mins >= 360, mins, `${mins} / 360 min`);
+      return wrap(hit >= 1, hit, hit >= 1 ? 'Ukończono!' : '0 / 1 wygr.');
     }
 
     case 'c_online_revenge': {
@@ -778,15 +785,18 @@ function evaluateBountyChallengeForMember(slot, challenge, memberId, simData = n
     }
 
     case 'c_2v2_marathon_win': {
-      let bestSec = 0, done = false;
+      let bestSec = 0, bestTie = 0, done = false;
       for (const m of new2v2) {
         const p = get2v2MemberPerspective(m, memberId);
         if (!p || !p.won) continue;
         if (p.durationSec > bestSec) bestSec = p.durationSec;
-        if (p.durationSec >= 1500) done = true;
+        if (p.durationSec >= 1500) {
+          done = true;
+          bestTie = Math.max(bestTie, p.durationSec * 1000000 + p.myDmg);
+        }
       }
       const mins = Math.floor(bestSec / 60);
-      return wrap(done, done ? 1 : 0, done ? `Wygrana ${mins} min!` : `Najdł. wygrana: ${mins}/25 min`, bestSec);
+      return wrap(done, done ? 1 : 0, done ? `Wygrana ${mins} min!` : `Najdł. wygrana: ${mins}/25 min`, done ? bestTie : bestSec);
     }
 
     case 'r_upset_main_50': {
@@ -820,12 +830,14 @@ function evaluateBountyChallengeForMember(slot, challenge, memberId, simData = n
     }
 
     case 'r_2v2_underdog_delta': {
-      let bestDelta = 0;
+      let bestDelta = 0, bestTie = 0;
       for (const m of new2v2) {
         const p = get2v2MemberPerspective(m, memberId);
-        if (p && p.won && p.delta > bestDelta) bestDelta = p.delta;
+        if (!p || !p.won) continue;
+        if (p.delta > bestDelta) bestDelta = p.delta;
+        if (p.delta >= 20) bestTie = Math.max(bestTie, p.delta * 1000000 + p.myDmg);
       }
-      return wrap(bestDelta >= 20, bestDelta, `${bestDelta} / 20 ELO`, bestDelta);
+      return wrap(bestDelta >= 20, bestDelta, `${bestDelta} / 20 ELO`, bestDelta >= 20 ? bestTie : bestDelta);
     }
 
     case 'r_2v2_champ_hattrick': {
