@@ -484,6 +484,12 @@ html[data-theme="hextech"] [class*="bg-zinc-100"] {
   color: #010a13 !important;
   border: 1px solid #f0e6d2 !important;
 }
+html[data-theme="hextech"] header nav button[class*="bg-zinc-100"] span[id^="nav"]:not(#navAdventReadyDot),
+html[data-theme="hextech"] #eventsSubBtn-advent2026[class*="bg-zinc-100"] #adventSubBtnBadge {
+  background: rgba(1, 10, 19, 0.88) !important;
+  color: #f0e6d2 !important;
+  border-color: #010a13 !important;
+}
 html[data-theme="hextech"] #brandLogoBox {
   background: linear-gradient(180deg, #c8aa6e 0%, #785a28 100%) !important;
   color: #010a13 !important;

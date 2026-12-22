@@ -3,6 +3,18 @@ let currentEventsArchiveSubtab = 'bounty'; // 'bounty' | 'advent2026'
 let currentBountyCatalogFilter = 'ALL'; // 'ALL' | 'COMMON' | 'RARE' | 'EPIC'
 let isBountyCatalogExpanded = false;
 let wrappedChatHistory = [];
+let _adventViewMemberId = '';
+let _isOpeningAdventDay = false;
+
+const ADVENT_DAILY_REWARD_WEIGHTS = [
+  { id: 'instant_pc_5',  weight: 22 },
+  { id: 'instant_pc_8',  weight: 20 },
+  { id: 'instant_pc_15', weight: 10 },
+  { id: 'freebet_20',    weight: 18 },
+  { id: 'odds_boost_25', weight: 14 },
+  { id: 'double_win_2x', weight: 10 },
+  { id: 'leader_tax',    weight: 6 }
+];
 
 function ensureSeason2027State() {
   if (!appState.season2027 || typeof appState.season2027 !== 'object') {
@@ -51,13 +63,314 @@ function hasCompletedAdvent2026(memberId) {
   return getOpenedAdventDaysCount(memberId) >= 24;
 }
 
+function getAdventTodayPolandParts() {
+  const dateStr = typeof getPolandDateString === 'function'
+    ? getPolandDateString()
+    : new Date().toISOString().slice(0, 10);
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return { year, month, day, dateStr };
+}
+
+function isAdvent2026ActiveNow() {
+  const { year, month } = getAdventTodayPolandParts();
+  return year === 2026 && month === 12;
+}
+
+function isAdventTodayUnopenedForMe() {
+  const myId = String(appConfig.myMemberId || '').trim();
+  if (!myId) return false;
+  const { year, month, day } = getAdventTodayPolandParts();
+  if (year !== 2026 || month !== 12 || day < 1 || day > 24) return false;
+  return getAdventDayState(myId, day).status === 'OPEN_TODAY';
+}
+
 function getAdventDayState(memberId, dayNum) {
   const rawOpened = appState.advent2026?.players?.[memberId]?.openedDays;
   const existing = rawOpened?.['d' + dayNum] || rawOpened?.[String(dayNum)];
   if (existing && typeof existing === 'object') {
     return { status: 'OPENED', openedInfo: existing };
   }
+  const { year, month, day } = getAdventTodayPolandParts();
+  if (year < 2026 || (year === 2026 && month < 12)) {
+    return { status: 'LOCKED' };
+  }
+  if (year === 2026 && month === 12) {
+    if (dayNum === day && day >= 1 && day <= 24) {
+      return { status: 'OPEN_TODAY' };
+    }
+    if (dayNum < day || day > 24) {
+      return { status: 'MISSED_CATCHUP' };
+    }
+    return { status: 'LOCKED' };
+  }
   return { status: 'ARCHIVED_MISSED' };
+}
+
+function setAdventViewMember(memberId) {
+  _adventViewMemberId = String(memberId || '').trim();
+  renderArchive2026Advent();
+}
+
+function rollAdventDayReward(isLate = false) {
+  if (isLate && Math.random() < 0.5) {
+    return { ...ADVENT_TALON_KB };
+  }
+  const pool = ADVENT_DAILY_REWARD_WEIGHTS
+    .map(w => {
+      const def = ADVENT_REAL_REWARDS.find(r => r.id === w.id);
+      return def ? { ...def, weight: w.weight } : null;
+    })
+    .filter(Boolean);
+  if (pool.length === 0) return { ...ADVENT_REAL_REWARDS[0] };
+  return rollWeightedPoolItem(pool);
+}
+
+function showAdventRevealAnimation(dayNum, isLate, picked) {
+  const modal = document.getElementById('adventRevealModal');
+  const dayBadge = document.getElementById('adventModalDayBadge');
+  const headline = document.getElementById('adventModalHeadline');
+  const tagEl = document.getElementById('adventModalRewardTag');
+  const nameEl = document.getElementById('adventModalRewardName');
+  const descEl = document.getElementById('adventModalRewardDesc');
+  const closeBtn = document.getElementById('adventModalCloseBtn');
+  const fillEl = document.getElementById('adventModalProgressFill');
+  if (!modal) return;
+
+  if (typeof adventRevealTimer !== 'undefined' && adventRevealTimer) {
+    clearInterval(adventRevealTimer);
+    adventRevealTimer = null;
+  }
+
+  const totalTicks = 16;
+  if (dayBadge) dayBadge.textContent = isLate ? `OKIENKO ${dayNum}.12 • ZALEGŁE (50/50)` : `OKIENKO ${dayNum}.12 • KALENDARZ 2026`;
+  if (headline) headline.textContent = isLate ? 'Losowanie zaległego okienka (50/50)...' : 'Otwieranie okienka adwentowego...';
+  if (closeBtn) {
+    closeBtn.disabled = true;
+    closeBtn.classList.add('opacity-50');
+  }
+  if (fillEl) fillEl.style.width = '6%';
+
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+
+  const previewPool = isLate
+    ? [ADVENT_TALON_KB, ...ADVENT_REAL_REWARDS.filter(r => r.id !== 'instant_pc_25'), ADVENT_TALON_KB]
+    : ADVENT_REAL_REWARDS.filter(r => r.id !== 'instant_pc_25');
+
+  const finishReveal = () => {
+    if (headline) {
+      headline.textContent = picked?.type === 'INSTANT_PC'
+        ? 'Wylosowano bonus PC (dopisano do Rankingu):'
+        : (picked?.type === 'TALON_KB'
+          ? 'Trafiłeś legendarny fant z zaległego okienka!'
+          : 'Nagroda trafiła do Twojego Ekwipunku:');
+    }
+    if (tagEl) tagEl.textContent = picked?.tag || picked?.type || 'NAGRODA';
+    if (nameEl) {
+      nameEl.className = picked?.type === 'TALON_KB'
+        ? 'text-xl font-extrabold text-pink-300'
+        : 'text-xl font-extrabold text-white';
+      nameEl.textContent = picked?.name || 'Nagroda';
+    }
+    if (descEl) descEl.textContent = picked?.desc || '';
+    if (fillEl) fillEl.style.width = '100%';
+    if (closeBtn) {
+      closeBtn.disabled = false;
+      closeBtn.classList.remove('opacity-50');
+    }
+  };
+
+  let ticks = 0;
+  if (tagEl) tagEl.textContent = isLate ? 'RZUT 50/50...' : 'LOSOWANIE...';
+  if (nameEl) {
+    nameEl.className = 'text-xl font-extrabold text-amber-200 animate-pulse';
+    nameEl.textContent = previewPool[0]?.name || 'Losowanie...';
+  }
+  if (descEl) descEl.textContent = 'Trwa otwieranie okienka... (0%)';
+
+  adventRevealTimer = setInterval(() => {
+    const sample = previewPool[ticks % previewPool.length];
+    const pct = Math.min(96, Math.round(((ticks + 1) / totalTicks) * 100));
+    if (tagEl) tagEl.textContent = isLate ? 'RZUT 50/50...' : 'LOSOWANIE...';
+    if (nameEl) nameEl.textContent = sample.name;
+    if (descEl) descEl.textContent = `Trwa otwieranie okienka... (${pct}%)`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    ticks++;
+    if (ticks >= totalTicks) {
+      clearInterval(adventRevealTimer);
+      adventRevealTimer = null;
+      finishReveal();
+    }
+  }, 100);
+}
+
+async function openAdventDay(dayNum) {
+  if (_isOpeningAdventDay) return;
+  const day = parseInt(dayNum, 10);
+  if (!Number.isFinite(day) || day < 1 || day > 24) return;
+
+  const myId = String(appConfig.myMemberId || '').trim();
+  if (!myId) {
+    showToast('Wybierz najpierw swoją postać w górnym pasku („Ja:”), aby otworzyć swój kalendarz!', 'warn');
+    return;
+  }
+  const member = (appState.members || []).find(m => String(m.id) === myId);
+  if (!member) {
+    showToast('Nie znaleziono Twojego profilu w Ekipie.', 'error');
+    return;
+  }
+  const viewId = _adventViewMemberId || myId;
+  if (viewId !== myId) {
+    showToast('Możesz otwierać wyłącznie własny Kalendarz Adwentowy!', 'warn');
+    return;
+  }
+
+  _isOpeningAdventDay = true;
+  try {
+    await ensureFreshStateBeforeWrite();
+    const st = getAdventDayState(myId, day);
+    if (st.status === 'OPENED') {
+      showToast(`Okienko ${day}.12 zostało już otwarte.`, 'info');
+      renderAll();
+      return;
+    }
+    if (st.status === 'LOCKED') {
+      showToast(`Okienko ${day}.12 jest jeszcze zablokowane — wróć ${day} grudnia!`, 'warn');
+      return;
+    }
+    if (st.status === 'ARCHIVED_MISSED') {
+      showToast('Kalendarz Adwentowy 2026 jest już zamknięty (archiwum).', 'warn');
+      return;
+    }
+
+    const isLate = st.status === 'MISSED_CATCHUP';
+    const picked = rollAdventDayReward(isLate);
+    const nowStamp = formatNowTimestamp();
+    const todayDateStr = getPolandDateString();
+    const stateSnapshot = JSON.parse(JSON.stringify(appState));
+
+    if (!appState.advent2026 || typeof appState.advent2026 !== 'object') {
+      appState.advent2026 = { year: 2026, players: {}, feed: [] };
+    }
+    if (!appState.advent2026.players || typeof appState.advent2026.players !== 'object') {
+      appState.advent2026.players = {};
+    }
+    if (!appState.advent2026.players[myId] || typeof appState.advent2026.players[myId] !== 'object') {
+      appState.advent2026.players[myId] = { openedDays: {} };
+    }
+    if (!appState.advent2026.players[myId].openedDays || typeof appState.advent2026.players[myId].openedDays !== 'object') {
+      appState.advent2026.players[myId].openedDays = {};
+    }
+    if (!Array.isArray(appState.advent2026.feed)) {
+      appState.advent2026.feed = [];
+    }
+
+    appState.advent2026.players[myId].openedDays['d' + day] = {
+      day,
+      rewardId: picked.id || '',
+      type: picked.type,
+      name: picked.name,
+      desc: picked.desc || '',
+      ...(picked.type === 'INSTANT_PC' ? { value: Number(picked.value) || 5 } : {}),
+      isLate,
+      openedAt: nowStamp
+    };
+
+    if (picked.type === 'INSTANT_PC') {
+      const pts = Number(picked.value) || 5;
+      appState.events.unshift({
+        id: 'ev_adv_' + Date.now() + '_d' + day,
+        title: `Kalendarz ${day}.12: ${picked.name}`,
+        category: 'ADVENT_2026',
+        mode: 'ADVENT_TRANSFER',
+        date: todayDateStr,
+        duration: 5,
+        aiBonus: 0,
+        winners: [myId],
+        losers: [],
+        customDeltas: { [myId]: pts },
+        comment: `${member.name} otworzył${isLate ? ' zaległe (50/50)' : ''} okienko ${day}.12 i wylosował +${pts} PC!`
+      });
+    } else {
+      const initCharges = Number(picked.charges) || 0;
+      grantInventoryItemToMember(myId, {
+        id: generateInventoryItemId(),
+        day,
+        type: picked.type,
+        name: picked.name,
+        desc: picked.desc,
+        ...(initCharges > 0 ? { maxCharges: initCharges, chargesLeft: initCharges, chargeLogs: [] } : {}),
+        source: isLate ? `Kalendarz ${day}.12 (zaległe 50/50)` : `Kalendarz ${day}.12`,
+        obtainedAt: nowStamp,
+        used: false,
+        usedAt: null,
+        usedNote: ''
+      });
+    }
+
+    let grantedFrame24 = false;
+    const newOpenedCount = getOpenedAdventDaysCount(myId);
+    if (newOpenedCount >= 24) {
+      const hasFrame = getMemberFrames(myId).some(f => f.frameKey === 'advent_gold_2026');
+      if (!hasFrame) {
+        const frameItem = createFrameInventoryItem(
+          'advent_gold_2026',
+          'Kalendarz Adwentowy 2026 (24/24)',
+          nowStamp,
+          { grantKey: 'advent_gold_2026' }
+        );
+        grantInventoryItemToMember(myId, frameItem);
+        grantedFrame24 = true;
+      }
+    }
+
+    appState.advent2026.feed.unshift({
+      id: 'af_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      memberId: myId,
+      memberName: member.name,
+      day,
+      rewardName: picked.name + (isLate ? ' (50/50)' : ''),
+      action: 'OPENED',
+      timestamp: nowStamp
+    });
+    if (grantedFrame24) {
+      appState.advent2026.feed.unshift({
+        id: 'af_fr24_' + Date.now(),
+        memberId: myId,
+        memberName: member.name,
+        day,
+        rewardName: 'Ramka Świąteczna 2026 (24/24!)',
+        action: 'ADVENT_FRAME_24',
+        timestamp: nowStamp
+      });
+    }
+    appState.advent2026.feed = appState.advent2026.feed.slice(0, 60);
+
+    const prevErrCount = syncConsecutiveErrors;
+    await persistState();
+    if (getCleanFirebaseUrl() && syncConsecutiveErrors > prevErrCount) {
+      appState = stateSnapshot;
+      invalidateSimulationCache();
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+      renderAll();
+      showToast('Nie udało się zapisać otwarcia okienka w bazie — cofnięto zmianę.', 'error');
+      return;
+    }
+
+    renderAll();
+    showAdventRevealAnimation(day, isLate, picked);
+    if (grantedFrame24) {
+      setTimeout(() => showToast('Gratulacje 24/24! Odblokowano Ramkę Świąteczną 2026 w Ekwipunku!', 'success'), 1900);
+    }
+    sendDiscordWebhookNotification(
+      `Kalendarz Adwentowy — Okienko ${day}.12${isLate ? ' (zaległe 50/50)' : ''}`,
+      `**${member.name}** otworzył okienko **${day}.12** i wylosował: **${picked.name}**!${grantedFrame24 ? '
+**Ukończono 24/24 — odblokowano Ramkę Świąteczną 2026!**' : ''}`,
+      picked.type === 'TALON_KB' ? 0xec4899 : 0xf59e0b
+    );
+  } finally {
+    _isOpeningAdventDay = false;
+  }
 }
 
 // --- NAWIGACJA PODZAKŁADEK W BOUNTY / ARCHIWUM ---
@@ -78,10 +391,26 @@ function renderEventsArchiveTab(simData = null) {
     if (panel) panel.classList.toggle('hidden', k !== currentEventsArchiveSubtab);
     if (btn) {
       btn.className = k === currentEventsArchiveSubtab
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-100 text-zinc-950'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-100 text-zinc-950 flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5';
     }
   });
+
+  const advBtnBadge = document.getElementById('adventSubBtnBadge');
+  if (advBtnBadge) {
+    const { year, month, day } = getAdventTodayPolandParts();
+    if (isAdventTodayUnopenedForMe()) {
+      advBtnBadge.textContent = `${day}.12`;
+      advBtnBadge.className = 'text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse';
+      advBtnBadge.classList.remove('hidden');
+    } else if (year === 2026 && month === 12) {
+      advBtnBadge.textContent = 'LIVE';
+      advBtnBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      advBtnBadge.classList.remove('hidden');
+    } else {
+      advBtnBadge.classList.add('hidden');
+    }
+  }
 
   if (currentEventsArchiveSubtab === 'bounty') {
     renderBountyHuntTab(sim);
@@ -1106,24 +1435,66 @@ function renderBountyHuntTab(simData = null) {
   container.innerHTML = headerBar + activeHtml + historyHtml + catalogHtml;
 }
 
-// ================= ARCHIWUM 2026: KALENDARZ ADWENTOWY (TYLKO DO ODCZYTU) =================
+// ================= KALENDARZ ADWENTOWY 2026 (AKTYWNY W GRUDNIU 2026, ARCHIWUM OD 2027) =================
 function renderArchive2026Advent() {
-  const memberId = getAdventActiveMemberId();
+  const myId = String(appConfig.myMemberId || '').trim();
+  const fallbackId = getAdventActiveMemberId();
+  if (_adventViewMemberId && !(appState.members || []).some(m => String(m.id) === _adventViewMemberId)) {
+    _adventViewMemberId = '';
+  }
+  const viewMemberId = _adventViewMemberId || fallbackId;
+  const canOpenOwn = Boolean(myId && String(viewMemberId) === myId);
+  const { year, month, day: todayDay } = getAdventTodayPolandParts();
+  const isLiveDec = (year === 2026 && month === 12);
+  const isArchived = (year > 2026);
+
   const playerSel = document.getElementById('archiveAdventPlayerSelect');
   if (playerSel) {
-    const curSel = playerSel.value && (appState.members || []).some(m => m.id === playerSel.value)
-      ? playerSel.value
-      : memberId;
     playerSel.innerHTML = (appState.members || []).map(m =>
-      `<option value="${m.id}" ${m.id === curSel ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+      `<option value="${m.id}" ${String(m.id) === String(viewMemberId) ? 'selected' : ''}>${escapeHtml(m.name)}${myId && String(m.id) === myId ? ' (Ja)' : ''}</option>`
     ).join('');
   }
-  const viewMemberId = playerSel?.value || memberId;
+
+  const hdrBadge = document.getElementById('adventHeaderStatusBadge');
+  if (hdrBadge) {
+    if (isLiveDec && todayDay <= 24) {
+      hdrBadge.textContent = `AKTYWNY • DZIŚ ${todayDay}.12.2026`;
+      hdrBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+    } else if (isLiveDec) {
+      hdrBadge.textContent = 'DOGRYWKA 50/50 • DO 31.12.2026';
+      hdrBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+    } else if (isArchived) {
+      hdrBadge.textContent = 'ARCHIWUM 2026 • TYLKO DO ODCZYTU';
+      hdrBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700';
+    } else {
+      hdrBadge.textContent = 'START 1 GRUDNIA 2026';
+      hdrBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+    }
+  }
+
+  const hdrDesc = document.getElementById('adventHeaderDescText');
+  if (hdrDesc) {
+    if (isLiveDec) {
+      if (!myId) {
+        hdrDesc.textContent = 'Wybierz swoją postać w górnym pasku („Ja:”), aby otwierać swoje okienka. Dzisiejsze okienko daje 100% nagrodę, a zaległe dni 50/50 (nagroda lub Talon na kurwę i balon).';
+      } else if (!canOpenOwn) {
+        const viewName = (appState.members || []).find(m => String(m.id) === String(viewMemberId))?.name || 'gracza';
+        hdrDesc.textContent = `Podglądasz kalendarz: ${viewName}. Przełącz na swój profil powyżej, aby otworzyć swoje okienka.`;
+      } else {
+        hdrDesc.textContent = 'Dzisiejsze okienko gwarantuje nagrodę z puli. Zaległe dni działają w trybie 50/50 (nagroda lub Talon na kurwę i balon). Za 24/24 wpada Ramka Świąteczna 2026.';
+      }
+    } else if (isArchived) {
+      hdrDesc.textContent = 'Otwieranie okienek zostało zamknięte wraz z końcem 2026 roku. Poniżej podgląd wyników i archiwalny feed.';
+    } else {
+      hdrDesc.textContent = 'Okienka będą odblokowywać się codziennie od 1 do 24 grudnia 2026.';
+    }
+  }
+
   const openedCount = getOpenedAdventDaysCount(viewMemberId);
   const pct = Math.min(100, Math.round((openedCount / 24) * 100));
 
   const pill = document.getElementById('adventProgressPill');
-  if (pill) pill.textContent = `${openedCount} / 24 dni (Archiwum)`;
+  if (pill) pill.textContent = isArchived ? `${openedCount} / 24 dni (Archiwum)` : `${openedCount} / 24 dni`;
   const pctEl = document.getElementById('adventProgressPctText');
   if (pctEl) pctEl.textContent = `${pct}%`;
   const barFill = document.getElementById('adventProgressBarFill');
@@ -1138,17 +1509,49 @@ function renderArchive2026Advent() {
         const info = st.openedInfo || {};
         const isTalon = info.type === 'TALON_KB';
         cards.push(`
-          <div class="rounded-xl p-3 border ${isTalon ? 'bg-pink-950/25 border-pink-500/40' : 'bg-zinc-900/90 border-amber-500/40'} flex flex-col justify-between gap-1.5 min-h-[92px]">
-            <div class="flex items-center justify-between text-[11px] font-mono">
+          <div class="rounded-xl p-3 border ${isTalon ? 'bg-pink-950/25 border-pink-500/40' : 'bg-zinc-900/90 border-amber-500/40'} flex flex-col justify-between gap-1.5 min-h-[104px]">
+            <div class="flex items-center justify-between gap-1 text-[11px] font-mono">
               <span class="font-extrabold text-amber-300">${day}.12</span>
-              <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">Otwarte</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded ${info.isLate ? 'bg-pink-500/20 text-pink-300' : 'bg-emerald-500/20 text-emerald-300'}">${info.isLate ? '50/50' : 'Otwarte'}</span>
             </div>
             <div class="text-xs font-bold text-white leading-snug">${escapeHtml(info.name || 'Odebrano')}</div>
           </div>
         `);
+      } else if (st.status === 'OPEN_TODAY') {
+        cards.push(`
+          <button type="button" onclick="openAdventDay(${day})" class="text-left rounded-xl p-3 border-2 border-emerald-400 bg-emerald-950/35 hover:bg-emerald-900/45 shadow-lg flex flex-col justify-between gap-2 min-h-[104px] transition ${canOpenOwn ? 'cursor-pointer ring-1 ring-emerald-400/50' : 'opacity-80 cursor-pointer'}">
+            <div class="flex items-center justify-between gap-1 text-[11px] font-mono w-full">
+              <span class="font-extrabold text-emerald-300">${day}.12</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-400 text-zinc-950">DZIŚ</span>
+            </div>
+            <div class="text-xs font-extrabold text-white leading-snug">${canOpenOwn ? 'Kliknij, aby otworzyć!' : 'Tylko właściciel'}</div>
+            <div class="text-[10px] font-mono text-emerald-300/90">Pewna nagroda</div>
+          </button>
+        `);
+      } else if (st.status === 'MISSED_CATCHUP') {
+        cards.push(`
+          <button type="button" onclick="openAdventDay(${day})" class="text-left rounded-xl p-3 border border-amber-500/55 bg-amber-950/20 hover:bg-amber-950/40 flex flex-col justify-between gap-2 min-h-[104px] transition ${canOpenOwn ? 'cursor-pointer' : 'opacity-75 cursor-pointer'}">
+            <div class="flex items-center justify-between gap-1 text-[11px] font-mono w-full">
+              <span class="font-extrabold text-amber-300">${day}.12</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-pink-500/20 text-pink-300 border border-pink-500/35">50/50</span>
+            </div>
+            <div class="text-xs font-bold text-amber-100 leading-snug">${canOpenOwn ? 'Otwórz zaległe' : 'Tylko właściciel'}</div>
+            <div class="text-[10px] font-mono text-zinc-400">Nagroda lub Talon</div>
+          </button>
+        `);
+      } else if (st.status === 'LOCKED') {
+        cards.push(`
+          <div class="rounded-xl p-3 border border-zinc-800/80 bg-zinc-950/60 opacity-65 flex flex-col justify-between gap-1.5 min-h-[104px]">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="font-bold text-zinc-400">${day}.12</span>
+              <span class="text-[10px] text-zinc-500">Wkrótce</span>
+            </div>
+            <div class="text-[11px] text-zinc-500">Otwarcie ${day}.12</div>
+          </div>
+        `);
       } else {
         cards.push(`
-          <div class="rounded-xl p-3 border border-zinc-800/70 bg-zinc-950/50 opacity-55 flex flex-col justify-between gap-1.5 min-h-[92px]">
+          <div class="rounded-xl p-3 border border-zinc-800/70 bg-zinc-950/50 opacity-55 flex flex-col justify-between gap-1.5 min-h-[104px]">
             <div class="flex items-center justify-between text-xs font-mono">
               <span class="font-bold text-zinc-500">${day}.12</span>
               <span class="text-[10px] text-zinc-500">Pominięte</span>
@@ -1168,7 +1571,7 @@ function renderArchive2026Advent() {
       const p = Math.min(100, Math.round((cnt / 24) * 100));
       const is24 = cnt >= 24;
       return `
-        <div class="flex items-center gap-2.5 text-xs">
+        <div onclick="setAdventViewMember('${m.id}')" class="flex items-center gap-2.5 text-xs cursor-pointer hover:bg-zinc-900/60 rounded-lg px-1.5 py-1 transition">
           ${renderAvatarHtml(m, { size: 'xs', showFrame: true })}
           <span class="w-24 truncate font-bold ${is24 ? 'text-amber-300' : 'text-zinc-200'}">${escapeHtml(m.name)}</span>
           <div class="flex-1 h-2 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
@@ -1184,13 +1587,13 @@ function renderArchive2026Advent() {
   if (feedEl) {
     const feed = appState.advent2026?.feed || [];
     if (feed.length === 0) {
-      feedEl.innerHTML = `<div class="text-zinc-500 text-center py-4">Brak archiwalnych wpisów z 2026.</div>`;
+      feedEl.innerHTML = `<div class="text-zinc-500 text-center py-4">Brak wpisów w kalendarzu 2026.</div>`;
     } else {
       feedEl.innerHTML = feed.slice(0, 25).map(item => `
         <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
           <div>
             <strong class="text-white">${escapeHtml(item.memberName)}</strong>
-            <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret:' : (item.action === 'BOUNTY_COMPLETED' ? 'ukończył bounty:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' ? 'otrzymał:' : `otworzył ${item.day}.12:`))))}</span>
+            <span class="text-zinc-400">${item.action === 'USED' ? 'użył:' : (item.action === 'CRATE_OPENED' ? 'otworzył skrzynkę:' : (item.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret:' : (item.action === 'ADVENT_FRAME_24' ? 'odblokował ramkę:' : (item.action === 'BOUNTY_COMPLETED' ? 'ukończył bounty:' : (item.action === 'LEADER_DAILY_CRATE' || item.action === 'LEADER_WEEKLY_CRATE' || item.action === 'SEASON_2V2_CRATES' ? 'otrzymał:' : `otworzył ${item.day}.12:`)))))}</span>
             <span class="font-semibold text-amber-300">${escapeHtml(item.rewardName)}</span>
           </div>
           <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml((item.timestamp || '').slice(0, 16))}</span>

@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text y='.68em' x='50%' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f4f4f5'>cw</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="styles.css?v=67" />
 </head>
 <body class="min-h-screen pb-16">
 
@@ -125,7 +125,8 @@
             <span id="navInventoryBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono">0</span>
           </button>
           <button onclick="switchTab('events')" id="tabBtn-events" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
-            <span>Bounty / Archiwum</span>
+            <span>Minigry</span>
+            <span id="navAdventReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Dzisiejsze okienko Kalendarza 2026 czeka!"></span>
             <span id="navBountyBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">0</span>
           </button>
           <button onclick="switchTab('config')" id="tabBtn-config" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
@@ -711,19 +712,20 @@
       </div>
     </div>
 
-    <!-- ================= ZAKŁADKA 5: BOUNTY HUNT & ARCHIWUM ================= -->
+    <!-- ================= ZAKŁADKA 5: MINIGRY & WYZWANIA ================= -->
     <div id="tab-events" class="hidden space-y-6">
       <div class="glass rounded-xl p-4 sm:p-5 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-white">Bounty Hunt & Archiwum</h2>
-          <p class="text-xs text-zinc-400">Automatyczne wyzwania (30 zadań bez limitu czasu) oraz archiwalny Kalendarz 2026.</p>
+          <h2 class="text-lg font-extrabold text-white">Minigry & Wyzwania</h2>
+          <p class="text-xs text-zinc-400">Wyzwania Bounty Hunt (30 zadań) oraz Kalendarz Adwentowy 2026.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1 bg-zinc-950/90 p-1 rounded-xl border border-zinc-800 text-xs">
-          <button type="button" id="eventsSubBtn-bounty" onclick="switchEventsArchiveSubtab('bounty')" class="px-3 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950">
-            Bounty Hunt (30)
+          <button type="button" id="eventsSubBtn-bounty" onclick="switchEventsArchiveSubtab('bounty')" class="px-3 py-1.5 rounded-lg font-bold transition bg-zinc-100 text-zinc-950 flex items-center gap-1.5">
+            <span>Bounty Hunt (30)</span>
           </button>
-          <button type="button" id="eventsSubBtn-advent2026" onclick="switchEventsArchiveSubtab('advent2026')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white">
-            Kalendarz 2026
+          <button type="button" id="eventsSubBtn-advent2026" onclick="switchEventsArchiveSubtab('advent2026')" class="px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+            <span>Kalendarz 2026</span>
+            <span id="adventSubBtnBadge" class="hidden text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">LIVE</span>
           </button>
         </div>
       </div>
@@ -733,18 +735,18 @@
         <div id="bountyHuntContainer" class="space-y-5"></div>
       </div>
 
-      <!-- Podzakładka 5.3: Kalendarz Adwentowy 2026 (Archiwum read-only) -->
+      <!-- Podzakładka 5.2: Kalendarz Adwentowy 2026 -->
       <div id="eventsSub-advent2026" class="hidden space-y-6">
         <div class="glass rounded-xl p-5 border border-amber-500/35 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">ARCHIWUM 2026 • TYLKO DO ODCZYTU</span>
+              <span id="adventHeaderStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">AKTYWNY • GRUDZIEŃ 2026</span>
               <h3 class="text-lg font-extrabold text-white mt-1">Kalendarz Adwentowy 2026 (1–24 Grudnia)</h3>
-              <p class="text-xs text-zinc-400">Otwieranie okienek zostało zamknięte. Poniżej podgląd wyników i archiwalny feed.</p>
+              <p id="adventHeaderDescText" class="text-xs text-zinc-400">Dzisiejsze okienko daje 100% nagrodę z puli. Zaległe dni działają w trybie 50/50 (nagroda lub Talon na kurwę i balon).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2">
               <span class="text-xs text-zinc-400 font-semibold">Gracz:</span>
-              <select id="archiveAdventPlayerSelect" onchange="renderArchive2026Advent()" class="bg-zinc-900 border border-indigo-500/40 rounded-lg px-3 py-1.5 text-xs font-bold text-indigo-300 focus:outline-none"></select>
+              <select id="archiveAdventPlayerSelect" onchange="setAdventViewMember(this.value)" class="bg-zinc-900 border border-indigo-500/40 rounded-lg px-3 py-1.5 text-xs font-bold text-indigo-300 focus:outline-none"></select>
               <span id="adventProgressPill" class="text-xs font-mono font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">0 / 24 dni</span>
             </div>
           </div>
@@ -1883,16 +1885,16 @@
   </div>
 
   <!-- ================= SKRYPTY (11 MODUŁÓW W KOLEJNOŚCI ZALEŻNOŚCI) ================= -->
-  <script defer src="config.js?v=66"></script>
-  <script defer src="ui-components.js?v=66"></script>
-  <script defer src="core-sync.js?v=66"></script>
-  <script defer src="elo-engine.js?v=66"></script>
-  <script defer src="league2v2.js?v=66"></script>
-  <script defer src="bets-markets.js?v=66"></script>
-  <script defer src="bets-settle.js?v=66"></script>
-  <script defer src="inventory-advent.js?v=66"></script>
-  <script defer src="archive-2026.js?v=66"></script>
-  <script defer src="badges-profile.js?v=66"></script>
-  <script defer src="admin.js?v=66"></script>
+  <script defer src="config.js?v=67"></script>
+  <script defer src="ui-components.js?v=67"></script>
+  <script defer src="core-sync.js?v=67"></script>
+  <script defer src="elo-engine.js?v=67"></script>
+  <script defer src="league2v2.js?v=67"></script>
+  <script defer src="bets-markets.js?v=67"></script>
+  <script defer src="bets-settle.js?v=67"></script>
+  <script defer src="inventory-advent.js?v=67"></script>
+  <script defer src="archive-2026.js?v=67"></script>
+  <script defer src="badges-profile.js?v=67"></script>
+  <script defer src="admin.js?v=67"></script>
 </body>
 </html>

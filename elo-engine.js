@@ -1500,6 +1500,11 @@ function updateNavBadgesOnly() {
     navBty.textContent = bActiveCnt;
     navBty.classList.toggle('hidden', bActiveCnt === 0);
   }
+  const navAdvDot = document.getElementById('navAdventReadyDot');
+  if (navAdvDot) {
+    const showAdvDot = (typeof isAdventTodayUnopenedForMe === 'function') && isAdventTodayUnopenedForMe();
+    navAdvDot.classList.toggle('hidden', !showAdvDot);
+  }
 
   const adminUnlockedNow = (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked);
   const navAdminBtn = document.getElementById('tabBtn-admin');

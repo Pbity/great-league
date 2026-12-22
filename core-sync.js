@@ -635,6 +635,7 @@ function applyMultipliersToRuntime(mult) {
 
 function setMyIdentity(memberId) {
   appConfig.myMemberId = memberId || '';
+  if (typeof _adventViewMemberId !== 'undefined') _adventViewMemberId = '';
   localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
   renderMyIdentitySelectors();
   renderAll();
@@ -1291,13 +1292,15 @@ function checkStateDiffAndNotify(oldState, newState) {
 
     const oldFeedIds = new Set(((oldState.advent2026 && Array.isArray(oldState.advent2026.feed)) ? oldState.advent2026.feed : []).map(f => f && f.id));
     const newInvFeed = ((newState.advent2026 && Array.isArray(newState.advent2026.feed)) ? newState.advent2026.feed : [])
-      .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['CRATE_OPENED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES', 'EASTER_EGG_FRAME', 'BOUNTY_COMPLETED'].includes(f.action));
+      .filter(f => f && f.id && !oldFeedIds.has(f.id) && ['OPENED', 'ADVENT_FRAME_24', 'CRATE_OPENED', 'LEADER_DAILY_CRATE', 'LEADER_WEEKLY_CRATE', 'SEASON_2V2_CRATES', 'EASTER_EGG_FRAME', 'BOUNTY_COMPLETED'].includes(f.action));
     if (newInvFeed.length > 0) {
       const fi = newInvFeed[0];
       const label = fi.action === 'CRATE_OPENED' ? 'otworzył skrzynkę'
-        : (fi.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret'
-          : (fi.action === 'BOUNTY_COMPLETED' ? 'ukończył bounty'
-            : 'otrzymał nagrodę'));
+        : (fi.action === 'OPENED' ? `otworzył okienko ${fi.day || ''}.12`
+          : (fi.action === 'ADVENT_FRAME_24' ? 'ukończył kalendarz 24/24'
+            : (fi.action === 'EASTER_EGG_FRAME' ? 'odblokował sekret'
+              : (fi.action === 'BOUNTY_COMPLETED' ? 'ukończył bounty'
+                : 'otrzymał nagrodę'))));
       showToast(`${fi.memberName} ${label}: ${fi.rewardName}`, fi.action === 'BOUNTY_COMPLETED' ? 'success' : 'info');
     }
   } catch (e) {}
